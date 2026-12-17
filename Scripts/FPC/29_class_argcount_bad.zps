@@ -1,0 +1,28 @@
+unit fpc_class_argcount_bad;
+
+interface
+
+type
+  TCalc = class
+    function Add(A, B: Integer): Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+function TCalc.Add(A, B: Integer): Integer;
+begin
+  Result := A + B;
+end;
+
+procedure Run;
+var
+  C: TCalc;
+begin
+  C := TCalc.Create;
+  WriteLn(C.Add(1, 2, 3));
+  C.Free;
+end;
+
+end.
