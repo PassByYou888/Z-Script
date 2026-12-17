@@ -1,0 +1,21 @@
+unit s30;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+begin
+  for I := 5 downto 1 do
+    begin
+      if I = 3 then
+          Break;
+      WriteLn(I);
+    end;
+end;
+
+end.
