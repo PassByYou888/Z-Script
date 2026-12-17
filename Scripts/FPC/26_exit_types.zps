@@ -1,0 +1,41 @@
+unit fpc_exit_types;
+
+interface
+
+function GetNil: TObject;
+function GetDouble: Double;
+function GetString: string;
+function GetChar: Char;
+procedure Run;
+
+implementation
+
+function GetNil: TObject;
+begin
+  Exit(nil);
+end;
+
+function GetDouble: Double;
+begin
+  Exit(1);
+end;
+
+function GetString: string;
+begin
+  Exit('abc');
+end;
+
+function GetChar: Char;
+begin
+  Exit(Chr(65));
+end;
+
+procedure Run;
+begin
+  WriteLn(GetNil = nil);
+  WriteLn(GetDouble);
+  WriteLn(GetString);
+  WriteLn(GetChar);
+end;
+
+end.
