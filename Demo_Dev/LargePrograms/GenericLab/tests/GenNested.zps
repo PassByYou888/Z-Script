@@ -1,0 +1,18 @@
+unit GenNested;
+interface
+procedure Run;
+implementation
+type
+  generic TBox<T> = record
+    Value: T;
+  end;
+  generic TOuter<T> = record
+    Inner: TBox<T>;
+  end;
+procedure Run;
+var O: specialize TOuter<Integer>;
+begin
+  O.Inner.Value := 5;
+  WriteLn('nested=', O.Inner.Value);
+end;
+end.
