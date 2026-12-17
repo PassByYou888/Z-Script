@@ -1,0 +1,383 @@
+unit ab12;
+
+{ Long-form `with` exercise: a binary search tree stored in a dynamic array of
+  records (child links are indices, -1 meaning none). Every member access goes
+  through a `with` context over the current node element, and one method also
+  nests a second context over the node's own `Stats` record.
+
+  Covered: recursive insert with `Exit` from inside a with body, lookup with a
+  per-node visit counter, three recursive traversals, height, node and leaf
+  counts, min/max descent, an iterative in-order walk with an explicit stack,
+  and a level-order walk with an index queue. }
+
+interface
+
+type
+  TStats = record
+    Visits: Integer;
+    Marks: Integer;
+  end;
+
+  TNode = record
+    Key: Integer;
+    LeftIdx: Integer;
+    RightIdx: Integer;
+    Stats: TStats;
+  end;
+
+  TNodeArray = array of TNode;
+
+  TTree = class
+  public
+    Nodes: TNodeArray;
+    Used: Integer;
+    RootIdx: Integer;
+    constructor Create;
+    function NewNode(AKey: Integer): Integer;
+    procedure Insert(AKey: Integer);
+    function Lookup(AKey: Integer): Integer;
+    function InOrder(Idx: Integer): string;
+    function PreOrder(Idx: Integer): string;
+    function PostOrder(Idx: Integer): string;
+    function Height(Idx: Integer): Integer;
+    function Count(Idx: Integer): Integer;
+    function Leaves(Idx: Integer): Integer;
+    function MinKey: Integer;
+    function MaxKey: Integer;
+    procedure IterInOrder;
+    procedure LevelOrder;
+    function VisitTotal: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+constructor TTree.Create;
+begin
+  Used := 0;
+  RootIdx := -1;
+  SetLength(Nodes, 4);
+end;
+
+function TTree.NewNode(AKey: Integer): Integer;
+{ Appends a node. Growth happens here, never inside a `with` body: a SetLength
+  on Nodes would move the element storage and invalidate a live context. }
+begin
+  if Used >= Length(Nodes) then
+      SetLength(Nodes, Length(Nodes) * 2);
+  with Nodes[Used] do
+    begin
+      Key := AKey;
+      LeftIdx := -1;
+      RightIdx := -1;
+      Stats.Visits := 0;
+      Stats.Marks := 0;
+    end;
+  Result := Used;
+  Inc(Used);
+end;
+
+procedure TTree.Insert(AKey: Integer);
+var
+  Cur, Dir: Integer;
+begin
+  if RootIdx < 0 then
+    begin
+      RootIdx := NewNode(AKey);
+      Exit;
+    end;
+  Cur := RootIdx;
+  while True do
+    begin
+      Dir := 0;
+      with Nodes[Cur] do
+        begin
+          if AKey = Key then
+              Exit;
+          if AKey < Key then
+              Dir := -1
+          else
+              Dir := 1;
+        end;
+      if Dir < 0 then
+        begin
+          if Nodes[Cur].LeftIdx < 0 then
+            begin
+              Nodes[Cur].LeftIdx := NewNode(AKey);
+              Exit;
+            end;
+          Cur := Nodes[Cur].LeftIdx;
+        end
+      else
+        begin
+          if Nodes[Cur].RightIdx < 0 then
+            begin
+              Nodes[Cur].RightIdx := NewNode(AKey);
+              Exit;
+            end;
+          Cur := Nodes[Cur].RightIdx;
+        end;
+    end;
+end;
+
+function TTree.Lookup(AKey: Integer): Integer;
+var
+  Cur: Integer;
+begin
+  Result := -1;
+  Cur := RootIdx;
+  while Cur >= 0 do
+    begin
+      { Nested contexts: the outer one exposes node fields, the inner one
+        exposes the fields of the node's Stats record. }
+      with Nodes[Cur] do
+        with Stats do
+          Visits := Visits + 1;
+      if AKey = Nodes[Cur].Key then
+        begin
+          Result := Cur;
+          Exit;
+        end;
+      if AKey < Nodes[Cur].Key then
+          Cur := Nodes[Cur].LeftIdx
+      else
+          Cur := Nodes[Cur].RightIdx;
+    end;
+end;
+
+function TTree.InOrder(Idx: Integer): string;
+begin
+  if Idx < 0 then
+    begin
+      Result := '';
+      Exit;
+    end;
+  with Nodes[Idx] do
+    Result := InOrder(LeftIdx) + IntToStr(Key) + ' ' + InOrder(RightIdx);
+end;
+
+function TTree.PreOrder(Idx: Integer): string;
+begin
+  if Idx < 0 then
+    begin
+      Result := '';
+      Exit;
+    end;
+  with Nodes[Idx] do
+    Result := IntToStr(Key) + ' ' + PreOrder(LeftIdx) + PreOrder(RightIdx);
+end;
+
+function TTree.PostOrder(Idx: Integer): string;
+begin
+  if Idx < 0 then
+    begin
+      Result := '';
+      Exit;
+    end;
+  with Nodes[Idx] do
+    Result := PostOrder(LeftIdx) + PostOrder(RightIdx) + IntToStr(Key) + ' ';
+end;
+
+function TTree.Height(Idx: Integer): Integer;
+var
+  LH, RH: Integer;
+begin
+  if Idx < 0 then
+    begin
+      Result := 0;
+      Exit;
+    end;
+  LH := Height(Nodes[Idx].LeftIdx);
+  RH := Height(Nodes[Idx].RightIdx);
+  if LH > RH then
+      Result := LH + 1
+  else
+      Result := RH + 1;
+end;
+
+function TTree.Count(Idx: Integer): Integer;
+begin
+  if Idx < 0 then
+    begin
+      Result := 0;
+      Exit;
+    end;
+  with Nodes[Idx] do
+    Result := 1 + Count(LeftIdx) + Count(RightIdx);
+end;
+
+function TTree.Leaves(Idx: Integer): Integer;
+begin
+  Result := 0;
+  if Idx < 0 then
+      Exit;
+  with Nodes[Idx] do
+    begin
+      if (LeftIdx < 0) and (RightIdx < 0) then
+          Result := 1
+      else
+          Result := Leaves(LeftIdx) + Leaves(RightIdx);
+    end;
+end;
+
+function TTree.MinKey: Integer;
+var
+  Cur: Integer;
+begin
+  Cur := RootIdx;
+  while Nodes[Cur].LeftIdx >= 0 do
+      Cur := Nodes[Cur].LeftIdx;
+  Result := Nodes[Cur].Key;
+end;
+
+function TTree.MaxKey: Integer;
+var
+  Cur: Integer;
+begin
+  Cur := RootIdx;
+  while Nodes[Cur].RightIdx >= 0 do
+      Cur := Nodes[Cur].RightIdx;
+  Result := Nodes[Cur].Key;
+end;
+
+procedure TTree.IterInOrder;
+var
+  Stack: array[0..31] of Integer;
+  Top, Cur: Integer;
+  Line: string;
+begin
+  Line := 'iterative in-order:';
+  Top := 0;
+  Cur := RootIdx;
+  while (Cur >= 0) or (Top > 0) do
+    begin
+      while Cur >= 0 do
+        begin
+          Inc(Top);
+          Stack[Top] := Cur;
+          Cur := Nodes[Cur].LeftIdx;
+        end;
+      Cur := Stack[Top];
+      Dec(Top);
+      with Nodes[Cur] do
+        begin
+          Line := Line + ' ' + IntToStr(Key);
+          with Stats do
+              Marks := Marks + 1;
+        end;
+      Cur := Nodes[Cur].RightIdx;
+    end;
+  WriteLn(Line);
+end;
+
+procedure TTree.LevelOrder;
+var
+  Q: array[0..31] of Integer;
+  Head, Tail, Cur: Integer;
+  Line: string;
+begin
+  Line := 'level-order:';
+  if RootIdx < 0 then
+    begin
+      WriteLn(Line);
+      Exit;
+    end;
+  Head := 0;
+  Tail := 1;
+  Q[0] := RootIdx;
+  while Head < Tail do
+    begin
+      Cur := Q[Head];
+      Inc(Head);
+      with Nodes[Cur] do
+        begin
+          Line := Line + ' ' + IntToStr(Key);
+          if LeftIdx >= 0 then
+            begin
+              Q[Tail] := LeftIdx;
+              Inc(Tail);
+            end;
+          if RightIdx >= 0 then
+            begin
+              Q[Tail] := RightIdx;
+              Inc(Tail);
+            end;
+        end;
+    end;
+  WriteLn(Line);
+end;
+
+function TTree.VisitTotal: Integer;
+var
+  I, Sum: Integer;
+begin
+  Sum := 0;
+  for I := 0 to Used - 1 do
+    with Nodes[I] do
+      begin
+        Sum := Sum + Stats.Visits;
+      end;
+  Result := Sum;
+end;
+
+procedure Run;
+var
+  T, U: TTree;
+  Hit: Integer;
+begin
+  T := TTree.Create;
+  T.Insert(50);
+  T.Insert(30);
+  T.Insert(70);
+  T.Insert(20);
+  T.Insert(40);
+  T.Insert(60);
+  T.Insert(80);
+  T.Insert(35);
+  T.Insert(45);
+  T.Insert(65);
+  T.Insert(10);
+  T.Insert(25);
+  T.Insert(55);
+  T.Insert(75);
+  T.Insert(85);
+  T.Insert(50);
+
+  WriteLn('nodes used = ' + IntToStr(T.Used));
+  WriteLn('in-order: ' + T.InOrder(T.RootIdx));
+  WriteLn('pre-order: ' + T.PreOrder(T.RootIdx));
+  WriteLn('post-order: ' + T.PostOrder(T.RootIdx));
+  WriteLn('height = ' + IntToStr(T.Height(T.RootIdx)));
+  WriteLn('count = ' + IntToStr(T.Count(T.RootIdx)));
+  WriteLn('leaves = ' + IntToStr(T.Leaves(T.RootIdx)));
+  WriteLn('min = ' + IntToStr(T.MinKey) + ' max = ' + IntToStr(T.MaxKey));
+  T.IterInOrder;
+  T.LevelOrder;
+
+  Hit := T.Lookup(65);
+  WriteLn('lookup 65 at ' + IntToStr(Hit));
+  with T.Nodes[Hit] do
+    WriteLn('visits of 65 = ' + IntToStr(Stats.Visits));
+  Hit := T.Lookup(33);
+  WriteLn('lookup 33 at ' + IntToStr(Hit));
+  WriteLn('total visits = ' + IntToStr(T.VisitTotal));
+
+  with T do
+    begin
+      WriteLn('root key = ' + IntToStr(Nodes[RootIdx].Key));
+      WriteLn('root left key = ' + IntToStr(Nodes[Nodes[RootIdx].LeftIdx].Key));
+      WriteLn('root right key = ' + IntToStr(Nodes[Nodes[RootIdx].RightIdx].Key));
+    end;
+
+  U := TTree.Create;
+  U.Insert(5);
+  U.Insert(3);
+  U.Insert(8);
+  U.Insert(1);
+  WriteLn('second tree height = ' + IntToStr(U.Height(U.RootIdx)));
+  WriteLn('second tree in-order: ' + U.InOrder(U.RootIdx));
+  WriteLn('second tree leaves = ' + IntToStr(U.Leaves(U.RootIdx)));
+end;
+
+end.
