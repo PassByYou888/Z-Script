@@ -1,0 +1,61 @@
+unit probe;
+
+interface
+
+type
+  TItem = record
+    Key: Integer;
+    Pay: Integer;
+  end;
+  TItemArray = array of TItem;
+
+procedure Bump(var P: TItem; D: Integer);
+function FirstOf(const A: TItem): Integer;
+procedure SwapAt(var A: TItemArray; I, J: Integer);
+
+procedure Run;
+
+implementation
+
+procedure Bump(var P: TItem; D: Integer);
+begin
+  P.Key := P.Key + D;
+end;
+
+function FirstOf(const A: TItem): Integer;
+begin
+  Result := A.Key;
+end;
+
+procedure SwapAt(var A: TItemArray; I, J: Integer);
+var
+  T: TItem;
+begin
+  T := A[I];
+  A[I] := A[J];
+  A[J] := T;
+end;
+
+procedure Run;
+var
+  Items: TItemArray;
+  T: TItem;
+begin
+  SetLength(Items, 3);
+  Items[0].Key := 5;
+  Items[0].Pay := 50;
+  Items[1].Key := 7;
+  Items[2].Key := 9;
+  T := Items[0];
+  T.Key := 99;
+  Items[0] := T;
+  WriteLn(Items[0].Key);
+  Bump(Items[1], 4);
+  WriteLn(Items[1].Key);
+  WriteLn(FirstOf(Items[2]));
+  SwapAt(Items, 0, 2);
+  WriteLn(Items[0].Key);
+  WriteLn(Items[2].Key);
+end;
+
+end.
