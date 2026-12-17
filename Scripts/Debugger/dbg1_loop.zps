@@ -1,0 +1,47 @@
+unit dbg1;
+
+interface
+
+type
+  TCounter = class
+  public
+    Value: Integer;
+    procedure Bump;
+  end;
+
+implementation
+
+procedure TCounter.Bump;
+begin
+  with Self do
+      Value := Value + 1;
+end;
+
+procedure Run;
+var
+  C: TCounter;
+  i: Integer;
+begin
+  C := TCounter.Create;
+  C.Value := 0;
+  i := 0;
+  while i < 3 do
+    begin
+      WriteLn('iter');
+      with C do
+        begin
+          Bump;
+          WriteLn(Value);
+          if Value = 2 then
+            begin
+              WriteLn('hit');
+              Break;
+            end;
+        end;
+      i := i + 1;
+    end;
+  WriteLn(C.Value);
+  C.Free;
+end;
+
+end.
