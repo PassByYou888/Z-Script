@@ -1,0 +1,24 @@
+unit s89;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of Integer;
+  N, I: Integer;
+begin
+  N := 5;
+  SetLength(A, N);
+  for I := 0 to High(A) do
+      A[I] := I + 1;
+  WriteLn(Length(A));
+  WriteLn(Low(A));
+  WriteLn(High(A));
+  WriteLn(A[4]);
+end.
+
+end.
