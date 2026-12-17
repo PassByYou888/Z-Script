@@ -1,0 +1,24 @@
+unit s49;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 1;
+  Inc(X);
+  WriteLn(X);
+  Inc(X, 3);
+  WriteLn(X);
+  Dec(X);
+  WriteLn(X);
+  Dec(X, 2);
+  WriteLn(X);
+end;
+
+end.
