@@ -1,0 +1,17 @@
+unit s136;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Currency;
+begin
+  A := 12.34567;
+  WriteLn(A);
+end;
+
+end.
