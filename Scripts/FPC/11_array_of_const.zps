@@ -1,0 +1,24 @@
+unit fpc_array_of_const;
+
+interface
+
+procedure Show(const A: array of const);
+
+procedure Run;
+
+implementation
+
+procedure Show(const A: array of const);
+begin
+  WriteLn('count=', Length(A));
+  WriteLn(A[0]);
+  WriteLn(A[1]);
+  WriteLn(A[2]);
+end;
+
+procedure Run;
+begin
+  Show(1, 'abc', True);
+end;
+
+end.
