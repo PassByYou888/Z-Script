@@ -1,0 +1,80 @@
+unit fpc_exit_flow;
+
+interface
+
+function ExitInTry: Integer;
+function ExitInLoop: Integer;
+function ExitInExpr: Integer;
+function ExitEmpty: Integer;
+
+type
+  TCounter = class
+  public
+    FValue: Integer;
+    function Stop: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+function ExitInTry: Integer;
+begin
+  try
+    Exit(5);
+  finally
+    WriteLn('finally');
+  end;
+  Result := 9;
+end;
+
+function ExitInLoop: Integer;
+var
+  I: Integer;
+begin
+  Result := -1;
+  for I := 1 to 5 do
+    if I = 3 then
+        Exit(I * 10);
+end;
+
+function Inner: Integer;
+begin
+  Exit(3);
+end;
+
+function ExitInExpr: Integer;
+begin
+  Result := Inner + 4;
+end;
+
+function ExitEmpty: Integer;
+begin
+  Result := 8;
+  Exit();
+  Result := 9;
+end;
+
+function TCounter.Stop: Integer;
+begin
+  Exit(FValue + 1);
+end;
+
+procedure Run;
+var
+  C: TCounter;
+begin
+  WriteLn(ExitInTry);
+  WriteLn(ExitInLoop);
+  WriteLn(ExitInExpr);
+  WriteLn(ExitEmpty);
+  C := TCounter.Create;
+  try
+    C.FValue := 41;
+    WriteLn(C.Stop);
+  finally
+    C.Free;
+  end;
+end;
+
+end.
