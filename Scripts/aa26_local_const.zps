@@ -1,0 +1,16 @@
+unit aa26;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+const
+  N = 7;
+begin
+  WriteLn(N);
+end;
+
+end.
