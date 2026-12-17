@@ -1,0 +1,69 @@
+unit ab02;
+
+{ `with` over an object instance: field, property and method names all bind
+  through the context, and assignments reach the instance itself. }
+
+interface
+
+type
+  TBox = class
+  public
+    Count: Integer;
+    FValue: Integer;
+    constructor Create(AValue: Integer);
+    function Doubled: Integer;
+    procedure Add(A: Integer);
+    property Value: Integer read FValue write FValue;
+  end;
+
+procedure Run;
+
+implementation
+
+constructor TBox.Create(AValue: Integer);
+begin
+  FValue := AValue;
+  Count := 0;
+end;
+
+function TBox.Doubled: Integer;
+begin
+  Result := FValue * 2;
+end;
+
+procedure TBox.Add(A: Integer);
+begin
+  FValue := FValue + A;
+  Count := Count + 1;
+end;
+
+procedure Run;
+var
+  B: TBox;
+begin
+  B := TBox.Create(7);
+
+  { Property write goes through the setter, so B.FValue must change. }
+  with B do
+    begin
+      Value := 11;
+      WriteLn(Value);
+      Add(4);
+      WriteLn(Value);
+      WriteLn(Count);
+      WriteLn(Doubled);
+    end;
+
+  { Field write through the context must be visible on the object. }
+  with B do
+    Count := Count + 10;
+  WriteLn(B.Count);
+
+  { After the body the plain instance path must still agree. }
+  WriteLn(B.Value);
+  WriteLn(B.Doubled);
+
+  B.Free;
+end;
+
+end.
