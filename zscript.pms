@@ -1,0 +1,143 @@
+// ---------------------------------------------------------------------------
+// Z-Script - pmmake project generation script.
+//
+//   pmmake zscript.pms
+//
+// The script is meant to be run from the repository root. All paths below are
+// relative to this script file; pmmake rewrites them relative to each
+// generated .lpi / .dproj, so the repository stays relocatable.
+//
+// Covered projects:
+//   ScriptEditor   Lazarus (LCL + SynEdit) and Delphi (VCL) builds
+//   ShimGen        Lazarus (LCL + SynEdit) and Delphi (VCL) builds
+//   ToolchainDemo  Lazarus and Delphi console builds
+//   Demo_FPC       18 Lazarus/FPC demo projects
+//   Demo_Delphi    18 Delphi/VCL demo projects
+//
+// "src" is the folder holding Z.Define.inc. In the published repository all
+// library units are merged there, so every project finds the engine and its Z
+// base units without absolute paths.
+//
+// emitpaths = on writes the relative unit search path into each Delphi .dproj
+// as well, so msbuild works on a clean machine without global Delphi paths.
+// ---------------------------------------------------------------------------
+
+set out = 'build\bin';
+
+defaults begin
+  unitpath    = 'src';
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  emitpaths   = on;
+  platforms   = win64;
+  output      = '${out}\laz';
+end
+
+// --- GUI tool: ScriptEditor, Lazarus / LCL ---------------------------------
+project ScriptEditorLaz begin
+  kind     = lcl;
+  apptype  = gui;
+  source   = 'ScriptEditor\ZSynEditDemo.lpr';
+  units    = 'ScriptEditor\ZSynEditDemoMain.pas',
+             'ScriptEditor\ZSynEditDemoHost.pas',
+             'ScriptEditor\Z.PascalScript.ZSynEditDemoHostWrapper.pas',
+             'ScriptEditor\ScriptSymbolIndex.pas';
+  unitpath = 'src', 'ScriptEditor';
+  requires = SynEdit;
+  intdir   = '..\build\units\editor_laz';
+end
+
+// --- GUI tool: ScriptEditor, Delphi / VCL ----------------------------------
+project ScriptEditorDelphi begin
+  kind     = vcl;
+  apptype  = gui;
+  source   = 'ScriptEditor\ZSynEditEditorDelphi.dpr';
+  units    = 'ScriptEditor\ZSynEditEditorDelphiMain.pas',
+             'ScriptEditor\ScriptSymbolIndex.pas',
+             'ScriptEditor\Z.PascalScript.ZSynEditDemoHostWrapper.pas';
+  unitpath = 'src', 'ScriptEditor';
+  output   = '${out}\delphi';
+  intdir   = '..\build\units\editor_delphi';
+end
+
+// --- GUI tool: ShimGen, Lazarus / LCL --------------------------------------
+project ShimGenLaz begin
+  kind     = lcl;
+  apptype  = gui;
+  source   = 'ShimGen\ShimGenLaz.lpr';
+  units    = 'ShimGen\ShimGenLazMain.pas',
+             'ShimGen\ShimGenBatchLazForm.pas',
+             'ShimGen\ShimGenCore.pas',
+             'ShimGen\ShimGenToolchain.pas',
+             'ShimGen\ShimGenJob.pas',
+             'ShimGen\ShimGenUiProbe.pas';
+  unitpath = 'src', 'ShimGen';
+  requires = SynEdit;
+  intdir   = '..\build\units\shimgen_laz';
+end
+
+// --- GUI tool: ShimGen, Delphi / VCL ---------------------------------------
+project ShimGenDelphi begin
+  kind     = vcl;
+  apptype  = gui;
+  source   = 'ShimGen\ShimGenDelphi.dpr';
+  units    = 'ShimGen\ShimGenDelphiMain.pas',
+             'ShimGen\ShimGenBatchDelphiForm.pas',
+             'ShimGen\ShimGenCore.pas',
+             'ShimGen\ShimGenToolchain.pas',
+             'ShimGen\ShimGenJob.pas',
+             'ShimGen\ShimGenUiProbe.pas';
+  unitpath = 'src', 'ShimGen';
+  output   = '${out}\delphi';
+  intdir   = '..\build\units\shimgen_delphi';
+end
+
+// --- CLI demo: ToolchainDemo, Lazarus / FPC --------------------------------
+project ToolchainDemoLaz begin
+  kind     = console;
+  apptype  = console;
+  source   = 'Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpr';
+  units    = 'Demo_Dev\ToolchainDemo\ToolchainDemoCore.pas';
+  unitpath = 'src', 'Demo_Dev\ToolchainDemo';
+  intdir   = '..\..\build\units\toolchain_laz';
+end
+
+// --- CLI demo: ToolchainDemo, Delphi ---------------------------------------
+project ToolchainDemoDelphi begin
+  kind     = console;
+  apptype  = console;
+  source   = 'Demo_Dev\ToolchainDemo\ToolchainDemoDelphi.dpr';
+  units    = 'Demo_Dev\ToolchainDemo\ToolchainDemoCore.pas';
+  unitpath = 'src', 'Demo_Dev\ToolchainDemo';
+  output   = '${out}\delphi';
+  intdir   = '..\..\build\units\toolchain_delphi';
+end
+
+// --- 18 Lazarus/FPC demo projects ------------------------------------------
+// The demo folders carry no project files of their own; discover walks the
+// tree, detects LCL windows by the .lfm resource beside a form unit, and
+// generates a fresh .lpi for each .lpr. existing = replace discards the old
+// stale project files instead of trying to patch them.
+discover 'Demo_FPC' begin
+  depth     = 2;
+  kinds     = lpi;
+  missing   = generate;
+  existing  = replace;
+  kind      = auto;
+  unitpath  = 'src', 'Demo_FPC\Common';
+  output    = '${out}\laz';
+  intdir    = '..\..\build\units\fpc\${project}';
+end
+
+// --- 18 Delphi/VCL demo projects -------------------------------------------
+discover 'Demo_Delphi' begin
+  depth     = 2;
+  kinds     = dproj;
+  missing   = generate;
+  existing  = replace;
+  kind      = auto;
+  output    = '${out}\delphi';
+  intdir    = '..\..\build\units\delphi\${project}';
+end
