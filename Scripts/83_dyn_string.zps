@@ -1,0 +1,24 @@
+unit s83;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TStrArray = array of string;
+
+procedure Run;
+var
+  A: TStrArray;
+begin
+  SetLength(A, 2);
+  A[0] := 'a';
+  A[1] := 'b';
+  WriteLn(Length(A));
+  WriteLn(A[0]);
+  WriteLn(A[1]);
+end;
+
+end.
