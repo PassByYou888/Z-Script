@@ -1,0 +1,26 @@
+unit ex08;
+
+interface
+
+procedure Inner;
+
+procedure Run;
+
+implementation
+
+procedure Inner;
+begin
+  WriteLn(1 div 0);
+end;
+
+procedure Run;
+begin
+  try
+    Inner;
+  except
+    on E: Exception do
+      WriteLn('caller caught ', E.Message);
+  end;
+end;
+
+end.
