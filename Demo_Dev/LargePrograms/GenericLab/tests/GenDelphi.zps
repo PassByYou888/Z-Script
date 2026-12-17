@@ -1,0 +1,33 @@
+{ Delphi-style fixture: declaration and use omit the generic/specialize
+  keywords. TBox<T> = record and TBox<Integer> are handled by the same
+  preprocessor pass that handles FPC-style templates. }
+
+unit GenDelphi;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TBox<T> = record
+    Value: T;
+    Used: Integer;
+  end;
+
+  TIntBox = TBox<Integer>;
+  TStrBox = TBox<string>;
+
+procedure Run;
+var
+  B: TIntBox;
+  S: TStrBox;
+begin
+  B.Value := 12;
+  B.Used := 1;
+  S.Value := 'delphi';
+  WriteLn('delphi box=', B.Value, ' used=', B.Used, ' str=', S.Value);
+end;
+
+end.
