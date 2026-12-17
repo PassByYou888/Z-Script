@@ -1,0 +1,246 @@
+unit DataSuiteMain;
+{ Driver for the DataSuite library: fourteen units, one report. This is the
+  large multi-unit program used to exercise the script engine's uses support. }
+
+interface
+uses
+  UMath, UStr, UVector, USort, UStats, UMatrix, URegress, URandom,
+  UDate, UConvert, URoman, UBigNum, UComplex, UTable;
+
+procedure Run;
+
+implementation
+
+var
+  VecA, VecB, VecC: TVector;
+  MatA, MatB, MatC: TMatrix;
+  RandState: Int64;
+  PassCount: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      PassCount := PassCount + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure SectionArithmetic;
+begin
+  WriteLn(SectionTitle('1. Integer arithmetic', 60));
+  WriteLn(NumberRow('gcd(1071, 462)', Gcd(1071, 462), 40));
+  WriteLn(NumberRow('lcm(21, 28)', Lcm(21, 28), 40));
+  WriteLn(NumberRow('factorial(12)', Factorial(12), 40));
+  WriteLn(NumberRow('fibonacci(30)', Fibonacci(30), 40));
+  WriteLn(NumberRow('triangle(100)', TriangleNumber(100), 40));
+  WriteLn(NumberRow('binomial(20, 10)', Binomial(20, 10), 40));
+  WriteLn(NumberRow('powmod(3, 200, 97)', PowMod(3, 200, 97), 40));
+  Check('gcd identity', Gcd(1071, 462) = 21);
+  Check('fibonacci 30', Fibonacci(30) = 832040);
+  Check('factorial 12', Factorial(12) = 479001600);
+  Check('primes below 30', IsPrime(2) and IsPrime(29) and not IsPrime(27));
+end;
+
+procedure SectionVectors;
+var
+  I: Integer;
+begin
+  WriteLn(SectionTitle('2. Vector operations and sorting', 60));
+  VecFillSeq(VecA, 20, 5, 3);
+  WriteLn('  source : ' + VecToString(VecA, 20));
+  WriteLn('  sum    : ' + IntToStr(VecSum(VecA, 20)));
+  WriteLn('  min/max: ' + IntToStr(VecMin(VecA, 20)) + ' / ' + IntToStr(VecMax(VecA, 20)));
+  VecCopy(VecA, 20, VecC);
+  SortInsertion(VecC, 20);
+  Check('insertion sorted', SortIsSorted(VecC, 20));
+  VecReverse(VecC, 20);
+  Check('reverse unsorted', not SortIsSorted(VecC, 20));
+  SortHeap(VecC, 20);
+  Check('heap sorted', SortIsSorted(VecC, 20));
+  For I := 0 to 19 do
+      VecB[I] := (I * 7 + 4) mod 23;
+  SortShell(VecB, 20);
+  Check('shell sorted', SortIsSorted(VecB, 20));
+  WriteLn('  sorted : ' + VecToString(VecB, 20));
+  Check('dot product', VecDot(VecA, VecB, 20) > 0);
+end;
+
+procedure SectionStatistics;
+var
+  I: Integer;
+begin
+  WriteLn(SectionTitle('3. Statistics and regression', 60));
+  VecFillSeq(VecA, 12, 3, 4);
+  WriteLn('  ' + StatsSummary(VecA, 12));
+  WriteLn(NumberRow('median', StatsMedian(VecA, 12), 40));
+  WriteLn(NumberRow('variance*100', StatsVariance100(VecA, 12), 40));
+  WriteLn(NumberRow('stddev*100', StatsStdDev100(VecA, 12), 40));
+  WriteLn(NumberRow('p90', StatsPercentile(VecA, 12, 90), 40));
+  Check('mean scaled', StatsMean100(VecA, 12) = 2500);
+  For I := 0 to 9 do
+    begin
+      VecB[I] := I + 1;
+      VecC[I] := 7 * I + 3;
+    end;
+  WriteLn('  ' + RegDescribe(VecB, VecC, 10));
+  Check('slope is seven', RegSlope1000(VecB, VecC, 10) = 7000);
+  Check('intercept is minus four', RegIntercept1000(VecB, VecC, 10) = -4000);
+  Check('r squared perfect', RegRSquared1000(VecB, VecC, 10) = 1000);
+  Check('correlation perfect', StatsCorrelation1000(VecB, VecC, 10) = 1000);
+end;
+
+procedure SectionMatrix;
+begin
+  WriteLn(SectionTitle('4. Matrix algebra', 60));
+  MatFillSeq(MatA, 3, 3);
+  MatIdentity(MatB, 3);
+  MatMul(MatA, MatB, 3, 3, 3, MatC);
+  WriteLn('  A      : ' + MatToString(MatA, 3, 3));
+  WriteLn('  A*I    : ' + MatToString(MatC, 3, 3));
+  Check('multiply by identity', MatToString(MatC, 3, 3) = MatToString(MatA, 3, 3));
+  WriteLn(NumberRow('trace', MatTrace(MatA, 3), 40));
+  WriteLn(NumberRow('determinant', MatDeterminant3(MatA), 40));
+  MatTranspose(MatA, 3, 3, MatB);
+  WriteLn('  A^T    : ' + MatToString(MatB, 3, 3));
+  MatMul(MatA, MatB, 3, 3, 3, MatC);
+  Check('A*A^T symmetric', MatIsSymmetric(MatC, 3));
+end;
+
+procedure SectionRandom;
+var
+  I, Sum: Integer;
+begin
+  WriteLn(SectionTitle('5. Deterministic random numbers', 60));
+  RandSeed(RandState, 20261127);
+  RandFill(VecA, 25, 1, 100, RandState);
+  WriteLn('  values : ' + VecToString(VecA, 25));
+  Sum := 0;
+  for I := 0 to 24 do
+      Sum := Sum + VecA[I];
+  WriteLn(NumberRow('sum', Sum, 40));
+  WriteLn(NumberRow('dice 5d6', RandDice(RandState, 6, 5), 40));
+  RandShuffle(VecA, 25, RandState);
+  Check('shuffle keeps range', VecMin(VecA, 25) >= 1);
+  Check('shuffle keeps max', VecMax(VecA, 25) <= 100);
+end;
+
+procedure SectionCalendar;
+var
+  Y, M, D: Integer;
+  Serial: Int64;
+begin
+  WriteLn(SectionTitle('6. Calendar arithmetic', 60));
+  WriteLn(NumberRow('days in 2024-02', DaysInMonth(2024, 2), 40));
+  WriteLn(NumberRow('days in 2100-02', DaysInMonth(2100, 2), 40));
+  WriteLn(NumberRow('day of year 2024-12-31', DayOfYear(2024, 12, 31), 40));
+  Serial := DateToSerial(2024, 2, 29);
+  WriteLn(NumberRow('serial 2024-02-29', Serial, 40));
+  SerialToDate(Serial, Y, M, D);
+  WriteLn('  round trip: ' + DateToText(Y, M, D));
+  Check('leap 2024', IsLeapYear(2024));
+  Check('not leap 2100', not IsLeapYear(2100));
+  Check('weekday 2024-02-29', WeekdayOf(2024, 2, 29) = 4);
+  Check('diff days', DateDiffDays(2024, 1, 1, 2024, 12, 31) = 365);
+  Check('add 100 days', AddDays(2024, 1, 1, 100, Y, M, D));
+  WriteLn('  +100 days : ' + DateToText(Y, M, D));
+  WriteLn('  month     : ' + MonthName(2) + ' / ' + ShortMonthName(2));
+end;
+
+procedure SectionConvert;
+begin
+  WriteLn(SectionTitle('7. Unit conversion and Roman numerals', 60));
+  WriteLn(NumberRow('0 C in F', CelsiusToFahrenheit(0), 40));
+  WriteLn(NumberRow('100 C in F', CelsiusToFahrenheit(100), 40));
+  WriteLn(NumberRow('26 miles in km*100', MilesToKm100(26), 40));
+  WriteLn(NumberRow('80 kg in lb*100', KgToPounds100(80000), 40));
+  WriteLn(NumberRow('1 GiB in bytes', KiBToBytes(1048576), 40));
+  WriteLn('  duration : ' + SecondsToHMS(3661));
+  WriteLn(NumberRow('back to seconds', HMSToSeconds('1h 01m 01s'), 40));
+  WriteLn('  1987     : ' + ToRoman(1987));
+  WriteLn(NumberRow('from roman', FromRoman('MCMLXXXVII'), 40));
+  Check('roman round trip', FromRoman(ToRoman(1987)) = 1987);
+  Check('strict roman rejects IC', not IsRoman('IC'));
+  Check('percent change', PercentChange(80, 100) = 25);
+end;
+
+procedure SectionBigNumbers;
+var
+  Big: string;
+begin
+  WriteLn(SectionTitle('8. Arbitrary precision integers', 60));
+  Big := BigFactorial(25);
+  WriteLn('  25! = ' + Big);
+  Check('25! digits', Length(Big) = 26);
+  Check('25! digit sum', BigDigitSum(Big) = 72);
+  WriteLn('  2^100 = ' + BigPow2(100));
+  Check('2^100 mod 97', BigModSmall(BigPow2(100), 97) = 16);
+  WriteLn('  999...9 + 1 = ' + BigAdd('999999999999999999999999', '1'));
+  Check('add carry', BigAdd('999', '1') = '1000');
+  WriteLn('  123456789 * 987654321 = ' + BigMul('123456789', '987654321'));
+  Check('multiply', BigMul('123456789', '987654321') = '121932631112635269');
+  Check('compare', BigCompare('1000', '999') = 1);
+end;
+
+procedure SectionComplex;
+var
+  Z1, Z2, Z3: TComplex;
+begin
+  WriteLn(SectionTitle('9. Complex numbers', 60));
+  Z1 := CxMake(3, 4);
+  Z2 := CxMake(1, -2);
+  WriteLn('  z1      : ' + CxToString(Z1));
+  WriteLn('  z2      : ' + CxToString(Z2));
+  WriteLn('  z1+z2   : ' + CxToString(CxAdd(Z1, Z2)));
+  WriteLn('  z1*z2   : ' + CxToString(CxMul(Z1, Z2)));
+  WriteLn('  |z1|    : ' + IntToStr(CxAbsInt(Z1)));
+  WriteLn('  z1^3    : ' + CxToString(CxPow(Z1, 3)));
+  Check('abs 3+4i', CxAbsInt(Z1) = 5);
+  Check('i squared', CxEqual(CxMul(CxMake(0, 1), CxMake(0, 1)), CxMake(-1, 0)));
+  Check('conjugate', CxEqual(CxConjugate(Z2), CxMake(1, 2)));
+end;
+
+procedure SectionText;
+begin
+  WriteLn(SectionTitle('10. Text and table helpers', 60));
+  WriteLn('  ' + RuleLine(40, '-'));
+  WriteLn('  ' + Row3('name', 'qty', 'price', 16, 8, 10));
+  WriteLn('  ' + Row3('widget', '12', '34.50', 16, 8, 10));
+  WriteLn('  ' + Row3('gadget', '3', '120.00', 16, 8, 10));
+  WriteLn('  ' + RuleLine(40, '-'));
+  WriteLn('  bar 30/50: ' + BarOf(30, 50, 20));
+  WriteLn('  upper    : ' + UpperStr('turbo pascal lives'));
+  WriteLn('  reverse  : ' + ReverseStr('turbo pascal'));
+  WriteLn('  words    : ' + IntToStr(WordCount('the quick brown fox')));
+  WriteLn('  first    : ' + FirstWord('the quick brown fox'));
+  WriteLn('  last     : ' + LastWord('the quick brown fox'));
+  Check('upper ascii', UpperStr('abc') = 'ABC');
+  Check('palindrome', IsPalindromeInt(12321));
+  Check('not palindrome', not IsPalindromeInt(12345));
+end;
+
+procedure Run;
+begin
+  PassCount := 0;
+  WriteLn('DataSuite / multi-unit library report');
+  WriteLn('Fourteen units loaded through uses clauses.');
+  SectionArithmetic;
+  SectionVectors;
+  SectionStatistics;
+  SectionMatrix;
+  SectionRandom;
+  SectionCalendar;
+  SectionConvert;
+  SectionBigNumbers;
+  SectionComplex;
+  SectionText;
+  WriteLn(SectionTitle('Summary', 60));
+  WriteLn('  checks passed: ' + IntToStr(PassCount));
+  WriteLn('  units used   : 14');
+  WriteLn('  driver       : DataSuiteMain.zps');
+  WriteLn('  status       : DONE');
+end;
+
+end.
