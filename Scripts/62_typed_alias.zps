@@ -1,0 +1,23 @@
+unit s62;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TCount = Integer;
+
+procedure Run;
+var
+  I: TCount;
+  S: string;
+begin
+  I := 7;
+  S := 'abc';
+  WriteLn(I);
+  WriteLn(S + 'd');
+end;
+
+end.
