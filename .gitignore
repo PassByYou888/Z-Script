@@ -1,0 +1,22 @@
+# Build output and local tool state
+build/
+Temp/
+Binary/
+*.exe
+*.dll
+*.dcu
+*.dcp
+*.rsm
+*.ppu
+*.o
+*.or
+*.a
+*.log
+*.identcache
+*.local
+*.dsk
+*.stat
+*.compiled
+__history/
+__recovery/
+backup/
