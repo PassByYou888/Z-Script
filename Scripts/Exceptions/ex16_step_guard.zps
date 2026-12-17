@@ -1,0 +1,25 @@
+unit ex16;
+
+interface
+
+procedure Run;
+
+implementation
+
+{ The loop body must stay silent: a printing body would make the console the
+  bottleneck long before the step counter trips, which hides the real check. }
+procedure Run;
+var
+  i: Integer;
+begin
+  i := 0;
+  try
+    while True do
+      i := i + 1;
+  except
+    on E: Exception do
+      WriteLn('swallowed ', i);
+  end;
+end;
+
+end.
