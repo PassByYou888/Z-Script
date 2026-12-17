@@ -1,0 +1,20 @@
+unit s45;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, S: Integer;
+begin
+  S := 0;
+  for I := 1 to 4 do
+      S := S + HostTwice(I);
+  WriteLn(S);
+  WriteLn(HostAdd(HostMax(2, 5), HostMul(2, 3)));
+end;
+
+end.
