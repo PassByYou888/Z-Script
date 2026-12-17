@@ -1,0 +1,23 @@
+unit ex14;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise Exception.Create('x');
+  except
+    on E: Exception do
+      begin
+        WriteLn('in handler');
+        exit;
+      end;
+  end;
+  WriteLn('after');
+end;
+
+end.
