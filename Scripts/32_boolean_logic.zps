@@ -1,0 +1,19 @@
+unit s32;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(True and False);
+  WriteLn(True or False);
+  WriteLn(not False);
+  WriteLn(True xor True);
+  WriteLn((1 < 2) and (3 > 2));
+  WriteLn((1 > 2) or (3 > 2));
+end;
+
+end.
