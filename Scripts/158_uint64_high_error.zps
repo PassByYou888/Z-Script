@@ -1,0 +1,17 @@
+unit s158;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: UInt64;
+begin
+  A := 18446744073709551615;
+  WriteLn(A);
+end;
+
+end.
