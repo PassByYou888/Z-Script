@@ -1,0 +1,53 @@
+unit ab01;
+
+{ `with` over a record: fields become directly visible, writes go through to the
+  original record, and a with member shadows an equally named local variable. }
+
+interface
+
+type
+  TPoint = record
+    X: Integer;
+    Y: Integer;
+    Tag: string;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  P: TPoint;
+  X: Integer;
+begin
+  P.X := 10;
+  P.Y := 20;
+  P.Tag := 'origin';
+  X := 99;
+
+  { A field of the active context shadows the local with the same name. }
+  with P do
+    WriteLn(X);
+
+  { The local is untouched and still holds its own value. }
+  WriteLn(X);
+  WriteLn(P.X);
+
+  { Field arithmetic through the context must update P itself. }
+  with P do
+    begin
+      X := X + Y;
+      Y := Y * 2;
+      Tag := Tag + '!';
+    end;
+  WriteLn(P.X);
+  WriteLn(P.Y);
+  WriteLn(P.Tag);
+
+  { Nested record member access through a context. }
+  with P do
+    WriteLn(X + Y);
+end;
+
+end.
