@@ -1,0 +1,24 @@
+unit s91;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  B: array of Boolean;
+  R: Boolean;
+begin
+  SetLength(B, 3);
+  B[0] := True;
+  B[1] := False;
+  B[2] := B[0] and not B[1];
+  R := B[2] or B[1];
+  WriteLn(B[2]);
+  WriteLn(R);
+  WriteLn(Length(B));
+end.
+
+end.
