@@ -1,0 +1,20 @@
+unit fpc_bad_default;
+
+interface
+
+function Bad(A: Integer = 'x'): Integer;
+procedure Run;
+
+implementation
+
+function Bad(A: Integer = 'x'): Integer;
+begin
+  Result := A;
+end;
+
+procedure Run;
+begin
+  WriteLn(Bad());
+end;
+
+end.
