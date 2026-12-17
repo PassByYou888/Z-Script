@@ -1,0 +1,27 @@
+unit fpc_open_array;
+
+interface
+
+procedure Sum(const A: array of Integer);
+
+procedure Run;
+
+implementation
+
+procedure Sum(const A: array of Integer);
+var
+  I, Total: Integer;
+begin
+  Total := 0;
+  for I in A do
+    Total := Total + I;
+  WriteLn('n=', Length(A), ' sum=', Total);
+end;
+
+procedure Run;
+begin
+  Sum(1, 2, 3);
+  Sum([]);
+end;
+
+end.
