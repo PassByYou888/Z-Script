@@ -1,0 +1,96 @@
+unit wt02;
+
+interface
+
+type
+  TBox = class
+  public
+    X: Integer;
+    Y: Integer;
+    procedure Touch;
+    function Total: Integer;
+  end;
+
+  TPair = record
+    X: Integer;
+    Y: Integer;
+  end;
+
+implementation
+
+procedure TBox.Touch;
+begin
+  with Self do
+    begin
+      X := X + 10;
+      Y := Y + 10;
+    end;
+end;
+
+function TBox.Total: Integer;
+begin
+  with Self do
+    Result := X + Y;
+end;
+
+procedure Run;
+var
+  A, B: TBox;
+  R: TPair;
+  X: Integer;
+begin
+  A := TBox.Create;
+  B := TBox.Create;
+  A.X := 1;
+  A.Y := 2;
+  B.X := 100;
+  B.Y := 200;
+
+  { Record context: writes must land on the real record, not on a copy. }
+  R.X := 7;
+  R.Y := 8;
+  with R do
+    begin
+      X := X * 2;
+      Y := X + Y;
+    end;
+  WriteLn(R.X);
+  WriteLn(R.Y);
+
+  { A context member shadows a local of the same name (Delphi rule). }
+  X := 5;
+  with A do
+    begin
+      WriteLn(X);
+      WriteLn(Y);
+    end;
+  WriteLn(X);
+
+  { Nested with: the inner context wins ties. }
+  with A do
+    with B do
+      WriteLn(X);
+
+  { Two contexts on one statement: the last one is innermost. }
+  with A, B do
+    WriteLn(X);
+
+  { Reassigning the variable inside the body must not retarget the context. }
+  with A do
+    begin
+      A := B;
+      WriteLn(X);
+    end;
+
+  { with Self inside a method. }
+  B.Touch;
+  WriteLn(B.X);
+  WriteLn(B.Y);
+  WriteLn(B.Total);
+
+  { A was rebound to B by the test above, so freeing B also disposes A's target;
+    the original A object is intentionally left leaked by that rebinding. }
+  B.Free;
+end;
+
+end.
