@@ -1,0 +1,20 @@
+unit s103;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TFlag = set of 1..8;
+
+procedure Run;
+var
+  F: TFlag;
+begin
+  F := 5;
+  WriteLn(F);
+end.
+
+end.
