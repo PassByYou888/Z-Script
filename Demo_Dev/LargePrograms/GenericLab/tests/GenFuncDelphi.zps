@@ -1,0 +1,32 @@
+{ Delphi-style generic routine fixture: no generic keyword on declarations,
+  no specialize keyword at calls. }
+
+unit GenFuncDelphi;
+
+interface
+
+function Twice<T>(A: T): T;
+function PickFirst<T>(A, B: T): T;
+
+implementation
+
+function Twice<T>(A: T): T;
+begin
+  Result := A + A;
+end;
+
+function PickFirst<T>(A, B: T): T;
+begin
+  Result := A;
+end;
+
+procedure Run;
+var
+  X, Y: Integer;
+begin
+  X := Twice<Integer>(6);
+  Y := PickFirst<Integer>(3, 9);
+  WriteLn('delphi func=', X, ' pick=', Y);
+end;
+
+end.
