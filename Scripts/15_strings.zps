@@ -1,0 +1,22 @@
+unit s15;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: string;
+begin
+  S := 'abcdef';
+  WriteLn(Length(S));
+  WriteLn(Copy(S, 2, 3));
+  WriteLn(S + '!');
+  WriteLn(Ord('A'));
+  WriteLn(Chr(66));
+  WriteLn('abc' = 'abc');
+end;
+
+end.
