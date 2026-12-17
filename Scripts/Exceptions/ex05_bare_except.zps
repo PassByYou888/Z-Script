@@ -1,0 +1,18 @@
+unit ex05;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise Exception.Create('x');
+  except
+    WriteLn('bare');
+  end;
+end;
+
+end.
