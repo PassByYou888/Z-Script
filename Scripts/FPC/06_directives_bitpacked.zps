@@ -1,0 +1,26 @@
+{$mode objfpc}{$H+}{$modeswitch advancedrecords}
+unit fpc_directives_bitpacked;
+
+interface
+
+type
+  TFlags = bitpacked record
+    A, B: Boolean;
+    N: Byte;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  F: TFlags;
+begin
+  F.A := True;
+  F.B := False;
+  F.N := 7;
+  WriteLn(F.N);
+end;
+
+end.
