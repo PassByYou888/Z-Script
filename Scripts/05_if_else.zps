@@ -1,0 +1,32 @@
+unit s05;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 7;
+  if X > 10 then
+      WriteLn('big')
+  else if X > 5 then
+      WriteLn('mid')
+  else
+      WriteLn('small');
+  X := 20;
+  if X > 10 then
+      WriteLn('big')
+  else
+      WriteLn('small');
+  X := 3;
+  if X > 10 then
+      WriteLn('big')
+  else
+      WriteLn('small');
+end;
+
+end.
