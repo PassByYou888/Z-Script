@@ -1,0 +1,24 @@
+unit s16;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  WriteLn(Abs(-9));
+  WriteLn(Min(4, 7));
+  WriteLn(Max(4, 7));
+  WriteLn(Sqr(6));
+  X := 5;
+  Inc(X);
+  WriteLn(X);
+  Dec(X, 2);
+  WriteLn(X);
+end;
+
+end.
