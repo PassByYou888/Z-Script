@@ -1,0 +1,33 @@
+{ Regression for the tokenizer fix: "0..5" used to split into two '.'
+  tokens, so range labels in a case statement failed to parse. Also checks that
+  a variable initializer uses "=" (not ":="), which is the only accepted form.
+  Expected output:
+    high
+    start=7 }
+
+unit probe7_case_range;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  N: Integer = 7;
+  Start: Integer = 7;
+  Grade: string;
+begin
+  case N of
+    0 .. 3: Grade := 'low';
+    4, 5, 6: Grade := 'mid';
+    7 .. 9: Grade := 'high';
+  else
+    Grade := 'other';
+  end;
+  WriteLn(Grade);
+  WriteLn('start=' + IntToStr(Start));
+end;
+
+end.
