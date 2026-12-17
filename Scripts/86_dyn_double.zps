@@ -1,0 +1,21 @@
+unit s86;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  D: array of Double;
+begin
+  SetLength(D, 3);
+  D[0] := 1.5;
+  D[1] := 2.25;
+  D[2] := 3.75;
+  WriteLn(D[0]);
+  WriteLn(D[1] + D[2]);
+end.
+
+end.
