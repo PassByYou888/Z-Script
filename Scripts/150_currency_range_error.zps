@@ -1,0 +1,17 @@
+unit s150;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Currency;
+begin
+  A := 1.0E20;
+  WriteLn(A);
+end;
+
+end.
