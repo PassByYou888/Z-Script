@@ -1,0 +1,223 @@
+﻿object _013_PascalScript_UnitStore_Form: T_013_PascalScript_UnitStore_Form
+  Left = 0
+  Top = 0
+  Caption = 'PascalScript 013 - Unit Store'
+  ClientHeight = 780
+  ClientWidth = 1240
+  Color = clBtnFace
+  Constraints.MinHeight = 620
+  Constraints.MinWidth = 1000
+  Font.Charset = DEFAULT_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Style = []
+  KeyPreview = True
+  OldCreateOrder = False
+  Position = poScreenCenter
+  OnClose = FormClose
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnKeyDown = FormKeyDown
+  OnShow = FormShow
+  PixelsPerInch = 96
+  TextHeight = 21
+  object Tool_Panel: TPanel
+    Left = 0
+    Top = 0
+    Width = 1240
+    Height = 56
+    Align = alTop
+    BevelOuter = bvNone
+    TabOrder = 0
+    object Run_Button: TButton
+      Left = 8
+      Top = 12
+      Width = 160
+      Height = 32
+      Caption = 'Load + run (F5)'
+      TabOrder = 0
+      OnClick = Run_ButtonClick
+    end
+    object Probe_Button: TButton
+      Left = 178
+      Top = 12
+      Width = 190
+      Height = 32
+      Caption = 'Probe strict fail (F9)'
+      TabOrder = 1
+      OnClick = Probe_ButtonClick
+    end
+    object Hint_Label: TLabel
+      Left = 384
+      Top = 20
+      Width = 820
+      Height = 21
+      Caption = 'Both units live in memory only: no unit file is read or written'
+    end
+  end
+  object Status_Bar: TStatusBar
+    Left = 0
+    Top = 759
+    Width = 1240
+    Height = 21
+    Panels = <
+      item
+        Width = 430
+      end
+      item
+        Width = 390
+      end
+      item
+        Width = 160
+      end>
+    SimplePanel = False
+  end
+  object Left_Panel: TPanel
+    Left = 0
+    Top = 56
+    Width = 360
+    Height = 703
+    Align = alLeft
+    BevelOuter = bvNone
+    TabOrder = 2
+    object Resolve_Group: TGroupBox
+      Left = 0
+      Top = 453
+      Width = 360
+      Height = 250
+      Align = alBottom
+      Caption = ' resolve trace '
+      TabOrder = 0
+      object Resolve_Memo: TMemo
+        Left = 2
+        Top = 23
+        Width = 356
+        Height = 225
+        Align = alClient
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Consolas'
+        Font.Style = []
+        ParentFont = False
+        ReadOnly = True
+        ScrollBars = ssBoth
+        TabOrder = 0
+        WordWrap = False
+      end
+    end
+    object Units_Group: TGroupBox
+      Left = 0
+      Top = 0
+      Width = 360
+      Height = 453
+      Align = alClient
+      Caption = ' virtual unit store '
+      TabOrder = 1
+      object Units_List: TListBox
+        Left = 2
+        Top = 23
+        Width = 356
+        Height = 428
+        Align = alClient
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Consolas'
+        Font.Style = []
+        ItemHeight = 21
+        ParentFont = False
+        TabOrder = 0
+        OnClick = Units_ListClick
+      end
+    end
+  end
+  object Split_Left: TSplitter
+    Left = 360
+    Top = 56
+    Width = 6
+    Height = 703
+    Align = alLeft
+    Beveled = True
+    Color = clBtnShadow
+    ParentColor = False
+  end
+  object Work_Panel: TPanel
+    Left = 366
+    Top = 56
+    Width = 874
+    Height = 703
+    Align = alClient
+    BevelOuter = bvNone
+    TabOrder = 4
+    object Output_Group: TGroupBox
+      Left = 0
+      Top = 477
+      Width = 874
+      Height = 226
+      Align = alBottom
+      Caption = ' run output '
+      TabOrder = 0
+      object Output_Memo: TMemo
+        Left = 2
+        Top = 23
+        Width = 870
+        Height = 201
+        Align = alClient
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Consolas'
+        Font.Style = []
+        ParentFont = False
+        ReadOnly = True
+        ScrollBars = ssBoth
+        TabOrder = 0
+        WordWrap = False
+      end
+    end
+    object Split_Out: TSplitter
+      Left = 0
+      Top = 471
+      Width = 874
+      Height = 6
+      Align = alBottom
+      Beveled = True
+      Color = clBtnShadow
+      ParentColor = False
+    end
+    object Source_Group: TGroupBox
+      Left = 0
+      Top = 0
+      Width = 874
+      Height = 471
+      Align = alClient
+      Caption = ' unit source served by the host '
+      TabOrder = 2
+      object Source_Memo: TMemo
+        Left = 2
+        Top = 23
+        Width = 870
+        Height = 446
+        Align = alClient
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Consolas'
+        Font.Style = []
+        ParentFont = False
+        ReadOnly = True
+        ScrollBars = ssBoth
+        TabOrder = 0
+        WordWrap = False
+      end
+    end
+  end
+  object Ui_Timer: TTimer
+    Interval = 40
+    OnTimer = Ui_TimerTimer
+    Left = 24
+    Top = 640
+  end
+end
