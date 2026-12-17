@@ -1,0 +1,64 @@
+unit ab03;
+
+{ Nested `with` contexts and the comma form `with A, B do`:
+  - the innermost context wins when two contexts expose the same name;
+  - a name missing from the inner context still resolves through the outer one;
+  - `with A, B do` is exactly `with A do with B do`, so B wins ties. }
+
+interface
+
+type
+  TInner = record
+    A: Integer;
+    Title: string;
+  end;
+
+  TOuter = record
+    N: TInner;
+    B: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  O: TOuter;
+begin
+  O.N.A := 3;
+  O.N.Title := 'in';
+  O.B := 4;
+
+  with O do
+    begin
+      WriteLn(B);
+      WriteLn(N.A);
+      with N do
+        begin
+          WriteLn(A);
+          WriteLn(Title);
+          { B is not a field of TInner, so it resolves to the outer context. }
+          A := A + B;
+        end;
+      WriteLn(B);
+      WriteLn(N.A);
+    end;
+
+  { Comma form: N is the inner context, so A binds to O.N.A and B to O.B. }
+  with O, O.N do
+    begin
+      A := A * 2;
+      WriteLn(A);
+      WriteLn(B);
+    end;
+  WriteLn(O.N.A);
+
+  { A local name that no context exposes still resolves normally. }
+  with O do
+    begin
+      WriteLn(B + O.B);
+    end;
+end;
+
+end.
