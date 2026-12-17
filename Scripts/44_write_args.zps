@@ -1,0 +1,21 @@
+unit s44;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+  S: string;
+begin
+  X := 5;
+  S := 'n';
+  Write('A=', X, ' ');
+  WriteLn('S=', S);
+  WriteLn('X=', X, ',', 'S=', S);
+end;
+
+end.
