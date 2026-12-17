@@ -1,0 +1,26 @@
+unit ex12;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  d: Integer;
+begin
+  d := 0;
+  try
+    d := 5 div d;
+  except
+    on E: Exception do
+      begin
+        WriteLn(E.ClassName);
+        WriteLn(E.Message);
+        WriteLn(E.Position > 0);
+      end;
+  end;
+end;
+
+end.
