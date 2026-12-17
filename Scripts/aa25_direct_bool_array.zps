@@ -1,0 +1,19 @@
+unit aa25;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  B: array of Boolean;
+begin
+  SetLength(B, 3);
+  WriteLn(High(B));
+  B[2] := True;
+  WriteLn(B[2]);
+end;
+
+end.
