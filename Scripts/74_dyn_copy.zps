@@ -1,0 +1,26 @@
+unit s74;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TIntArray = array of Integer;
+
+procedure Run;
+var
+  A, B: TIntArray;
+begin
+  SetLength(A, 2);
+  A[0] := 1;
+  A[1] := 2;
+  B := A;
+  B[0] := 9;
+  WriteLn(A[0]);
+  WriteLn(B[0]);
+  WriteLn(B[1]);
+end;
+
+end.
