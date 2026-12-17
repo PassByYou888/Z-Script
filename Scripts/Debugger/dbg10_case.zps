@@ -1,0 +1,41 @@
+unit dbg10;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 1;
+  case X of
+    1: WriteLn('one');
+  else
+    WriteLn('e1');
+  end;
+  X := 2;
+  case X of
+    2: WriteLn('two');
+  else
+    WriteLn('e2');
+  end;
+  X := 2;
+  case X of
+    1: WriteLn('p1');
+    2: WriteLn('p2');
+  else
+    WriteLn('e3');
+  end;
+  X := 1;
+  case X of
+    1, 9: WriteLn('q1');
+  else
+    WriteLn('e4');
+  end;
+  WriteLn('done');
+end;
+
+end.
