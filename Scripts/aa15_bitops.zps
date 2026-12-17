@@ -1,0 +1,19 @@
+unit aa15;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(5 and 3);
+  WriteLn(5 or 3);
+  WriteLn(5 xor 3);
+  WriteLn(not 5);
+  WriteLn(1 shl 4);
+  WriteLn(32 shr 2);
+end;
+
+end.
