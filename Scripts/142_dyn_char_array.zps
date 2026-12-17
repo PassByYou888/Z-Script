@@ -1,0 +1,21 @@
+unit s142;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of Char;
+begin
+  SetLength(A, 3);
+  A[0] := 'x';
+  A[1] := 'y';
+  A[2] := 'z';
+  WriteLn(A[0]);
+  WriteLn(A[1] + A[2]);
+end;
+
+end.
