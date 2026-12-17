@@ -1,0 +1,18 @@
+unit aa20;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: string;
+begin
+  S := 'abc';
+  S[1] := 'X';
+  WriteLn(S);
+end;
+
+end.
