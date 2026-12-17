@@ -1,0 +1,18 @@
+unit s151;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of Char;
+begin
+  SetLength(A, 1);
+  A[0] := 'xy';
+  WriteLn(A[0]);
+end;
+
+end.
