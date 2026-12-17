@@ -1,0 +1,263 @@
+{ Driver for GenericLab. It imports four units: the generic container
+  library, two algorithm layers and the composition layer. Every section
+  prints explicit PASS/FAIL checks so the three backends can be compared. }
+
+unit GenericLabMain;
+
+interface
+
+uses
+  UGenCore, UGenAlgo, UGenText, UGenReport, UGenRoutine;
+
+procedure Run;
+
+implementation
+
+var
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure Section(const Title: string);
+begin
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn(Title);
+end;
+
+generic function LabIdentity<T>(A: T): T;
+begin
+  Result := A;
+end;
+
+generic function LabMax<T>(A, B: T): T;
+begin
+  if A > B then
+      Result := A
+  else
+      Result := B;
+end;
+
+generic procedure LabSwap<T>(var A, B: T);
+var
+  Tmp: T;
+begin
+  Tmp := A;
+  A := B;
+  B := Tmp;
+end;
+
+procedure Run;
+var
+  B: TIntBox;
+  SB: TStrBox;
+  P: TIntPair;
+  SP: TStrIntPair;
+  S: TIntStack;
+  SS: TStrStack;
+  Q: TIntQueue;
+  SQ: TStrQueue;
+  A: TIntArray;
+  W: TStrArray;
+  G: TGraph;
+  I, J, N: Integer;
+  X, Y: Integer;
+begin
+  Checks := 0;
+  WriteLn('GenericLab: FPC/Delphi-style generic records in the script engine');
+  WriteLn('');
+
+  Section('1. Generic box and pair');
+  BoxSetInt(B, 42);
+  Check('box int stores 42', BoxGetInt(B) = 42);
+  Check('box used flag set', BoxUsedInt(B) = 1);
+  BoxSetInt(B, -7);
+  Check('box int overwrite', BoxGetInt(B) = -7);
+  BoxSetStr(SB, 'delta');
+  Check('box string stores delta', BoxGetStr(SB) = 'delta');
+  PairSetInt(P, 11, 29);
+  Check('pair key 11', PairKeyInt(P) = 11);
+  Check('pair value 29', PairValInt(P) = 29);
+  PairSetStrInt(SP, 'alpha', 5);
+  Check('pair string key', PairKeyStr(SP) = 'alpha');
+  Check('pair string value', PairValStr(SP) = 5);
+
+  Section('2. Generic stack');
+  StackInitInt(S);
+  Check('stack starts empty', StackDepthInt(S) = 0);
+  StackPushInt(S, 10);
+  StackPushInt(S, 20);
+  StackPushInt(S, 30);
+  Check('stack depth 3', StackDepthInt(S) = 3);
+  Check('stack pops 30', StackPopInt(S) = 30);
+  Check('stack pops 20', StackPopInt(S) = 20);
+  Check('stack depth 1', StackDepthInt(S) = 1);
+  Check('stack pops 10', StackPopInt(S) = 10);
+  Check('stack empty again', StackDepthInt(S) = 0);
+  Check('stack underflow is -1', StackPopInt(S) = -1);
+  StackInitStr(SS);
+  StackPushStr(SS, 'one');
+  StackPushStr(SS, 'two');
+  Check('string stack depth 2', StackDepthStr(SS) = 2);
+  Check('string stack LIFO', StackPopStr(SS) = 'two');
+  Check('string stack next', StackPopStr(SS) = 'one');
+
+  Section('3. Generic queue');
+  QueueInitInt(Q);
+  Check('queue starts empty', QueueCountInt(Q) = 0);
+  QueuePushInt(Q, 1);
+  QueuePushInt(Q, 2);
+  QueuePushInt(Q, 3);
+  Check('queue count 3', QueueCountInt(Q) = 3);
+  Check('queue FIFO first', QueuePopInt(Q) = 1);
+  Check('queue FIFO second', QueuePopInt(Q) = 2);
+  QueuePushInt(Q, 4);
+  QueuePushInt(Q, 5);
+  Check('queue wraps and counts', QueueCountInt(Q) = 3);
+  Check('queue wraps third', QueuePopInt(Q) = 3);
+  Check('queue wraps fourth', QueuePopInt(Q) = 4);
+  Check('queue wraps fifth', QueuePopInt(Q) = 5);
+  Check('queue empty after drain', QueueCountInt(Q) = 0);
+  QueueInitStr(SQ);
+  QueuePushStr(SQ, 'red');
+  QueuePushStr(SQ, 'green');
+  Check('string queue count', QueueCountStr(SQ) = 2);
+  Check('string queue order', QueuePopStr(SQ) = 'red');
+  Check('string queue order 2', QueuePopStr(SQ) = 'green');
+
+  Section('4. Generic array');
+  ArrayInitInt(A);
+  ArrayAddInt(A, 5);
+  ArrayAddInt(A, 3);
+  ArrayAddInt(A, 9);
+  ArrayAddInt(A, 1);
+  ArrayAddInt(A, 7);
+  Check('int array count 5', ArrayCountInt(A) = 5);
+  Check('int array first', ArrayGetInt(A, 0) = 5);
+  Check('int array last', ArrayGetInt(A, 4) = 7);
+  Check('int array sum 25', ArraySumInt(A) = 25);
+  ArrayInitStr(W);
+  ArrayAddStr(W, 'the');
+  ArrayAddStr(W, 'quick');
+  ArrayAddStr(W, 'brown');
+  Check('str array count 3', ArrayCountStr(W) = 3);
+  Check('str array second', ArrayGetStr(W, 1) = 'quick');
+
+  Section('5. Algorithms over generic containers');
+  Check('RPN 3 4 +', EvalRPN('3 4 +') = 7);
+  Check('RPN 5 2 -', EvalRPN('5 2 -') = 3);
+  Check('RPN 2 3 *', EvalRPN('2 3 *') = 6);
+  Check('RPN 8 2 /', EvalRPN('8 2 /') = 4);
+  Check('RPN compound', EvalRPN('1 2 + 3 4 + *') = 21);
+
+  G.N := 6;
+  for I := 0 to 7 do
+      for J := 0 to 7 do
+          G.W[I, J] := 0;
+  G.W[0, 1] := 1;
+  G.W[0, 2] := 1;
+  G.W[1, 3] := 1;
+  G.W[2, 4] := 1;
+  G.W[3, 5] := 1;
+  N := BfsOrder(G, 0, A);
+  Check('BFS visits 6 nodes', N = 6);
+  Check('BFS starts at 0', ArrayGetInt(A, 0) = 0);
+  Check('BFS ends at 5', ArrayGetInt(A, 5) = 5);
+  Check('BFS order second', ArrayGetInt(A, 1) = 1);
+  Check('BFS order third', ArrayGetInt(A, 2) = 2);
+
+  ArrayInitInt(A);
+  ArrayAddInt(A, 5);
+  ArrayAddInt(A, 3);
+  ArrayAddInt(A, 9);
+  ArrayAddInt(A, 1);
+  ArrayAddInt(A, 7);
+  InsertionSort(A);
+  Check('sort first 1', ArrayGetInt(A, 0) = 1);
+  Check('sort second 3', ArrayGetInt(A, 1) = 3);
+  Check('sort third 5', ArrayGetInt(A, 2) = 5);
+  Check('sort fourth 7', ArrayGetInt(A, 3) = 7);
+  Check('sort fifth 9', ArrayGetInt(A, 4) = 9);
+  TopTwo(A, P);
+  Check('top value 9', PairKeyInt(P) = 9);
+  Check('second value 7', PairValInt(P) = 7);
+  Check('values above 3', CountGreater(A, 3) = 3);
+  ArrayInitInt(A);
+  ArrayAddInt(A, 2);
+  ArrayAddInt(A, 4);
+  ArrayAddInt(A, 6);
+  ArrayAddInt(A, 5);
+  Check('sum even 12', SumEven(A) = 12);
+
+  Section('6. Text over generic string containers');
+  Check('word count 4', WordCount('the quick brown fox') = 4);
+  SplitWords('the quick brown fox', W);
+  Check('split count 4', W.Count = 4);
+  Check('split first word', W.Data[0] = 'the');
+  Check('split last word', W.Data[3] = 'fox');
+  Check('join with dash', JoinWords(W, '-') = 'the-quick-brown-fox');
+  Check('reverse words', ReverseWords('the quick brown fox') = 'fox brown quick the');
+  Check('longest word', LongestWord('the quick brown fox') = 'quick');
+  Check('count letter o', CountChar('the quick brown fox', 'o') = 2);
+  Check('palindrome level', IsPalindrome('level') = 1);
+  Check('palindrome abc', IsPalindrome('abc') = 0);
+
+  Section('7. Closed loop: text to int array to sort to pair');
+  FillWordLengths('alpha beta gamma delta', A);
+  Check('length array count 4', ArrayCountInt(A) = 4);
+  Check('length alpha 5', ArrayGetInt(A, 0) = 5);
+  Check('length beta 4', ArrayGetInt(A, 1) = 4);
+  InsertionSort(A);
+  Check('sorted shortest 4', ArrayGetInt(A, 0) = 4);
+  Check('sorted longest 5', ArrayGetInt(A, 3) = 5);
+  Check('average length 4', AverageWordLength('alpha beta gamma delta') = 4);
+  N := LongestAndSecond('alpha beta gamma delta', P);
+  Check('chain count 4', N = 4);
+  Check('chain longest 5', PairKeyInt(P) = 5);
+  Check('chain second 5', PairValInt(P) = 5);
+  Check('text score', ScoreText('alpha beta gamma delta') = 67);
+  Check('grade text', GradeText('alpha beta gamma delta') = 'B');
+
+  Section('8. Generic functions and procedures');
+  Check('generic identity int', specialize LabIdentity<Integer>(42) = 42);
+  Check('generic identity string', specialize LabIdentity<string>('generic') = 'generic');
+  Check('generic max int', specialize LabMax<Integer>(3, 9) = 9);
+  Check('generic max negative', specialize LabMax<Integer>(-5, -2) = -2);
+  Check('bare generic identity', LabIdentity<Integer>(7) = 7);
+  Check('bare generic max', LabMax<Integer>(10, 4) = 10);
+  X := 11;
+  Y := 22;
+  specialize LabSwap<Integer>(X, Y);
+  Check('generic swap first', X = 22);
+  Check('generic swap second', Y = 11);
+  Check('cross-unit fpc square', specialize CrossSquare<Integer>(6) = 36);
+  Check('cross-unit bare square', CrossSquare<Integer>(7) = 49);
+  Check('cross-unit bare sum', CrossSum<Integer>(4, 7) = 11);
+  X := 31;
+  Y := 47;
+  specialize CrossSwap<Integer>(X, Y);
+  Check('cross-unit swap first', X = 47);
+  Check('cross-unit swap second', Y = 31);
+
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn('DONE checks=' + IntToStr(Checks));
+  if Checks <> 90 then
+      WriteLn('UNEXPECTED CHECK COUNT');
+end;
+
+end.
+
+
+
+
+
