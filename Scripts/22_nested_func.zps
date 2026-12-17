@@ -1,0 +1,27 @@
+unit s22;
+
+interface
+
+function Double(N: Integer): Integer;
+function Quad(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Double(N: Integer): Integer;
+begin
+  Result := N * 2;
+end;
+
+function Quad(N: Integer): Integer;
+begin
+  Result := Double(Double(N));
+end;
+
+procedure Run;
+begin
+  WriteLn(Quad(3));
+end;
+
+end.
