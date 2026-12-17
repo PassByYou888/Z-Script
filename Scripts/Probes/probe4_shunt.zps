@@ -1,0 +1,86 @@
+unit probe4;
+
+interface
+
+type
+  TStrStack = array[0..15] of string;
+
+  TShunt = class
+  public
+    Ops: TStrStack;
+    Top: Integer;
+    function PrecOf(const Op: string): Integer;
+    procedure Feed(const Tok: string; IsOp: Boolean; IsLParen, IsRParen: Boolean);
+  end;
+
+procedure Run;
+
+implementation
+
+function TShunt.PrecOf(const Op: string): Integer;
+begin
+  if (Op = '+') or (Op = '-') then
+      Result := 1
+  else if (Op = '*') or (Op = '/') then
+      Result := 2
+  else
+      Result := 0;
+end;
+
+procedure TShunt.Feed(const Tok: string; IsOp: Boolean; IsLParen, IsRParen: Boolean);
+begin
+  if IsLParen then
+    begin
+      Inc(Top);
+      Ops[Top] := '(';
+      WriteLn('push ( top=' + IntToStr(Top));
+    end
+  else if IsOp then
+    begin
+      WriteLn('op ' + Tok + ' top=' + IntToStr(Top) + ' stacktop=[' + Ops[Top] + ']' +
+        ' precTop=' + IntToStr(PrecOf(Ops[Top])) + ' precOp=' + IntToStr(PrecOf(Tok)));
+      while (Top > 0) and (PrecOf(Ops[Top]) > PrecOf(Tok)) do
+        begin
+          WriteLn('  pop ' + Ops[Top]);
+          Dec(Top);
+        end;
+      Inc(Top);
+      Ops[Top] := Tok;
+      WriteLn('  push ' + Tok + ' top=' + IntToStr(Top));
+    end
+  else if IsRParen then
+    begin
+      while (Top > 0) and (Ops[Top] <> '(') do
+        begin
+          WriteLn('  rparen pop ' + Ops[Top]);
+          Dec(Top);
+        end;
+      if (Top > 0) and (Ops[Top] = '(') then
+          Dec(Top)
+      else
+          WriteLn('  MISMATCH');
+      WriteLn('rparen done top=' + IntToStr(Top) + ' stacktop=[' + Ops[Top] + ']');
+    end
+  else
+      WriteLn('num ' + Tok);
+end;
+
+procedure Run;
+var
+  S: TShunt;
+begin
+  S := TShunt.Create;
+  S.Top := 0;
+  S.Feed('2', False, False, False);
+  S.Feed('*', True, False, False);
+  S.Feed('(', False, True, False);
+  S.Feed('3', False, False, False);
+  S.Feed('+', True, False, False);
+  S.Feed('4', False, False, False);
+  S.Feed(')', False, False, True);
+  S.Feed('-', True, False, False);
+  S.Feed('5', False, False, False);
+  WriteLn('final top=' + IntToStr(S.Top));
+end;
+
+end.
