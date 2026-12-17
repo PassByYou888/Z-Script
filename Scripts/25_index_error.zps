@@ -1,0 +1,21 @@
+unit s25;
+
+interface
+
+type
+  TArr = array[0..2] of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: TArr;
+  I: Integer;
+begin
+  I := 5;
+  A[I] := 1;
+end;
+
+end.
