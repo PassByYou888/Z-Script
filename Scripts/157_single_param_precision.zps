@@ -1,0 +1,20 @@
+unit s157;
+
+interface
+
+procedure Show(A: Single);
+procedure Run;
+
+implementation
+
+procedure Show(A: Single);
+begin
+  WriteLn(A = 0.1);
+end;
+
+procedure Run;
+begin
+  Show(0.1);
+end;
+
+end.
