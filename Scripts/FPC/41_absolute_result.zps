@@ -1,0 +1,22 @@
+unit fpc_absolute_result;
+
+interface
+
+function Five: Integer;
+procedure Run;
+
+implementation
+
+function Five: Integer;
+var
+  R: Integer absolute Result;
+begin
+  R := 5;
+end;
+
+procedure Run;
+begin
+  WriteLn(Five);
+end;
+
+end.
