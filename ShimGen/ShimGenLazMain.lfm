@@ -1,0 +1,381 @@
+object ShimGenLazForm: TShimGenLazForm
+  Left = 200
+  Height = 820
+  Top = 100
+  Width = 1160
+  Caption = 'ZPascalScript_Shim_gen - Lazarus/FPC'
+  ClientHeight = 820
+  ClientWidth = 1160
+  Color = clBtnFace
+  Font.Color = clWindowText
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  object MemoLog: TMemo
+    Left = 0
+    Height = 190
+    Top = 630
+    Width = 1160
+    Align = alBottom
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssBoth
+    TabOrder = 1
+    WordWrap = False
+  end
+  object SplitterLog: TSplitter
+    Cursor = crVSplit
+    Left = 0
+    Height = 6
+    Top = 624
+    Width = 1160
+    Align = alBottom
+    ResizeAnchor = akTop
+  end
+  inline SynPreview: TSynEdit
+    Left = 0
+    Height = 316
+    Top = 308
+    Width = 1160
+    Align = alClient
+    Font.Color = clWindowText
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Font.Pitch = fpFixed
+    Font.Quality = fqNonAntialiased
+    ParentColor = False
+    ParentFont = False
+    TabOrder = 2
+    Gutter.Width = 60
+    Gutter.MouseActions = <>
+    RightGutter.Width = 0
+    RightGutter.MouseActions = <>
+    Highlighter = SynPasSyn
+    Keystrokes = <>
+    MouseActions = <>
+    MouseTextActions = <>
+    MouseSelActions = <>
+    VisibleSpecialChars = [vscSpace, vscTabAtLast]
+    ReadOnly = True
+    SelectedColor.BackPriority = 50
+    SelectedColor.ForePriority = 50
+    SelectedColor.FramePriority = 50
+    SelectedColor.BoldPriority = 50
+    SelectedColor.ItalicPriority = 50
+    SelectedColor.UnderlinePriority = 50
+    SelectedColor.StrikeoutPriority = 50
+    BracketHighlightStyle = sbhsBoth
+    BracketMatchColor.Background = clNone
+    BracketMatchColor.Foreground = clNone
+    BracketMatchColor.Style = [fsBold]
+    FoldedCodeColor.Background = clNone
+    FoldedCodeColor.Foreground = clGray
+    FoldedCodeColor.FrameColor = clGray
+    MouseLinkColor.Background = clNone
+    MouseLinkColor.Foreground = clBlue
+    LineHighlightColor.Background = clNone
+    LineHighlightColor.Foreground = clNone
+    inline SynLeftGutterPartList1: TSynGutterPartList
+      object SynGutterMarks1: TSynGutterMarks
+        Width = 26
+        MouseActions = <>
+        MaxExtraMarksColums = 0
+        Options = [sgmoDeDuplicateMarksOnOverflow]
+        MarkupInfo.Background = clBtnFace
+        MarkupInfo.Foreground = clNone
+      end
+      object SynGutterLineNumber1: TSynGutterLineNumber
+        Width = 20
+        MouseActions = <>
+        MarkupInfo.Background = clBtnFace
+        MarkupInfo.Foreground = clNone
+        DigitCount = 2
+        ShowOnlyLineNumbersMultiplesOf = 1
+        ZeroStart = False
+        LeadingZeros = False
+      end
+      object SynGutterChanges1: TSynGutterChanges
+        Width = 4
+        MouseActions = <>
+        ModifiedColor = 59900
+        SavedColor = clGreen
+        MarkupInfo.Background = clNone
+        MarkupInfo.Foreground = clGreen
+        MarkupInfo.FrameColor = 59900
+      end
+      object SynGutterSeparator1: TSynGutterSeparator
+        Width = 2
+        MouseActions = <>
+        MarkupInfo.Background = clWhite
+        MarkupInfo.Foreground = clGray
+      end
+      object SynGutterCodeFolding1: TSynGutterCodeFolding
+        MouseActions = <>
+        MarkupInfo.Background = clNone
+        MarkupInfo.Foreground = clGray
+        MouseActionsExpanded = <>
+        MouseActionsCollapsed = <>
+      end
+    end
+  end
+  object PanelTools: TPanel
+    Left = 0
+    Height = 138
+    Top = 0
+    Width = 1160
+    Align = alTop
+    BevelOuter = bvNone
+    Caption = ''
+    ClientHeight = 138
+    ClientWidth = 1160
+    ParentBackground = False
+    TabOrder = 3
+    object BtnDetect: TButton
+      Left = 8
+      Height = 30
+      Top = 8
+      Width = 180
+      Caption = 'Detect toolchains'
+      TabOrder = 0
+      OnClick = BtnDetectClick
+    end
+    object BtnApplyPaths: TButton
+      Left = 196
+      Height = 30
+      Top = 8
+      Width = 190
+      Caption = 'Use source roots'
+      TabOrder = 1
+      OnClick = BtnApplyPathsClick
+    end
+    object BtnCancel: TButton
+      Left = 394
+      Height = 30
+      Top = 8
+      Width = 110
+      Caption = 'Cancel'
+      Enabled = False
+      TabOrder = 2
+      OnClick = BtnCancelClick
+    end
+    object LabelPhase: TLabel
+      Left = 516
+      Height = 21
+      Top = 13
+      Width = 636
+      Anchors = [akLeft, akTop, akRight]
+      AutoSize = False
+      Caption = 'idle'
+    end
+    object ListTools: TListBox
+      Left = 8
+      Height = 64
+      Top = 46
+      Width = 1144
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 3
+    end
+    object ProgressBusy: TProgressBar
+      Left = 8
+      Height = 16
+      Top = 116
+      Width = 1144
+      Anchors = [akLeft, akTop, akRight]
+      Max = 100
+      Style = pbstMarquee
+      TabOrder = 4
+      Visible = False
+    end
+  end
+  object PanelFields: TPanel
+    Left = 0
+    Height = 308
+    Top = 0
+    Width = 1160
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 308
+    ClientWidth = 1160
+    ParentBackground = False
+    TabOrder = 0
+    object LabelClass: TLabel
+      Left = 8
+      Height = 21
+      Top = 57
+      Width = 88
+      Caption = 'Class name'
+    end
+    object EditClass: TEdit
+      Left = 140
+      Height = 30
+      Top = 50
+      Width = 864
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 2
+      TextHint = 'e.g. TForm; Unit.Class and comma separated targets are accepted'
+    end
+    object LabelSearch: TLabel
+      Left = 8
+      Height = 21
+      Top = 99
+      Width = 94
+      Caption = 'Search path'
+    end
+    object EditSearchPaths: TEdit
+      Left = 140
+      Height = 30
+      Top = 92
+      Width = 864
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 3
+      TextHint = 'Semicolon separated source roots; empty = compiler default'
+    end
+    object BtnBrowseSearch: TButton
+      Left = 1012
+      Height = 30
+      Top = 92
+      Width = 140
+      Anchors = [akTop, akRight]
+      Caption = 'Add folder...'
+      TabOrder = 4
+      OnClick = BtnBrowseSearchClick
+    end
+    object LabelSource: TLabel
+      Left = 8
+      Height = 21
+      Top = 15
+      Width = 96
+      Caption = 'Source unit'
+    end
+    object EditSource: TEdit
+      Left = 140
+      Height = 30
+      Top = 8
+      Width = 864
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 0
+      TextHint = 'Optional; selecting a file clears the class and uses the file flow'
+    end
+    object BtnBrowseSource: TButton
+      Left = 1012
+      Height = 30
+      Top = 8
+      Width = 140
+      Anchors = [akTop, akRight]
+      Caption = 'Browse...'
+      TabOrder = 1
+      OnClick = BtnBrowseSourceClick
+    end
+    object LabelBaseUnit: TLabel
+      Left = 8
+      Height = 21
+      Top = 141
+      Width = 84
+      Caption = 'Base unit'
+    end
+    object EditBaseUnit: TEdit
+      Left = 140
+      Height = 30
+      Top = 134
+      Width = 360
+      TabOrder = 5
+    end
+    object LabelGenUnit: TLabel
+      Left = 516
+      Height = 21
+      Top = 141
+      Width = 116
+      Caption = 'Wrapper unit'
+    end
+    object EditGenUnit: TEdit
+      Left = 640
+      Height = 30
+      Top = 134
+      Width = 512
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 6
+    end
+    object LabelOutput: TLabel
+      Left = 8
+      Height = 21
+      Top = 183
+      Width = 88
+      Caption = 'Output file'
+    end
+    object EditOutput: TEdit
+      Left = 140
+      Height = 30
+      Top = 176
+      Width = 864
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 7
+    end
+    object BtnBrowseOutput: TButton
+      Left = 1012
+      Height = 30
+      Top = 176
+      Width = 140
+      Anchors = [akTop, akRight]
+      Caption = 'Save as...'
+      TabOrder = 8
+      OnClick = BtnBrowseOutputClick
+    end
+    object LabelImports: TLabel
+      Left = 8
+      Height = 21
+      Top = 225
+      Width = 124
+      Caption = 'Import classes'
+    end
+    object EditImports: TEdit
+      Left = 140
+      Height = 30
+      Top = 218
+      Width = 864
+      Hint = 'Comma separated, e.g. TFoo,TBar; empty scans every class'
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 9
+      TextHint = 'Comma separated, e.g. TFoo,TBar; empty scans every class'
+    end
+    object BtnBatch: TButton
+      Left = 140
+      Height = 38
+      Top = 260
+      Width = 180
+      Caption = 'Batch...'
+      TabOrder = 10
+      OnClick = BtnBatchClick
+    end
+    object BtnGenerate: TButton
+      Left = 332
+      Height = 38
+      Top = 260
+      Width = 180
+      Caption = 'Generate'
+      Default = True
+      TabOrder = 11
+      OnClick = BtnGenerateClick
+    end
+  end
+  object SynPasSyn: TSynPasSyn
+    Enabled = False
+    CompilerMode = pcmDelphi
+    NestedComments = False
+    TypeHelpers = True
+    StringMultilineMode = []
+    Left = 880
+    Top = 200
+  end
+  object TimerStatus: TTimer
+    Interval = 50
+    OnTimer = TimerStatusTimer
+    Left = 880
+    Top = 248
+  end
+end
