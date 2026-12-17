@@ -1,0 +1,27 @@
+unit ex03;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  i, total: Integer;
+begin
+  total := 0;
+  for i := 1 to 3 do
+    begin
+      try
+        if i = 2 then
+            break;
+        total := total + i;
+      finally
+        total := total + 100;
+      end;
+    end;
+  WriteLn(total);
+end;
+
+end.
