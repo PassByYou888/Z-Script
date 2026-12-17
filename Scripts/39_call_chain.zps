@@ -1,0 +1,28 @@
+unit s39;
+
+interface
+
+function Inc3(N: Integer): Integer;
+function Twice(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Inc3(N: Integer): Integer;
+begin
+  Result := N + 3;
+end;
+
+function Twice(N: Integer): Integer;
+begin
+  Result := N * 2;
+end;
+
+procedure Run;
+begin
+  WriteLn(Twice(Inc3(3)));
+  WriteLn(Inc3(Twice(3)));
+end;
+
+end.
