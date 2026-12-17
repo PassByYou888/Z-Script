@@ -1,0 +1,19 @@
+unit s63;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+  S: string;
+begin
+  S := 'abc';
+  I := S;
+  WriteLn(I);
+end;
+
+end.
