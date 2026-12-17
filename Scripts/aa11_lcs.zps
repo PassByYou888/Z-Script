@@ -1,0 +1,38 @@
+unit aa11;
+
+interface
+
+type
+  TGrid = array of array of Integer;
+
+function LCS(const A, B: string): Integer;
+procedure Run;
+
+implementation
+
+function LCS(const A, B: string): Integer;
+var
+  D: TGrid;
+  I, J: Integer;
+begin
+  SetLength(D, Length(A) + 1, Length(B) + 1);
+  for I := 1 to Length(A) do
+    for J := 1 to Length(B) do
+      begin
+        if A[I] = B[J] then
+          D[I][J] := D[I - 1][J - 1] + 1
+        else if D[I - 1][J] >= D[I][J - 1] then
+          D[I][J] := D[I - 1][J]
+        else
+          D[I][J] := D[I][J - 1];
+      end;
+  Result := D[Length(A)][Length(B)];
+end;
+
+procedure Run;
+begin
+  WriteLn(LCS('ABCBDAB', 'BDCABA'));
+  WriteLn(LCS('ABC', 'AC'));
+end;
+
+end.
