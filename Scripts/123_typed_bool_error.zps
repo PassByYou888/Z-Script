@@ -1,0 +1,11 @@
+unit UTypedBoolError;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  B: Boolean;
+begin
+  B := 1;
+end;
+end.
