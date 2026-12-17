@@ -1,0 +1,29 @@
+unit syn03;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  i: Integer;
+begin
+  i := 0;
+  try
+    try
+      raise Exception.Create('x');
+    except
+      on E: Exception do
+        begin
+          WriteLn(E.Message);
+          raise;
+        end;
+    end;
+  finally
+    WriteLn('fin ', i);
+  end;
+end;
+
+end.
