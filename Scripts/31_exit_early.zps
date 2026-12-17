@@ -1,0 +1,27 @@
+unit s31;
+
+interface
+
+function Pick(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Pick(N: Integer): Integer;
+begin
+  if N > 0 then
+    begin
+      Result := N;
+      Exit;
+    end;
+  Result := 0 - N;
+end;
+
+procedure Run;
+begin
+  WriteLn(Pick(7));
+  WriteLn(Pick(-4));
+end;
+
+end.
