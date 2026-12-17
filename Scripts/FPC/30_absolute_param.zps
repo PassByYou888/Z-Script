@@ -1,0 +1,26 @@
+unit fpc_absolute_param;
+
+interface
+
+procedure IncParam(var X: Integer);
+procedure Run;
+
+implementation
+
+procedure IncParam(var X: Integer);
+var
+  Y: Integer absolute X;
+begin
+  Y := Y + 1;
+end;
+
+procedure Run;
+var
+  N: Integer;
+begin
+  N := 4;
+  IncParam(N);
+  WriteLn(N);
+end;
+
+end.
