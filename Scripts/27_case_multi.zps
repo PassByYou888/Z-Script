@@ -1,0 +1,36 @@
+unit s27;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 1;
+  case X of
+    1, 2: WriteLn('a');
+    3: WriteLn('b');
+  else
+    WriteLn('c');
+  end;
+  X := 3;
+  case X of
+    1, 2: WriteLn('a');
+    3: WriteLn('b');
+  else
+    WriteLn('c');
+  end;
+  X := 9;
+  case X of
+    1, 2: WriteLn('a');
+    3: WriteLn('b');
+  else
+    WriteLn('c');
+  end;
+end;
+
+end.
