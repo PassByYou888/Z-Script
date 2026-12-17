@@ -1,0 +1,29 @@
+unit dbg7;
+
+interface
+
+type
+  TInfo = record
+    Message: string;
+    Code: Integer;
+  end;
+
+implementation
+
+procedure Run;
+var
+  R: TInfo;
+  s: string;
+begin
+  R.Message := 'alpha';
+  R.Code := 7;
+  WriteLn(Length(R.Message));
+  WriteLn(R.Message);
+  s := R.Message;
+  WriteLn(Length(s));
+  WriteLn(R.Code);
+  WriteLn(R.Message + '.');
+  WriteLn('done');
+end;
+
+end.
