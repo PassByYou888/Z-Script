@@ -1,0 +1,48 @@
+unit aa32;
+
+interface
+
+type
+  TMatrix = array[0..5, 0..5] of Integer;
+  TQueue = array[0..5] of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  G: TMatrix;
+  Q: TQueue;
+  Vis: array[0..5] of Boolean;
+  Head, Tail, Cur, Nxt, I: Integer;
+begin
+  for I := 0 to 5 do
+    begin
+      Vis[I] := False;
+      Q[I] := 0;
+    end;
+  G[0, 1] := 1; G[0, 2] := 1;
+  G[1, 3] := 1; G[1, 4] := 1;
+  G[2, 4] := 1; G[3, 5] := 1; G[4, 5] := 1;
+  Head := 0;
+  Tail := 0;
+  Q[Tail] := 0;
+  Tail := Tail + 1;
+  Vis[0] := True;
+  while Head < Tail do
+    begin
+      Cur := Q[Head];
+      Head := Head + 1;
+      WriteLn(Cur);
+      for Nxt := 0 to 5 do
+        if (G[Cur, Nxt] = 1) and (not Vis[Nxt]) then
+          begin
+            Vis[Nxt] := True;
+            Q[Tail] := Nxt;
+            Tail := Tail + 1;
+          end;
+    end;
+end;
+
+end.
