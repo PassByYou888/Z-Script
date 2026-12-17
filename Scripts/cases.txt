@@ -1,0 +1,215 @@
+01_hello	output	Hello, PascalScript
+02_basics	output	42\nabc\nTrue
+03_arithmetic	output	13\n7\n30\n3\n1\n-10\n14
+04_compare	output	True\nTrue\nTrue\nTrue\nFalse\nTrue\nTrue\nTrue\nTrue
+05_if_else	output	mid\nbig\nsmall
+06_while	output	55
+07_repeat	output	5\n4\n3\n2\n1\ndone
+08_for	output	15\n3\n2\n1
+09_case	output	two\nother
+10_fib	output	55
+11_fact	output	120
+12_record	output	7\n13
+13_record_nested	output	11
+14_array	output	30\n5\n1\n5
+15_strings	output	6\nbcd\nabcdef!\n65\nB\nTrue
+16_builtins	output	9\n4\n7\n36\n6\n4
+17_host_add	output	15\n42\n9\n42
+18_host_fill	output	60\n60
+19_host_var	output	1234
+20_mixed	output	15
+21_global	output	10
+22_nested_func	output	12
+23_write	output	abc
+24_div_error	error	division by zero	1000
+25_index_error	error	index out of range	1000
+26_step_limit	error	step limit exceeded	10000
+27_case_multi	output	a\nb\nc
+28_nested_for	output	11\n12\n21\n22\n31\n32
+29_break_continue	output	16
+30_for_downto	output	5\n4
+31_exit_early	output	7\n4
+32_boolean_logic	output	False\nTrue\nTrue\nFalse\nTrue\nTrue
+33_string_more	output	True\nabcdef\nbcd\n5\n42\n130
+34_char_ops	output	A\n90\nC\n97
+35_math_more	output	12\n25\n-3\n10\n7
+36_array_record	output	7\n21\n28
+37_record_array	output	1\n9\n10
+38_global_state	output	15\n20
+39_call_chain	output	12\n9
+40_while_nested	output	18
+41_repeat_countdown	output	15
+42_case_nested	output	three
+43_begin_nested	output	outer\ninner\nafter
+44_write_args	output	A=5 S=n\nX=5,S=n
+45_host_loop	output	20\n11
+46_array_lowhigh	output	3\n7\n50
+47_precedence	output	14\n20\n8\n4\n8\n4
+48_comments	output	3
+49_incdec	output	2\n5\n4\n2
+50_string_loop	output	1-2-3-\n6
+51_proc_call	output	ping\ndone
+52_multi_param	output	6\n60
+53_record_deep	output	5\n10
+54_case_no_else	output	after
+55_repeat_once	output	1
+56_while_false	output	0
+57_string_compare	output	False\nTrue\nTrue
+58_bool_precedence	output	False\nTrue\nTrue
+59_host_var_expr	output	1234\n1240
+60_nested_calls	output	20\n11
+61_dyn_array	output	15\n4\n2\n1\n0\n-1
+62_typed_alias	output	7\nabcd
+63_typed_error	error	incompatible types
+64_range_error	error	incompatible types
+65_subrange	output	50
+66_typed_init	output	5\nxy
+67_enum	output	2
+68_enum_const	output	2
+69_dyn_record	output	30\nb
+70_dyn_grid	output	7\n3\n9\n2
+71_dyn_empty	output	0\n-1\n0\n0\n-1
+72_dyn_negative	error	length cannot be negative
+73_static_setlength	error	requires a dynamic array
+74_dyn_copy	output	1\n9\n2
+75_record_copy	output	5\n7\nx
+76_record_error	error	incompatible types
+77_array_type_error	error	incompatible types
+78_setlength_expr	output	5\n4\n9
+79_setlength_scalar	error	requires a dynamic array
+80_dyn_index_error	error	index out of range
+81_dyn_field	output	3\n44\n0
+82_class_type_error	error	incompatible types
+83_dyn_string	output	2\na\nb
+84_dyn_bool	output	True\nFalse\n2
+85_static_string_array	output	abc
+86_dyn_double	output	1.5\n6
+87_dyn_grow	output	10\n20\n0\n4
+88_dyn_shrink	output	1\n2\n2\n1
+89_dyn_high_low	output	5\n0\n4\n5
+90_dyn_string_mutate	output	axb2
+91_dyn_bool_ops	output	True\nTrue\n3
+92_dyn_record_nested	output	7\n8\n2
+93_record_deep_copy	output	10\n99\n1
+94_dyn_grid_string	output	abcd\n2\n2
+95_typed_shortint	output	-128\n127
+96_typed_smallint	output	-32768\n32767
+97_typed_word	output	0\n65535
+98_typed_cardinal	output	4294967295
+99_typed_float	output	1.25\n3.75
+100_typed_currency	output	12.34
+101_typed_enum_error	error	incompatible types
+102_typed_subrange_error	error	incompatible types
+103_typed_set	output	5
+104_class_array	output	1\nb
+105_class_nil	output	nil
+106_static_record_array	output	3\ny
+107_dyn_nested_record	output	10\nb\n2
+108_global_array	output	10\n2
+109_global_typed_error	error	incompatible types
+110_dyn_enum_array	output	1\n2
+111_global_class	output	2\ny
+112_nested_static_array	output	12\n23\n2\n3\n99
+113_static_grid	output	12\n23
+114_static_grid_index	output	12\n23\n2\n3
+115_array_shape_copy	output	10\n2
+116_grid_shape_copy	output	1\n4\n2
+117_dyn_static_inner	output	1\n5\n3\n2
+118_grid_neg_bounds	output	7\n-1\n1\n3\n2\n3\n2
+119_typed_byte_max	output	0\n255
+120_typed_byte_low_error	error	incompatible types
+121_typed_char	output	x\nx
+122_typed_char_error	error	incompatible types
+123_typed_bool_error	error	incompatible types
+124_dyn_3d	output	5\n2\n2\n2
+125_int64_max	output	9223372036854775807
+126_double_to_int_error	error	incompatible types
+127_set_range_error	error	incompatible types
+128_array_byte_error	error	incompatible types
+129_array_bounds_error	error	incompatible types
+130_grid_bounds_error	error	incompatible types
+131_typed_shortint_bounds	output	-128\n127\n-32768\n32767	0
+132_typed_smallint_word_bounds	output	-32768\n32767\n0\n65535	0
+133_typed_cardinal_bounds	output	0\n4294967295	0
+134_typed_int_bounds	output	-2147483648\n2147483647	0
+135_single_precision	output	True\nFalse	0
+136_currency_round	output	12.3457	0
+137_array_param	output	2\n3	0
+138_array_function_result	output	2\n8	0
+139_bare_function_result	output	2\n7	0
+140_static_dyn_inner	output	2\n6\n1\n9	0
+141_dyn_static_grid	output	7\n2	0
+142_dyn_char_array	output	x\nyz	0
+143_dyn_int64_array	output	9223372036854775807\n1	0
+144_static_string_grid	output	ab\n2	0
+145_static_dyn_array_copy	output	2\n2	0
+146_array_subrange_element	output	5	0
+147_param_byte_error	error	incompatible types	0
+148_param_array_shape_error	error	incompatible types	0
+149_single_range_error	error	incompatible types	0
+150_currency_range_error	error	incompatible types	0
+151_array_char_error	error	incompatible types	0
+152_array_subrange_error	error	incompatible types	0
+153_setlength_2d	output	2\n3\n7\n8	0
+154_setlength_3d	output	2\n2\n2\n9	0
+155_setlength_dimension_error	error	SetLength dimension is not dynamic	0
+156_setlength_rank_error	error	SetLength dimension count exceeds array rank	0
+157_single_param_precision	output	False	0
+158_uint64_high_error	error	incompatible types	0
+159_function_return_error	error	incompatible types	0
+160_setlength_preserve	output	5\n3\n0	0
+161_static_array_param	output	7\n8	0
+aa01_bubble_sort	 run	1\n2\n3\n4\n5\n6	2000000
+aa02_binary_search	 run	3\n-1	2000000
+aa03_gcd	 run	21\n6\n144	2000000
+aa04_sieve	 run	15\n2 3 5 7 11 13 17 19 23 29 31 37 41 43 47	2000000
+aa05_collatz	 run	111\n1	2000000
+aa06_matrix_mult	 run	19\n22\n43\n50	2000000
+aa07_string_reverse	 run	fedcba	2000000
+aa08_palindrome	 run	yes\nno	2000000
+aa09_caesar	 run	Khoor, Zruog!	2000000
+aa10_levenshtein	 run	3\n2	2000000
+aa11_lcs	 run	4\n2	2000000
+aa12_stack	 run	20\n10\n-1	2000000
+aa13_bst	 run	2 3 4 5 7 8	2000000
+aa14_factorial	 run	2432902008176640000\n3628800	2000000
+aa15_bitops	 run	1\n7\n6\n-6\n16\n8	2000000
+aa16_short_circuit	 run	5\n-999	2000000
+aa17_float_unary	 run	-1.5\n-1.5\n-1.25	2000000
+aa18_byvalue_param	 run	5	2000000
+aa19_int64_compare	 run	True\nFalse\nTrue	2000000
+aa20_string_index_write	 run	Xbc	2000000
+aa21_dyn_probe	 run	0\n2\n7	2000000
+aa22_s61copy	 run	15\n4\n2\n1\n0\n-1	2000000
+aa23_setlen_only	 run	0\n2	2000000
+aa24_setlen_direct	 run	7	2000000
+aa25_direct_bool_array	 run	2\nTrue	2000000
+aa26_local_const	 run	7	2000000
+aa27_var_param	 run	2\n1	2000000
+aa28_set_membership	 run	True\nFalse	2000000
+aa29_quicksort	 run	1\n2\n3\n4\n5\n7\n8\n9	3000000
+aa30_mergesort	 run	1\n2\n3\n4\n5\n6\n7\n8\n9	3000000
+aa31_heap_sort	 run	1\n2\n3\n5\n6\n7\n11\n12\n13	3000000
+aa32_bfs	 run	0\n1\n2\n3\n4\n5	3000000
+aa33_dijkstra	 run	0\n7\n9\n20\n20\n11	3000000
+aa34_knapsack	 run	7	3000000
+aa35_string_lib	 run	Hello World\nHELLO WORLD\n9\nHello\na+b+c\n11	3000000
+aa36_atoi_itoa	 run	12345\n6789\n-42	3000000
+aa37_set_ops	 run	True\nTrue\nTrue\nTrue\nFalse\nTrue\nFalse	3000000
+aa38_class_virtual_property	 run	child\n42\n99\n198	3000000
+aa39_deep_recursion	 error	call stack overflow	3000000
+aa40_step_limit	 error	step limit exceeded	10000
+aa41_mixed_categories	 run	False\nTrue\nFalse\nFalse	3000000
+ab01_with_record_basic	output	10\n99\n10\n30\n40\norigin!\n70	0
+ab02_with_object_members	output	11\n15\n1\n30\n11\n15\n30	0
+ab03_with_nested_multi	output	4\n3\n3\nin\n4\n7\n14\n4\n14\n8	0
+ab04_with_scope_cleanup	output	11\n7\nclean\n40\n7\ncaught: with-body failure\n11\n100\nboom	0
+ab05_with_nil_context	error	with context is nil	0
+ab06_with_control_flow	output	2\n1\nboom\n500\n42\n500\n42	0
+ab07_loop_flow	output	5\n7\n4\n8\n9\n16\n4\n6\n306	0
+ab10_sorts_with_records	output	input: 42 7 19 3 88 15 42 61 0 27 99 5\nbubble swaps=34\nbubble: 0 3 5 7 15 19 27 42 42 61 88 99\ninsertion moves=31\ninsertion: 0 3 5 7 15 19 27 42 42 61 88 99\nquick: 0 3 5 7 15 19 27 42 42 61 88 99\nmerge: 0 3 5 7 15 19 27 42 42 61 88 99\nadjacent duplicates=1\nfound 61 at 9 pay=1061\nfound 0 at 0\nfound 99 at 11\nmissing 50 -> -1\npay sum key>=40 = 5332\ntotal pay = 12408	3000000
+ab11_matrix_structure	output	A 3x3\n2 -3 1 \n4 0 5 \n-1 7 2 \nB 3x3\n1 2 3 \n0 1 4 \n5 6 0 \ndet A = -3\ndet B = 1\ntrace A = 4\ntotal A = 17\nmax A = 7 min A = -3\nA+B 3x3\n3 -1 4 \n4 1 9 \n4 13 2 \nA^T 3x3\n2 4 -1 \n-3 0 7 \n1 5 2 \ndouble transpose equals A\nA*B 3x3\n7 7 -6 \n29 38 12 \n9 17 25 \ndet A*B = -3\nC sum = 30\nC at (3,1) = 12\nC^T 2x4\n10 0 3 -1 \n-4 7 3 12 \nC^T max = 12	3000000
+ab12_bst_traversal	output	nodes used = 15\nin-order: 10 20 25 30 35 40 45 50 55 60 65 70 75 80 85 \npre-order: 50 30 20 10 25 40 35 45 70 60 55 65 80 75 85 \npost-order: 10 25 20 35 45 40 30 55 65 60 75 85 80 70 50 \nheight = 4\ncount = 15\nleaves = 8\nmin = 10 max = 85\niterative in-order: 10 20 25 30 35 40 45 50 55 60 65 70 75 80 85\nlevel-order: 50 30 70 20 40 60 80 10 25 35 45 55 65 75 85\nlookup 65 at 9\nvisits of 65 = 1\nlookup 33 at -1\ntotal visits = 8\nroot key = 50\nroot left key = 30\nroot right key = 70\nsecond tree height = 3\nsecond tree in-order: 1 3 5 8 \nsecond tree leaves = 2	3000000
+ab13_expr_evaluator	output	expr[0] = 1 + 2 * 3\npostfix: 1 2 3 * +\nerrors = 0\nvalue = 7\n---\nexpr[1] = (1 + 2) * 3\npostfix: 1 2 + 3 *\nerrors = 0\nvalue = 9\n---\nexpr[2] = 10 / 3\npostfix: 10 3 /\nerrors = 0\nvalue = 3\n---\nexpr[3] = 10 % 3\npostfix: 10 3 %\nerrors = 0\nvalue = 1\n---\nexpr[4] = 2 * (3 + 4) - 5\npostfix: 2 3 4 + * 5 -\nerrors = 0\nvalue = 9\n---\nexpr[5] = 100 / (5 * 2)\npostfix: 100 5 2 * /\nerrors = 0\nvalue = 10\n---\nexpr[6] = ((7))\npostfix: 7\nerrors = 0\nvalue = 7\n---\nexpr[7] = 8 - 3 - 2\npostfix: 8 3 - 2 -\nerrors = 0\nvalue = 3\n---\nexpr[8] = 2 * 3 * 4\npostfix: 2 3 * 4 *\nerrors = 0\nvalue = 24\n---\nexpr[9] = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10\npostfix: 1 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 +\nerrors = 0\nvalue = 55\n---\nexpr[10] = ((2 + 3) * (4 - 1)) / 5\npostfix: 2 3 + 4 1 - * 5 /\nerrors = 0\nvalue = 3\n---\nexpr[11] = 42\npostfix: 42\nerrors = 0\nvalue = 42\n---\npostfix: 1 2 +\nerrors = 0\nmatched parenthesis case: 3\npostfix: 1 0 /\nerrors = 1\ndivision by zero case: 0	3000000
+ab08_with_ref_targets	output	20\n25\n207\n10\n9\n10\n2\n5\n6\n2\n330\n30	0
+ab09_with_shadow_and_case	output	5\n6\n99\n6\n66\n138\nhigh\n74	0
