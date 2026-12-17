@@ -1,0 +1,46 @@
+unit dbg4;
+
+interface
+
+implementation
+
+{ Probe which step loses the exception text: construction, raise conversion,
+  handler binding, or field read. }
+
+procedure Run;
+begin
+  try
+    raise MakeException('ECustom', 'hello');
+  except
+    on F: Exception do
+      begin
+        WriteLn('A');
+        WriteLn(F.Message);
+        WriteLn(F.ClassName);
+      end;
+  end;
+
+  try
+    raise Exception.Create('world');
+  except
+    on F: Exception do
+      begin
+        WriteLn('B');
+        WriteLn(F.Message);
+      end;
+  end;
+
+  try
+    raise 'plain';
+  except
+    on F: Exception do
+      begin
+        WriteLn('C');
+        WriteLn(F.Message);
+        WriteLn(F.ClassName);
+      end;
+  end;
+  WriteLn('done');
+end;
+
+end.
