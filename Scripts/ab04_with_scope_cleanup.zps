@@ -1,0 +1,73 @@
+unit ab04;
+
+{ The with context must disappear on every exit path: normal end, Exit and
+  exception. If it leaked, the same name would keep binding to the context in
+  later statements that should see the local/global instead. }
+
+interface
+
+type
+  TState = record
+    Value: Integer;
+    Notes: string;
+  end;
+
+procedure Run;
+
+implementation
+
+var
+  Value: Integer;
+
+function Probe: Integer;
+{ Returns early from inside a with body: the popped context must not survive. }
+var
+  S: TState;
+begin
+  S.Value := 5;
+  with S do
+    begin
+      Value := 40;
+      Result := Value;
+      Exit;
+    end;
+  Result := -1;
+end;
+
+procedure Run;
+var
+  S: TState;
+begin
+  Value := 11;
+  S.Value := 1;
+  S.Notes := 'clean';
+
+  with S do
+    Value := 7;
+  { `Value` is a unit-level variable again: 7 landed in S, not here. }
+  WriteLn(Value);
+  WriteLn(S.Value);
+  WriteLn(S.Notes);
+
+  WriteLn(Probe);
+  WriteLn(S.Value);
+
+  { A raise inside the body must still unwind the context before the handler
+    runs, so `Value` below means the global. }
+  try
+    with S do
+      begin
+        Value := 100;
+        Notes := 'boom';
+        raise Exception.Create('with-body failure');
+      end;
+  except
+    on E: Exception do
+      WriteLn('caught: ' + E.Message);
+  end;
+  WriteLn(Value);
+  WriteLn(S.Value);
+  WriteLn(S.Notes);
+end;
+
+end.
