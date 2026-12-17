@@ -1,0 +1,38 @@
+unit aa12;
+
+interface
+
+var
+  Stack: array of Integer;
+  Top: Integer;
+
+procedure Push(V: Integer);
+function Pop: Integer;
+procedure Run;
+
+implementation
+
+procedure Push(V: Integer);
+begin
+  Inc(Top);
+  Stack[Top] := V;
+end;
+
+function Pop: Integer;
+begin
+  Result := Stack[Top];
+  Dec(Top);
+end;
+
+procedure Run;
+begin
+  SetLength(Stack, 8);
+  Top := -1;
+  Push(10);
+  Push(20);
+  WriteLn(Pop());
+  WriteLn(Pop());
+  WriteLn(Top);
+end;
+
+end.
