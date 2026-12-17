@@ -1,0 +1,29 @@
+unit s53;
+
+interface
+
+type
+  TPoint = record
+    X, Y: Integer;
+  end;
+  TLine = record
+    A, B: TPoint;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  L: TLine;
+begin
+  L.A.X := 1;
+  L.A.Y := 2;
+  L.B.X := 3;
+  L.B.Y := 4;
+  WriteLn(L.A.X + L.B.Y);
+  WriteLn(L.A.X + L.A.Y + L.B.X + L.B.Y);
+end;
+
+end.
