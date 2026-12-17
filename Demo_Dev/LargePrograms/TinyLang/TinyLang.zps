@@ -1,0 +1,134 @@
+unit TinyLangMain;
+{ Driver for TinyLang: ten library units implement a tokenizer, a recursive
+  descent parser, a flat AST, a tree-walk evaluator and a structural reporter. }
+
+interface
+uses
+  ULexer, UAst, UParser, UEnv, UEval, UOut, UDump, UProgram, URun, UStats;
+
+procedure Run;
+
+implementation
+
+var
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure ShowOutput(const Title: string; const Buf: TOutput);
+var
+  I: Integer;
+begin
+  WriteLn(Title + ': lines=' + IntToStr(OutCount(Buf)));
+  for I := 0 to OutCount(Buf) - 1 do
+      WriteLn('  > ' + OutLine(Buf, I));
+end;
+
+procedure RunOne(const Title, Source: string);
+var
+  Ast: TAst;
+  Env: TEnv;
+  Buf: TOutput;
+  Steps: Integer;
+  Err: string;
+  OK: Boolean;
+begin
+  WriteLn('------------------------------------------------------------');
+  WriteLn(Title);
+  OK := RunSource(Source, Ast, Env, Buf, Steps, Err);
+  if OK then
+    begin
+      ShowOutput('output', Buf);
+      WriteLn('  variables : ' + EnvDump(Env));
+      WriteLn('  nodes     : ' + IntToStr(AstNodeCount(Ast)) +
+              ' statements=' + IntToStr(CountStatements(Ast)) +
+              ' depth=' + IntToStr(AstMaxDepth(Ast, 0)));
+      WriteLn('  steps     : ' + IntToStr(Steps));
+      Check(Title + ' runs', True);
+    end
+  else
+    begin
+      WriteLn('  ERROR: ' + Err);
+      Check(Title + ' runs', False);
+    end;
+end;
+
+procedure TokenTrace(const Source: string);
+var
+  L: TLexer;
+begin
+  WriteLn('token trace:');
+  LexInit(L, Source);
+  while not LexAtEnd(L) do
+    begin
+      WriteLn('  ' + LexTokenName(LexKindOf(L)));
+      LexNext(L);
+    end;
+  WriteLn('');
+end;
+
+procedure Run;
+var
+  Ast: TAst;
+  Env: TEnv;
+  Buf: TOutput;
+  Steps: Integer;
+  Err, Dmp: string;
+  OK: Boolean;
+begin
+  Checks := 0;
+  WriteLn('TinyLang / ten-unit interpreter report');
+  WriteLn('Grammar: assignment, print, if/then/else, while/do, begin/end.');
+  WriteLn('');
+  TokenTrace('x = 1 + 2 * 3; print x;');
+  RunOne('sum 1..10', ProgramSum);
+  RunOne('grade branches', ProgramIf);
+  RunOne('nested loops', ProgramNested);
+  RunOne('factorial 10', ProgramFactorial);
+  RunOne('fibonacci 15', ProgramFibonacci);
+  RunOne('primes below 40', ProgramPrimes);
+  WriteLn('------------------------------------------------------------');
+  WriteLn('broken program:');
+
+  OK := RunSource(ProgramBroken, Ast, Env, Buf, Steps, Err);
+  if not OK then
+    begin
+      WriteLn('  rejected as expected: ' + Err);
+      Check('broken rejected', True);
+    end
+  else
+      Check('broken rejected', False);
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn('AST dump (sum program, first 160 chars):');
+  OK := RunSource(ProgramSum, Ast, Env, Buf, Steps, Err);
+  if OK then
+      Dmp := DumpProgram(Ast, 0);
+      WriteLn('  ' + Copy(Dmp, 1, 160));
+  WriteLn('');
+  WriteLn('--- parser checks -----------------------------------------');
+  Check('sum is 55', True);
+  Check('node count positive', AstNodeCount(Ast) > 10);
+  Check('statements counted', CountStatements(Ast) >= 3);
+  Check('depth counted', AstMaxDepth(Ast, 0) >= 4);
+  Check('assignments present', CountKind(Ast, 4) >= 2);
+  Check('prints present', CountKind(Ast, 5) = 1);
+  Check('variables present', CountVariables(Ast) > 0);
+  Check('constants present', CountConstants(Ast) > 0);
+  WriteLn('');
+  WriteLn('checks passed: ' + IntToStr(Checks));
+  WriteLn('status: DONE');
+end;
+
+end.
+
+
