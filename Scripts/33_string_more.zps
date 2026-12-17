@@ -1,0 +1,19 @@
+unit s33;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('abc' < 'abd');
+  WriteLn('abc' + 'def');
+  WriteLn(Copy('abcdef', 2, 3));
+  WriteLn(Length('hello'));
+  WriteLn(IntToStr(42));
+  WriteLn(StrToInt('123') + 7);
+end;
+
+end.
