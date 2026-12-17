@@ -1,0 +1,16 @@
+unit syn05;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    WriteLn('a');
+  end;
+end;
+
+end.
