@@ -1,0 +1,19 @@
+unit aa17;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Double;
+begin
+  X := 1.5;
+  WriteLn(-X);
+  WriteLn(-1.5);
+  WriteLn(-X + 0.25);
+end;
+
+end.
