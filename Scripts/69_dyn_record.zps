@@ -1,0 +1,29 @@
+unit s69;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TItem = record
+    N: Integer;
+    S: string;
+  end;
+  TItemArray = array of TItem;
+
+procedure Run;
+var
+  A: TItemArray;
+begin
+  SetLength(A, 2);
+  A[0].N := 10;
+  A[0].S := 'a';
+  A[1].N := 20;
+  A[1].S := 'b';
+  WriteLn(A[0].N + A[1].N);
+  WriteLn(A[1].S);
+end;
+
+end.
