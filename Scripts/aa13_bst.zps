@@ -1,0 +1,93 @@
+unit aa13;
+
+interface
+
+type
+  TNode = record
+    Key: Integer;
+    Left: Integer;
+    Right: Integer;
+  end;
+  TNodeArray = array of TNode;
+
+var
+  Nodes: TNodeArray;
+  Count: Integer;
+
+procedure AddNode(V: Integer);
+procedure InOrder(I: Integer);
+procedure Run;
+
+implementation
+
+procedure AddNode(V: Integer);
+var
+  Cur: Integer;
+begin
+  if Count = 0 then
+    begin
+      SetLength(Nodes, 1);
+      Nodes[0].Key := V;
+      Nodes[0].Left := -1;
+      Nodes[0].Right := -1;
+      Count := 1;
+      Exit;
+    end;
+  Cur := 0;
+  while True do
+    begin
+      if V < Nodes[Cur].Key then
+        begin
+          if Nodes[Cur].Left < 0 then
+            begin
+              SetLength(Nodes, Count + 1);
+              Nodes[Count].Key := V;
+              Nodes[Count].Left := -1;
+              Nodes[Count].Right := -1;
+              Nodes[Cur].Left := Count;
+              Inc(Count);
+              Exit;
+            end
+          else
+            Cur := Nodes[Cur].Left;
+        end
+      else
+        begin
+          if Nodes[Cur].Right < 0 then
+            begin
+              SetLength(Nodes, Count + 1);
+              Nodes[Count].Key := V;
+              Nodes[Count].Left := -1;
+              Nodes[Count].Right := -1;
+              Nodes[Cur].Right := Count;
+              Inc(Count);
+              Exit;
+            end
+          else
+            Cur := Nodes[Cur].Right;
+        end;
+    end;
+end;
+
+procedure InOrder(I: Integer);
+begin
+  if I < 0 then
+    Exit;
+  InOrder(Nodes[I].Left);
+  Write(Nodes[I].Key, ' ');
+  InOrder(Nodes[I].Right);
+end;
+
+procedure Run;
+begin
+  Count := 0;
+  AddNode(5);
+  AddNode(3);
+  AddNode(8);
+  AddNode(2);
+  AddNode(4);
+  AddNode(7);
+  InOrder(0);
+end;
+
+end.
