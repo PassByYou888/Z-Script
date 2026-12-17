@@ -1,0 +1,25 @@
+unit ex04;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  a, b, c: Integer;
+begin
+  a := 10;
+  b := 0;
+  c := 0;
+  try
+    c := a div b;
+  except
+    on E: Exception do
+      WriteLn('caught div: ', E.Message);
+  end;
+  WriteLn('after ', c);
+end;
+
+end.
