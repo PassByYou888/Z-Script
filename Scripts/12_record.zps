@@ -1,0 +1,25 @@
+unit s12;
+
+interface
+
+type
+  TPoint = record
+    X, Y: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  P: TPoint;
+begin
+  P.X := 3;
+  P.Y := 4;
+  WriteLn(P.X + P.Y);
+  P.X := P.X + 10;
+  WriteLn(P.X);
+end;
+
+end.
