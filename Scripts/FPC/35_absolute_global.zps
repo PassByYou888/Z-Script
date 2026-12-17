@@ -1,0 +1,27 @@
+unit fpc_absolute_global;
+
+interface
+
+var
+  G: Integer;
+
+procedure SetG;
+procedure Run;
+
+implementation
+
+procedure SetG;
+var
+  L: Integer absolute G;
+begin
+  L := 7;
+end;
+
+procedure Run;
+begin
+  G := 1;
+  SetG;
+  WriteLn(G);
+end;
+
+end.
