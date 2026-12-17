@@ -1,0 +1,48 @@
+﻿unit ZSynEditDelphiScript;
+
+interface
+
+var
+  H: TDemoHost;
+  Total: Integer;
+
+function AddOne(AValue: Integer): Integer;
+
+type
+  TCounter = class
+  public
+    Value: Integer;
+    procedure Bump(ADelta: Integer);
+  end;
+
+implementation
+
+function AddOne(AValue: Integer): Integer;
+begin
+  Result := AValue + 1;
+end;
+
+procedure TCounter.Bump(ADelta: Integer);
+begin
+  Value := Value + ADelta;
+end;
+
+procedure Run;
+var
+  I: Integer;
+  C: TCounter;
+begin
+  H := TDemoHost.Create(5);
+  C := TCounter.Create;
+  for I := 1 to 3 do
+  begin
+    C.Bump(AddOne(I));
+    Total := Total + C.Value;
+  end;
+  WriteLn('Total=' + IntToStr(Total));
+  WriteLn('H.Describe=' + H.Describe);
+  C.Free;
+  H.Free;
+end;
+
+end.
