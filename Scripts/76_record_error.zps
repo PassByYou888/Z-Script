@@ -1,0 +1,23 @@
+unit s76;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TItem = record
+    N: Integer;
+  end;
+
+procedure Run;
+var
+  A: TItem;
+  I: Integer;
+begin
+  A.N := 5;
+  I := A;
+end;
+
+end.
