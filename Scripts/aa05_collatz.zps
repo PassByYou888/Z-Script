@@ -1,0 +1,27 @@
+unit aa05;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  N, Steps: Integer;
+begin
+  N := 27;
+  Steps := 0;
+  while N <> 1 do
+    begin
+      if (N mod 2) = 0 then
+        N := N div 2
+      else
+        N := 3 * N + 1;
+      Inc(Steps);
+    end;
+  WriteLn(Steps);
+  WriteLn(N);
+end;
+
+end.
