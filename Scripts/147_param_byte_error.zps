@@ -1,0 +1,20 @@
+unit s147;
+
+interface
+
+procedure P(A: Byte);
+procedure Run;
+
+implementation
+
+procedure P(A: Byte);
+begin
+  WriteLn(A);
+end;
+
+procedure Run;
+begin
+  P(300);
+end;
+
+end.
