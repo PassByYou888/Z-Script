@@ -1,0 +1,17 @@
+unit s64;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  B: Byte;
+begin
+  B := 300;
+  WriteLn(B);
+end;
+
+end.
