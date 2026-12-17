@@ -1,0 +1,77 @@
+{ Guide 03: if / while / repeat / for / case / with.
+  Expected output:
+    for1..5=15
+    downto=15
+    while I=7 sum=18
+    repeat I=3
+    case high
+    with P=11,4 }
+
+unit g03_control_flow;
+
+interface
+
+type
+  TPoint = record
+    X, Y: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, Sum: Integer;
+  P: TPoint;
+  K: Integer;
+  Grade: string;
+begin
+  Sum := 0;
+  for I := 1 to 5 do
+    Sum := Sum + I;
+  WriteLn('for1..5=' + IntToStr(Sum));
+
+  Sum := 0;
+  for I := 5 downto 1 do
+    Sum := Sum + I;
+  WriteLn('downto=' + IntToStr(Sum));
+
+  I := 0;
+  Sum := 0;
+  while I < 10 do
+  begin
+    I := I + 1;
+    if I = 3 then continue;
+    if I = 7 then break;
+    Sum := Sum + I;
+  end;
+  WriteLn('while I=' + IntToStr(I) + ' sum=' + IntToStr(Sum));
+
+  I := 0;
+  repeat
+    I := I + 1;
+  until I >= 3;
+  WriteLn('repeat I=' + IntToStr(I));
+
+  K := 8;
+  case K of
+    0 .. 5: Grade := 'low';
+    6, 7: Grade := 'mid';
+    8, 9: Grade := 'high';
+  else
+    Grade := 'unknown';
+  end;
+  WriteLn('case ' + Grade);
+
+  P.X := 1;
+  P.Y := 2;
+  with P do
+  begin
+    X := X + 10;
+    Y := Y * 2;
+  end;
+  WriteLn('with P=' + IntToStr(P.X) + ',' + IntToStr(P.Y));
+end;
+
+end.
