@@ -1,0 +1,23 @@
+unit s87;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of Integer;
+begin
+  SetLength(A, 2);
+  A[0] := 10;
+  A[1] := 20;
+  SetLength(A, 4);
+  WriteLn(A[0]);
+  WriteLn(A[1]);
+  WriteLn(A[2]);
+  WriteLn(Length(A));
+end.
+
+end.
