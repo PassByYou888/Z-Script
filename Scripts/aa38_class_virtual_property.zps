@@ -1,0 +1,72 @@
+unit aa38;
+
+interface
+
+type
+  TBase = class
+  protected
+    FValue: Integer;
+  public
+    constructor Create(AValue: Integer);
+    function Name: string; virtual;
+    function GetValue: Integer; virtual;
+    property Value: Integer read FValue write FValue;
+  end;
+
+  TChild = class(TBase)
+  public
+    constructor Create(AValue: Integer);
+    function Name: string; override;
+    function GetValue: Integer; override;
+  end;
+
+procedure Run;
+
+implementation
+
+constructor TBase.Create(AValue: Integer);
+begin
+  FValue := AValue;
+end;
+
+function TBase.Name: string;
+begin
+  Result := 'base';
+end;
+
+function TBase.GetValue: Integer;
+begin
+  Result := FValue;
+end;
+
+constructor TChild.Create(AValue: Integer);
+begin
+  FValue := AValue;
+end;
+
+function TChild.Name: string;
+begin
+  Result := 'child';
+end;
+
+function TChild.GetValue: Integer;
+begin
+  Result := FValue * 2;
+end;
+
+procedure Run;
+var
+  B: TBase;
+  C: TChild;
+begin
+  C := TChild.Create(21);
+  B := C;
+  WriteLn(B.Name);
+  WriteLn(B.GetValue);
+  C.Value := 99;
+  WriteLn(C.Value);
+  WriteLn(C.GetValue);
+  C.Free;
+end;
+
+end.
