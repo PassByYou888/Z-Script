@@ -1,0 +1,20 @@
+unit s55;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+begin
+  I := 0;
+  repeat
+    Inc(I);
+  until True;
+  WriteLn(I);
+end;
+
+end.
