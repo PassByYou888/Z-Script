@@ -1,0 +1,27 @@
+unit s36;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TItem = record
+    N: Integer;
+  end;
+  TItems = array[1..3] of TItem;
+
+procedure Run;
+var
+  B: TItems;
+  I: Integer;
+begin
+  for I := 1 to 3 do
+      B[I].N := I * 7;
+  WriteLn(B[1].N);
+  WriteLn(B[3].N);
+  WriteLn(B[1].N + B[3].N);
+end;
+
+end.
