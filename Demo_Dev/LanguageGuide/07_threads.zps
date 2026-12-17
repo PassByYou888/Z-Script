@@ -1,0 +1,25 @@
+{ Guide 07: what a script can say about threads.
+  The language has no thread-creation syntax; it can only read the id of the
+  host thread that is executing it and yield that thread.
+  Expected output (ids vary):
+    thread=<id>
+    slept 10ms on thread=<id>
+    rand=<0..99> }
+
+unit g07_threads;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('thread=' + IntToStr(ThreadID));
+  Sleep(10);
+  WriteLn('slept 10ms on thread=' + IntToStr(ThreadID));
+  WriteLn('rand=' + IntToStr(Random(100)));
+end;
+
+end.
