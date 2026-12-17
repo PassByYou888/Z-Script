@@ -1,0 +1,21 @@
+unit s146;
+
+interface
+
+type
+  TDigit = 1..9;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of TDigit;
+begin
+  SetLength(A, 1);
+  A[0] := 5;
+  WriteLn(A[0]);
+end;
+
+end.
