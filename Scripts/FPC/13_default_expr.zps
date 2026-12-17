@@ -1,0 +1,55 @@
+unit fpc_default_expr;
+
+interface
+
+const
+  Base = 10;
+
+function AddExpr(A: Integer = Base + 2): Integer;
+function StrDefault(S: string = 'a;b,c'): Integer;
+function BoolDefault(B: Boolean = False): string;
+function NegDefault(N: Integer = -5): Integer;
+function CharDefault(C: Char = 'x'): string;
+
+procedure Run;
+
+implementation
+
+function AddExpr(A: Integer = Base + 2): Integer;
+begin
+  Result := A;
+end;
+
+function StrDefault(S: string = 'a;b,c'): Integer;
+begin
+  Result := Length(S);
+end;
+
+function BoolDefault(B: Boolean = False): string;
+begin
+  if B then
+      Result := 'T'
+  else
+      Result := 'F';
+end;
+
+function NegDefault(N: Integer = -5): Integer;
+begin
+  Result := N;
+end;
+
+function CharDefault(C: Char = 'x'): string;
+begin
+  Result := C;
+end;
+
+procedure Run;
+begin
+  WriteLn(AddExpr());
+  WriteLn(StrDefault());
+  WriteLn(BoolDefault());
+  WriteLn(NegDefault());
+  WriteLn(CharDefault());
+end;
+
+end.
