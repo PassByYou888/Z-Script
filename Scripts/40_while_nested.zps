@@ -1,0 +1,28 @@
+unit s40;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, J, S: Integer;
+begin
+  I := 1;
+  S := 0;
+  while I <= 3 do
+    begin
+      J := 1;
+      while J <= 2 do
+        begin
+          S := S + I * J;
+          Inc(J);
+        end;
+      Inc(I);
+    end;
+  WriteLn(S);
+end;
+
+end.
