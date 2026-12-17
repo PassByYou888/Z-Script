@@ -1,0 +1,28 @@
+unit syn02;
+
+interface
+
+procedure First;
+
+procedure Second;
+
+procedure Run;
+
+implementation
+
+procedure First;
+begin
+  WriteLn('a' + );
+end;
+
+procedure Second;
+begin
+  WriteLn('b' * );
+end;
+
+procedure Run;
+begin
+  WriteLn('ok');
+end;
+
+end.
