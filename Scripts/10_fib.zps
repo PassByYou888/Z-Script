@@ -1,0 +1,24 @@
+unit s10;
+
+interface
+
+function Fib(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Fib(N: Integer): Integer;
+begin
+  if N < 2 then
+      Result := N
+  else
+      Result := Fib(N - 1) + Fib(N - 2);
+end;
+
+procedure Run;
+begin
+  WriteLn(Fib(10));
+end;
+
+end.
