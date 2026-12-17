@@ -1,0 +1,21 @@
+unit s07;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+begin
+  I := 5;
+  repeat
+    WriteLn(I);
+    I := I - 1;
+  until I = 0;
+  WriteLn('done');
+end;
+
+end.
