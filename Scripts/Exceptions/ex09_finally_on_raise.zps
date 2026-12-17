@@ -1,0 +1,25 @@
+unit ex09;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    try
+      WriteLn('a');
+      raise Exception.Create('f');
+      WriteLn('unreachable');
+    finally
+      WriteLn('fin');
+    end;
+  except
+    on E: Exception do
+      WriteLn('caught ', E.Message);
+  end;
+end;
+
+end.
