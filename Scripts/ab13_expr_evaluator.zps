@@ -1,0 +1,359 @@
+unit ab13;
+
+{ Long-form `with` exercise: a complete arithmetic expression evaluator.
+  Three stages, all driven through `with` contexts:
+
+    1. tokenize the infix text into TToken records (numbers, operators,
+       parentheses);
+    2. shunting-yard conversion to postfix using an operator stack;
+    3. evaluate the postfix sequence on an integer value stack.
+
+  Integer division and remainder follow Pascal semantics. The tested texts cover
+  precedence, associativity, nesting, and multi-digit numbers. }
+
+interface
+
+type
+  TToken = record
+    Kind: Integer;    { 0 number, 1 operator, 2 lparen, 3 rparen }
+    Num: Integer;
+    Op: string;
+  end;
+
+  TTokenArray = array of TToken;
+  TStrStack = array[0..63] of string;
+  TIntStack = array[0..63] of Integer;
+
+  TEvaluator = class
+  public
+    Tokens: TTokenArray;
+    Postfix: TTokenArray;
+    TokenCount: Integer;
+    PostfixCount: Integer;
+    Errors: Integer;
+    constructor Create;
+    procedure Tokenize(const S: string);
+    function ToPostfix: Boolean;
+    function Evaluate: Integer;
+    function PrecOf(const Op: string): Integer;
+    function RightAssoc(const Op: string): Boolean;
+    function IsOperator(const Op: string): Boolean;
+    procedure ShowPostfix;
+  end;
+
+procedure Run;
+
+implementation
+
+constructor TEvaluator.Create;
+begin
+  TokenCount := 0;
+  PostfixCount := 0;
+  Errors := 0;
+  SetLength(Tokens, 8);
+  SetLength(Postfix, 8);
+end;
+
+function TEvaluator.IsOperator(const Op: string): Boolean;
+begin
+  Result := (Op = '+') or (Op = '-') or (Op = '*') or (Op = '/') or (Op = '%');
+end;
+
+function TEvaluator.PrecOf(const Op: string): Integer;
+begin
+  if (Op = '+') or (Op = '-') then
+      Result := 1
+  else if (Op = '*') or (Op = '/') or (Op = '%') then
+      Result := 2
+  else
+      Result := 0;
+end;
+
+function TEvaluator.RightAssoc(const Op: string): Boolean;
+{ All five operators are left associative, so nothing is right associative here;
+  the hook exists so the shunting-yard rule is expressed in one place. }
+begin
+  Result := False;
+end;
+
+procedure TEvaluator.Tokenize(const S: string);
+var
+  I, Digits: Integer;
+  Ch, NumText: string;
+  Tok: TToken;
+begin
+  TokenCount := 0;
+  I := 1;
+  while I <= Length(S) do
+    begin
+      Ch := Copy(S, I, 1);
+      if Ch = ' ' then
+          Inc(I)
+      else if (Ch >= '0') and (Ch <= '9') then
+        begin
+          NumText := '';
+          while (I <= Length(S)) and (Copy(S, I, 1) >= '0') and
+            (Copy(S, I, 1) <= '9') do
+            begin
+              NumText := NumText + Copy(S, I, 1);
+              Inc(I);
+            end;
+          Tok.Kind := 0;
+          Tok.Num := StrToInt(NumText);
+          Tok.Op := '';
+          if TokenCount >= Length(Tokens) then
+              SetLength(Tokens, Length(Tokens) * 2);
+          Tokens[TokenCount] := Tok;
+          Inc(TokenCount);
+        end
+      else if IsOperator(Ch) then
+        begin
+          Tok.Kind := 1;
+          Tok.Num := 0;
+          Tok.Op := Ch;
+          if TokenCount >= Length(Tokens) then
+              SetLength(Tokens, Length(Tokens) * 2);
+          Tokens[TokenCount] := Tok;
+          Inc(TokenCount);
+          Inc(I);
+        end
+      else if Ch = '(' then
+        begin
+          Tok.Kind := 2;
+          Tok.Num := 0;
+          Tok.Op := '(';
+          if TokenCount >= Length(Tokens) then
+              SetLength(Tokens, Length(Tokens) * 2);
+          Tokens[TokenCount] := Tok;
+          Inc(TokenCount);
+          Inc(I);
+        end
+      else if Ch = ')' then
+        begin
+          Tok.Kind := 3;
+          Tok.Num := 0;
+          Tok.Op := ')';
+          if TokenCount >= Length(Tokens) then
+              SetLength(Tokens, Length(Tokens) * 2);
+          Tokens[TokenCount] := Tok;
+          Inc(TokenCount);
+          Inc(I);
+        end
+      else
+        begin
+          { Unknown character: count it and skip so one bad text cannot hang. }
+          Inc(Errors);
+          Inc(I);
+        end;
+    end;
+end;
+
+function TEvaluator.ToPostfix: Boolean;
+var
+  Ops: TStrStack;
+  Top, I: Integer;
+  Tok: TToken;
+begin
+  Result := True;
+  PostfixCount := 0;
+  SetLength(Postfix, 8);
+  Top := 0;
+  for I := 0 to TokenCount - 1 do
+    begin
+      Tok := Tokens[I];
+      with Tok do
+        begin
+          if Kind = 0 then
+            begin
+              if PostfixCount >= Length(Postfix) then
+                  SetLength(Postfix, Length(Postfix) * 2);
+              Postfix[PostfixCount] := Tok;
+              Inc(PostfixCount);
+            end
+          else if Kind = 1 then
+            begin
+              { Pop while the stacked operator binds at least as tightly: tighter
+                precedence always pops, equal precedence pops for left-assoc
+                operators so `8 - 3 - 2` becomes `(8 - 3) - 2`. }
+              while (Top > 0) and (Ops[Top] <> '(') and
+                ((PrecOf(Ops[Top]) > PrecOf(Op)) or
+                 ((PrecOf(Ops[Top]) = PrecOf(Op)) and (not RightAssoc(Op)))) do
+                begin
+                  if PostfixCount >= Length(Postfix) then
+                      SetLength(Postfix, Length(Postfix) * 2);
+                  Postfix[PostfixCount].Kind := 1;
+                  Postfix[PostfixCount].Num := 0;
+                  Postfix[PostfixCount].Op := Ops[Top];
+                  Inc(PostfixCount);
+                  Dec(Top);
+                end;
+              Inc(Top);
+              Ops[Top] := Op;
+            end
+          else if Kind = 2 then
+            begin
+              Inc(Top);
+              Ops[Top] := '(';
+            end
+          else if Kind = 3 then
+            begin
+              while (Top > 0) and (Ops[Top] <> '(') do
+                begin
+                  if PostfixCount >= Length(Postfix) then
+                      SetLength(Postfix, Length(Postfix) * 2);
+                  Postfix[PostfixCount].Kind := 1;
+                  Postfix[PostfixCount].Num := 0;
+                  Postfix[PostfixCount].Op := Ops[Top];
+                  Inc(PostfixCount);
+                  Dec(Top);
+                end;
+              if (Top > 0) and (Ops[Top] = '(') then
+                  Dec(Top)
+              else
+                begin
+                  Inc(Errors);
+                  Result := False;
+                end;
+            end;
+        end;
+    end;
+  while Top > 0 do
+    begin
+      if Ops[Top] = '(' then
+          Inc(Errors)
+      else
+        begin
+          if PostfixCount >= Length(Postfix) then
+              SetLength(Postfix, Length(Postfix) * 2);
+          Postfix[PostfixCount].Kind := 1;
+          Postfix[PostfixCount].Num := 0;
+          Postfix[PostfixCount].Op := Ops[Top];
+          Inc(PostfixCount);
+        end;
+      Dec(Top);
+    end;
+end;
+
+function TEvaluator.Evaluate: Integer;
+var
+  Vals: TIntStack;
+  Top, I, L, R: Integer;
+  Ok: Boolean;
+begin
+  Result := 0;
+  Top := 0;
+  Ok := True;
+  for I := 0 to PostfixCount - 1 do
+    with Postfix[I] do
+      begin
+        if Kind = 0 then
+          begin
+            Inc(Top);
+            Vals[Top] := Num;
+          end
+        else if Kind = 1 then
+          begin
+            if Top < 2 then
+                Ok := False
+            else
+              begin
+                R := Vals[Top];
+                L := Vals[Top - 1];
+                if Op = '+' then
+                    Vals[Top - 1] := L + R
+                else if Op = '-' then
+                    Vals[Top - 1] := L - R
+                else if Op = '*' then
+                    Vals[Top - 1] := L * R
+                else if Op = '/' then
+                  begin
+                    if R = 0 then
+                        Ok := False
+                    else
+                        Vals[Top - 1] := L div R;
+                  end
+                else if Op = '%' then
+                  begin
+                    if R = 0 then
+                        Ok := False
+                    else
+                        Vals[Top - 1] := L mod R;
+                  end
+                else
+                    Ok := False;
+                Dec(Top);
+              end;
+          end;
+      end;
+  if Ok and (Top = 1) then
+      Result := Vals[1]
+  else
+    begin
+      Inc(Errors);
+      Result := 0;
+    end;
+end;
+
+procedure TEvaluator.ShowPostfix;
+var
+  I: Integer;
+  Line: string;
+begin
+  Line := 'postfix:';
+  for I := 0 to PostfixCount - 1 do
+    with Postfix[I] do
+      if Kind = 0 then
+          Line := Line + ' ' + IntToStr(Num)
+      else
+          Line := Line + ' ' + Op;
+  WriteLn(Line);
+end;
+
+function Check(const S: string): Integer;
+var
+  E: TEvaluator;
+begin
+  E := TEvaluator.Create;
+  E.Tokenize(S);
+  if E.ToPostfix then
+      Result := E.Evaluate
+  else
+    begin
+      E.ShowPostfix;
+      Result := -99999;
+    end;
+  E.ShowPostfix;
+  WriteLn('errors = ' + IntToStr(E.Errors));
+end;
+
+procedure Run;
+var
+  Exprs: array[0..11] of string;
+  I, V: Integer;
+begin
+  Exprs[0] := '1 + 2 * 3';
+  Exprs[1] := '(1 + 2) * 3';
+  Exprs[2] := '10 / 3';
+  Exprs[3] := '10 % 3';
+  Exprs[4] := '2 * (3 + 4) - 5';
+  Exprs[5] := '100 / (5 * 2)';
+  Exprs[6] := '((7))';
+  Exprs[7] := '8 - 3 - 2';
+  Exprs[8] := '2 * 3 * 4';
+  Exprs[9] := '1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10';
+  Exprs[10] := '((2 + 3) * (4 - 1)) / 5';
+  Exprs[11] := '42';
+
+  for I := 0 to 11 do
+    begin
+      WriteLn('expr[' + IntToStr(I) + '] = ' + Exprs[I]);
+      V := Check(Exprs[I]);
+      WriteLn('value = ' + IntToStr(V));
+      WriteLn('---');
+    end;
+
+  WriteLn('matched parenthesis case: ' + IntToStr(Check('(1 + 2)')));
+  WriteLn('division by zero case: ' + IntToStr(Check('1 / 0')));
+end;
+
+end.
