@@ -1,0 +1,15 @@
+unit GenConstraint;
+interface
+procedure Run;
+implementation
+type
+  generic TBox<T: record> = record
+    Value: T;
+  end;
+procedure Run;
+var B: specialize TBox<Integer>;
+begin
+  B.Value := 8;
+  WriteLn('constraint=', B.Value);
+end;
+end.
