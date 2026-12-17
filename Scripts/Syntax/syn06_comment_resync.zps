@@ -1,0 +1,22 @@
+unit syn06;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure First;
+begin
+  WriteLn('a'
+end;
+
+// A comment that mentions procedure Ghost; and begin/end must not be taken as
+// a resynchronisation target by the checker.
+procedure Second;
+begin
+  WriteLn();
+  x := ;
+end;
+
+end.
