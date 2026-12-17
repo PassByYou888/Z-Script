@@ -1,0 +1,51 @@
+unit aa29;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure Sort(var A: TIntArray; L, R: Integer);
+procedure Run;
+
+implementation
+
+procedure Sort(var A: TIntArray; L, R: Integer);
+var
+  I, J, P, T: Integer;
+begin
+  if L >= R then Exit;
+  P := A[(L + R) div 2];
+  I := L;
+  J := R;
+  while I <= J do
+    begin
+      while A[I] < P do I := I + 1;
+      while A[J] > P do J := J - 1;
+      if I <= J then
+        begin
+          T := A[I];
+          A[I] := A[J];
+          A[J] := T;
+          I := I + 1;
+          J := J - 1;
+        end;
+    end;
+  if L < J then Sort(A, L, J);
+  if I < R then Sort(A, I, R);
+end;
+
+procedure Run;
+var
+  A: TIntArray;
+  I: Integer;
+begin
+  SetLength(A, 8);
+  A[0] := 5; A[1] := 3; A[2] := 8; A[3] := 1;
+  A[4] := 9; A[5] := 2; A[6] := 7; A[7] := 4;
+  Sort(A, 0, High(A));
+  for I := 0 to High(A) do
+    WriteLn(A[I]);
+end;
+
+end.
