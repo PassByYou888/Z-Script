@@ -1,0 +1,11 @@
+unit UTypedCharError;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  C: Char;
+begin
+  C := 'xy';
+end;
+end.
