@@ -1,0 +1,28 @@
+unit s92;
+
+interface
+
+type
+  TRec = record
+    N: Integer;
+    A: array of Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  R: TRec;
+begin
+  R.N := 7;
+  SetLength(R.A, 2);
+  R.A[0] := 3;
+  R.A[1] := 5;
+  WriteLn(R.N);
+  WriteLn(R.A[0] + R.A[1]);
+  WriteLn(Length(R.A));
+end.
+
+end.
