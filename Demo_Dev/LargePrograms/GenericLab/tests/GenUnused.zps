@@ -1,0 +1,23 @@
+{ Positive fixture: a generic template that is never instantiated. The
+  preprocessor must remove it from the source without leaving a dangling
+  identifier, and the script must still run. }
+
+unit GenUnused;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  generic TDead<T> = record
+    Value: T;
+  end;
+
+procedure Run;
+begin
+  WriteLn('unused template removed');
+end;
+
+end.
