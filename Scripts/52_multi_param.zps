@@ -1,0 +1,22 @@
+unit s52;
+
+interface
+
+function Add3(A, B, C: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Add3(A, B, C: Integer): Integer;
+begin
+  Result := A + B + C;
+end;
+
+procedure Run;
+begin
+  WriteLn(Add3(1, 2, 3));
+  WriteLn(Add3(10, 20, 30));
+end;
+
+end.
