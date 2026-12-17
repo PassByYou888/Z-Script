@@ -1,0 +1,17 @@
+unit UGridShapeCopy;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  A: array[1..2, 1..2] of Integer;
+  B: array[1..2, 1..2] of Integer;
+begin
+  A[1, 1] := 1;
+  A[2, 2] := 4;
+  B := A;
+  WriteLn(B[1, 1]);
+  WriteLn(B[2, 2]);
+  WriteLn(Length(B));
+end;
+end.
