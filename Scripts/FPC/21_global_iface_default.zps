@@ -1,0 +1,22 @@
+unit fpc_global_iface_default;
+
+interface
+
+function Add(A: Integer; B: Integer = 2): Integer;
+
+procedure Run;
+
+implementation
+
+function Add(A: Integer; B: Integer): Integer;
+begin
+  Result := A + B;
+end;
+
+procedure Run;
+begin
+  WriteLn(Add(1));
+  WriteLn(Add(1, 5));
+end;
+
+end.
