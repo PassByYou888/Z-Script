@@ -1,0 +1,14 @@
+unit UTypedByte;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  B: Byte;
+begin
+  B := 0;
+  WriteLn(B);
+  B := 255;
+  WriteLn(B);
+end;
+end.
