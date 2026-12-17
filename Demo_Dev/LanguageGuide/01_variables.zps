@@ -1,0 +1,53 @@
+{ Guide 01: variables, constants and types.
+  Expected output:
+    I=84
+    R=3.5
+    B=true
+    S=hello/84
+    C=1
+    G=run#1 start=7 }
+
+unit g01_variables;
+
+interface
+
+const
+  Answer = 42;
+  Greeting = 'hello';
+
+type
+  TCode = (cOk, cFail);
+
+var
+  GCount: Integer;
+  GName: string;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+  R: Double;
+  B: Boolean;
+  S: string;
+  C: TCode;
+  Start: Integer = 7;
+begin
+  GCount := GCount + 1;
+  GName := 'run';
+  I := Answer * 2;
+  R := 1.5 + 2;
+  B := I > Answer;
+  S := Greeting + '/' + IntToStr(I);
+  C := cFail;
+  WriteLn('I=' + IntToStr(I));
+  WriteLn('R=' + FloatToStr(R));
+  if B then WriteLn('B=true') else WriteLn('B=false');
+  WriteLn('S=' + S);
+  WriteLn('C=' + IntToStr(Ord(C)));
+  WriteLn('G=' + GName + '#' + IntToStr(GCount) + ' start=' + IntToStr(Start));
+end;
+
+end.
