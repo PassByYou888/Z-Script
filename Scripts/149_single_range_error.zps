@@ -1,0 +1,17 @@
+unit s149;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Single;
+begin
+  A := 1.0E40;
+  WriteLn(A);
+end;
+
+end.
