@@ -1,0 +1,21 @@
+unit s08;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, S: Integer;
+begin
+  S := 0;
+  for I := 1 to 5 do
+      S := S + I;
+  WriteLn(S);
+  for I := 3 downto 1 do
+      WriteLn(I);
+end;
+
+end.
