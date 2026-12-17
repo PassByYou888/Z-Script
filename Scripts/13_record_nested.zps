@@ -1,0 +1,27 @@
+unit s13;
+
+interface
+
+type
+  TInner = record
+    A: Integer;
+  end;
+  TOuter = record
+    N: TInner;
+    B: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  O: TOuter;
+begin
+  O.N.A := 5;
+  O.B := 6;
+  WriteLn(O.N.A + O.B);
+end;
+
+end.
