@@ -1,0 +1,66 @@
+{ Guide 06: try / except / finally / raise.
+  Expected output:
+    caught: first
+    clean body
+    inner caught: inner
+    outer caught: inner
+    finally runs, tried=3 }
+
+unit g06_exceptions;
+
+interface
+
+procedure Boom(const Msg: string);
+procedure Run;
+
+implementation
+
+procedure Boom(const Msg: string);
+begin
+  raise Exception.Create(Msg);
+end;
+
+procedure Run;
+var
+  Tried: Integer;
+begin
+  Tried := 0;
+  try
+    Tried := Tried + 1;
+    Boom('first');
+    WriteLn('not reached');
+  except
+    on E: Exception do
+      WriteLn('caught: ' + E.Message);
+  end;
+
+  try
+    Tried := Tried + 1;
+    WriteLn('clean body');
+  except
+    WriteLn('never');
+  end;
+
+  try
+    try
+      Boom('inner');
+    except
+      on E: Exception do
+      begin
+        WriteLn('inner caught: ' + E.Message);
+        raise;
+      end;
+    end;
+  except
+    on E: Exception do
+      WriteLn('outer caught: ' + E.Message);
+  end;
+
+  try
+    Tried := Tried + 1;
+  finally
+    WriteLn('finally runs, tried=' + IntToStr(Tried));
+  end;
+end;
+
+end.
