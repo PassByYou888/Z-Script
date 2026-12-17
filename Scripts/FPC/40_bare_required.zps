@@ -1,0 +1,28 @@
+unit fpc_bare_required;
+
+interface
+
+function NeedOne(A: Integer): Integer;
+function Count(A: array of Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function NeedOne(A: Integer): Integer;
+begin
+  Result := A;
+end;
+
+function Count(A: array of Integer): Integer;
+begin
+  Result := Length(A);
+end;
+
+procedure Run;
+begin
+  WriteLn(NeedOne);
+  WriteLn(Count);
+end;
+
+end.
