@@ -1,0 +1,24 @@
+unit s140;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  G: array[1..2] of array of Integer;
+begin
+  SetLength(G[1], 2);
+  G[1][0] := 5;
+  G[1][1] := 6;
+  SetLength(G[2], 1);
+  G[2][0] := 9;
+  WriteLn(Length(G[1]));
+  WriteLn(G[1][1]);
+  WriteLn(Length(G[2]));
+  WriteLn(G[2][0]);
+end;
+
+end.
