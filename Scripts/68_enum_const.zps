@@ -1,0 +1,20 @@
+unit s68;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TColor = (Red, Green, Blue);
+
+procedure Run;
+var
+  C: TColor;
+begin
+  C := Blue;
+  WriteLn(C);
+end;
+
+end.
