@@ -1,0 +1,21 @@
+unit syn01;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  n: Integer;
+begin
+  n := 1;
+  n := n + ;
+  n := ;
+  if n then
+  WriteLn(n;
+  WriteLn(n);
+end;
+
+end.
