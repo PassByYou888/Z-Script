@@ -1,0 +1,21 @@
+unit fpc_global_argcount_bad;
+
+interface
+
+function NeedOne(A: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function NeedOne(A: Integer): Integer;
+begin
+  Result := A;
+end;
+
+procedure Run;
+begin
+  WriteLn(NeedOne());
+end;
+
+end.
