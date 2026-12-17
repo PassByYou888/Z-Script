@@ -1,0 +1,29 @@
+unit s138;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+function Make: TIntArray;
+procedure Run;
+
+implementation
+
+function Make: TIntArray;
+begin
+  SetLength(Result, 2);
+  Result[0] := 7;
+  Result[1] := 8;
+end;
+
+procedure Run;
+var
+  A: TIntArray;
+begin
+  A := Make();
+  WriteLn(Length(A));
+  WriteLn(A[1]);
+end;
+
+end.
