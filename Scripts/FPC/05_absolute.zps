@@ -1,0 +1,21 @@
+unit fpc_absolute;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+  Y: Integer absolute X;
+begin
+  X := 5;
+  WriteLn('X=', X);
+  WriteLn('Y=', Y);
+  Y := 9;
+  WriteLn('X2=', X);
+end;
+
+end.
