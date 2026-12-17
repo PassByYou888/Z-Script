@@ -1,0 +1,20 @@
+unit s97;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Word;
+  B: Word;
+begin
+  A := 0;
+  B := 65535;
+  WriteLn(A);
+  WriteLn(B);
+end.
+
+end.
