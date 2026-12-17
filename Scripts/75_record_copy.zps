@@ -1,0 +1,28 @@
+unit s75;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TItem = record
+    N: Integer;
+    S: string;
+  end;
+
+procedure Run;
+var
+  A, B: TItem;
+begin
+  A.N := 5;
+  A.S := 'x';
+  B := A;
+  B.N := 7;
+  WriteLn(A.N);
+  WriteLn(B.N);
+  WriteLn(B.S);
+end;
+
+end.
