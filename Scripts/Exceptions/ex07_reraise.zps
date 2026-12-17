@@ -1,0 +1,27 @@
+unit ex07;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    try
+      raise Exception.Create('inner');
+    except
+      on E: Exception do
+        begin
+          WriteLn('h1 ', E.ClassName);
+          raise;
+        end;
+    end;
+  except
+    on E: Exception do
+      WriteLn('h2 ', E.Message);
+  end;
+end;
+
+end.
