@@ -1,0 +1,20 @@
+unit s96;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: SmallInt;
+  B: SmallInt;
+begin
+  A := -32768;
+  B := 32767;
+  WriteLn(A);
+  WriteLn(B);
+end.
+
+end.
