@@ -1,0 +1,20 @@
+unit fpc_exit_type;
+
+interface
+
+function BadType: Integer;
+procedure Run;
+
+implementation
+
+function BadType: Integer;
+begin
+  Exit('abc');
+end;
+
+procedure Run;
+begin
+  WriteLn(BadType);
+end;
+
+end.
