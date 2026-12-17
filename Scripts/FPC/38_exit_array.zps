@@ -1,0 +1,24 @@
+unit fpc_exit_array;
+
+interface
+
+function GetValues: array of Integer;
+procedure Run;
+
+implementation
+
+function GetValues: array of Integer;
+begin
+  Exit([1, 2]);
+end;
+
+procedure Run;
+var
+  D: array of Integer;
+begin
+  D := GetValues;
+  WriteLn(Length(D));
+  WriteLn(D[0] + D[1]);
+end;
+
+end.
