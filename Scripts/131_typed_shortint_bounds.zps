@@ -1,0 +1,24 @@
+unit s131;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: ShortInt;
+  B: SmallInt;
+begin
+  A := -128;
+  WriteLn(A);
+  A := 127;
+  WriteLn(A);
+  B := -32768;
+  WriteLn(B);
+  B := 32767;
+  WriteLn(B);
+end;
+
+end.
