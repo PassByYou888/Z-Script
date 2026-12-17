@@ -1,0 +1,103 @@
+unit ab6;
+
+{ Every control transfer out of a `with` body must pop the context, and the
+  context must never be visible inside a called routine. Delphi scoping rule:
+  the `with` scope applies lexically to the statements written inside the body,
+  not to routines they call. }
+
+interface
+
+type
+  TCounter = class
+  public
+    Value: Integer;
+    procedure Bump;
+  end;
+
+implementation
+
+procedure TCounter.Bump;
+begin
+  with Self do
+      Value := Value + 1;
+end;
+
+{ Inside this routine `Value` is the local, for reading and for writing. }
+procedure ProbeLocal;
+var
+  Value: Integer;
+begin
+  Value := 42;
+  WriteLn(Value);
+end;
+
+procedure Risky(Obj: TCounter);
+begin
+  with Obj do
+    begin
+      Value := 500;
+      raise Exception.Create('boom');
+    end;
+end;
+
+procedure EarlyExit(Obj: TCounter);
+begin
+  with Obj do
+    begin
+      Value := 1;
+      Exit;
+      Value := 999;
+    end;
+end;
+
+procedure Run;
+var
+  C: TCounter;
+  i: Integer;
+begin
+  C := TCounter.Create;
+  C.Value := 0;
+
+  { break inside with: context popped, loop still exits. }
+  i := 0;
+  while i < 3 do
+    begin
+      with C do
+        begin
+          Bump;
+          if Value = 2 then
+              Break;
+        end;
+      i := i + 1;
+    end;
+  WriteLn(C.Value);
+
+  { exit inside with. }
+  EarlyExit(C);
+  WriteLn(C.Value);
+
+  { exception inside with, caught outside. }
+  try
+    Risky(C);
+  except
+    on E: Exception do
+      begin
+        WriteLn(E.Message);
+        WriteLn(C.Value);
+      end;
+  end;
+
+  { A still-active context must not reach the callee. }
+  with C do
+      ProbeLocal;
+  WriteLn(C.Value);
+
+  { A with on the same object still works after all the unwinds. }
+  C.Value := 42;
+  with C do
+      WriteLn(Value);
+
+  C.Free;
+end;
+
+end.
