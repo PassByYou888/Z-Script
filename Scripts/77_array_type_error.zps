@@ -1,0 +1,23 @@
+unit s77;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TIntArray = array of Integer;
+  TStrArray = array of string;
+
+procedure Run;
+var
+  A: TIntArray;
+  B: TStrArray;
+begin
+  SetLength(A, 1);
+  SetLength(B, 1);
+  A := B;
+end;
+
+end.
