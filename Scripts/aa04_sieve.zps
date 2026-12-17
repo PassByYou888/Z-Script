@@ -1,0 +1,43 @@
+unit aa04;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+const
+  N = 50;
+var
+  Composite: array of Boolean;
+  I, J, Count: Integer;
+begin
+  SetLength(Composite, N + 1);
+  for I := 2 to N do
+    Composite[I] := False;
+  I := 2;
+  while I * I <= N do
+    begin
+      if not Composite[I] then
+        begin
+          J := I * I;
+          while J <= N do
+            begin
+              Composite[J] := True;
+              J := J + I;
+            end;
+        end;
+      Inc(I);
+    end;
+  Count := 0;
+  for I := 2 to N do
+    if not Composite[I] then
+      Inc(Count);
+  WriteLn(Count);
+  for I := 2 to N do
+    if not Composite[I] then
+      Write(I, ' ');
+end;
+
+end.
