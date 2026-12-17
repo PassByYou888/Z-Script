@@ -1,0 +1,24 @@
+unit ex13;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    try
+      raise Exception.Create('a');
+    except
+      on E: Exception do
+        raise Exception.Create('b');
+    end;
+  except
+    on E: Exception do
+      WriteLn('outer ', E.Message);
+  end;
+end;
+
+end.
