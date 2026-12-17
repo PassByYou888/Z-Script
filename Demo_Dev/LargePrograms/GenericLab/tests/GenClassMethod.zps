@@ -1,0 +1,90 @@
+unit GenClassMethod;
+
+{ Generic classes with methods declared in the type and implemented outside.
+  TBox uses FPC generic syntax; TCounter uses Delphi syntax. }
+
+interface
+
+procedure Run;
+
+implementation
+
+var
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+type
+  generic TBox<T> = class
+    FValue: T;
+    constructor Create(A: T);
+    procedure SetValue(A: T);
+    function GetValue: T;
+  end;
+
+  TCounter<T> = class
+    FValue: T;
+    constructor Create(A: T);
+    procedure SetValue(A: T);
+    function GetValue: T;
+  end;
+
+generic constructor TBox<T>.Create(A: T);
+begin
+  FValue := A;
+end;
+
+generic procedure TBox<T>.SetValue(A: T);
+begin
+  FValue := A;
+end;
+
+generic function TBox<T>.GetValue: T;
+begin
+  Result := FValue;
+end;
+
+constructor TCounter<T>.Create(A: T);
+begin
+  FValue := A;
+end;
+
+procedure TCounter<T>.SetValue(A: T);
+begin
+  FValue := A;
+end;
+
+function TCounter<T>.GetValue: T;
+begin
+  Result := FValue;
+end;
+
+procedure Run;
+var
+  B: specialize TBox<Integer>;
+  C: TCounter<Integer>;
+begin
+  B := specialize TBox<Integer>.Create(5);
+  Check('fpc class ctor', B.GetValue = 5);
+  B.SetValue(9);
+  Check('fpc class setter', B.GetValue = 9);
+  B.Free;
+
+  C := TCounter<Integer>.Create(3);
+  Check('delphi class ctor', C.GetValue = 3);
+  C.SetValue(7);
+  Check('delphi class setter', C.GetValue = 7);
+  C.Free;
+  WriteLn('DONE checks=' + IntToStr(Checks));
+end;
+
+end.
