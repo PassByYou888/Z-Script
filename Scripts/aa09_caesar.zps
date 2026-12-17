@@ -1,0 +1,33 @@
+unit aa09;
+
+interface
+
+function Shift(const S: string; K: Integer): string;
+procedure Run;
+
+implementation
+
+function Shift(const S: string; K: Integer): string;
+var
+  I, C: Integer;
+  R: string;
+begin
+  R := '';
+  for I := 1 to Length(S) do
+    begin
+      C := Ord(S[I]);
+      if (C >= Ord('a')) and (C <= Ord('z')) then
+        C := Ord('a') + ((C - Ord('a') + K) mod 26)
+      else if (C >= Ord('A')) and (C <= Ord('Z')) then
+        C := Ord('A') + ((C - Ord('A') + K) mod 26);
+      R := R + Chr(C);
+    end;
+  Result := R;
+end;
+
+procedure Run;
+begin
+  WriteLn(Shift('Hello, World!', 3));
+end;
+
+end.
