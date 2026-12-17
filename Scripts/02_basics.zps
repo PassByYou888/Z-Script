@@ -1,0 +1,23 @@
+unit s02;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+  S: string;
+  B: Boolean;
+begin
+  X := 42;
+  S := 'abc';
+  B := True;
+  WriteLn(X);
+  WriteLn(S);
+  WriteLn(B);
+end;
+
+end.
