@@ -1,0 +1,21 @@
+unit fpc_open_ctor;
+
+interface
+
+procedure Dump(A: array of Integer);
+procedure Run;
+
+implementation
+
+procedure Dump(A: array of Integer);
+begin
+  WriteLn(Length(A));
+end;
+
+procedure Run;
+begin
+  Dump([]);
+  Dump([1, 2]);
+end;
+
+end.
