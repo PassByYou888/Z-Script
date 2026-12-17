@@ -1,0 +1,16 @@
+unit UStaticGrid;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  G: array[1..2, 1..3] of Integer;
+  I, J: Integer;
+begin
+  for I := 1 to 2 do
+    for J := 1 to 3 do
+      G[I][J] := I * 10 + J;
+  WriteLn(G[1][2]);
+  WriteLn(G[2][3]);
+end;
+end.
