@@ -1,0 +1,21 @@
+unit fpc_openvar_bad;
+
+interface
+
+procedure Fill(var A: array of Integer);
+procedure Run;
+
+implementation
+
+procedure Fill(var A: array of Integer);
+begin
+  A[0] := 99;
+end;
+
+procedure Run;
+begin
+  Fill(1, 2);
+  WriteLn('no error');
+end;
+
+end.
