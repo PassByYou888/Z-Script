@@ -1,0 +1,286 @@
+unit AlgoBenchMain;
+{ Driver for AlgoBench: eleven container/structure units and six algorithm
+  units are linked into one program, the way a Turbo Pascal toolbox would be
+  assembled. Every section ends with explicit checks; the driver reports a
+  final DONE status. }
+
+interface
+uses
+  UTypes, UStr, UList, UDList, UStack, UQueue, UDeque, UBST, UHash, UHeap,
+  UArraySeq, UBitSet, USortAlgo, USearch, UStringAlgo, UDp, UNumber;
+
+procedure Run;
+
+implementation
+
+var
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure Section(const Title: string);
+begin
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn(Title);
+end;
+
+procedure Run;
+var
+  L: TList;
+  D: TDList;
+  S: TStack;
+  Q: TQueue;
+  Dq: TDeque;
+  T: TBST;
+  H: THash;
+  Hp: THeap;
+  Seq: TSeq;
+  B1, B2: TBitSet;
+  A, Save: TIntArray;
+  I, N, K, P, Payload, Key: Integer;
+  Ok: Boolean;
+  Text1, Text2: string;
+begin
+  Checks := 0;
+  WriteLn('AlgoBench / classic algorithms and data structures');
+  WriteLn('Containers: list, dlist, stack, queue, deque, bst, hash, heap, seq, bitset');
+  WriteLn('Algorithms: quicksort, mergesort, heapsort, search, KMP, LCS, DP, number theory');
+
+  Section('1. Singly linked list');
+  ListInit(L);
+  for I := 1 to 10 do
+      ListPushBack(L, I * 3);
+  ListPushFront(L, 99);
+  WriteLn('list      : ' + ListToString(L));
+  WriteLn('length    : ' + IntToStr(ListLength(L)));
+  Check('list length 11', ListLength(L) = 11);
+  Check('list sum 264', ListSum(L) = 264);
+  Check('find 15', ListFind(L, 15) = 5);
+  Ok := ListRemove(L, 15);
+  Check('remove 15', Ok);
+  WriteLn('after del : ' + ListToString(L));
+  ListReverse(L);
+  WriteLn('reversed  : ' + ListToString(L));
+  Check('reverse head 30', ListFind(L, 30) = 0);
+  ListSort(L);
+  WriteLn('sorted    : ' + ListToString(L));
+  Check('sorted min 3', ListFind(L, 3) = 0);
+
+  Section('2. Doubly linked list and deque');
+  DListInit(D);
+  for I := 1 to 8 do
+      DListPushBack(D, I * 5);
+  DListPushFront(D, 7);
+  WriteLn('dlist     : ' + DListToString(D));
+  WriteLn('backwards : ' + DListBackString(D));
+  Check('dlist length 9', DListLength(D) = 9);
+  Check('front 7', DListPopFront(D) = 7);
+  Check('back 40', DListPopBack(D) = 40);
+  Ok := DListRemove(D, 25);
+  Check('remove 25', Ok);
+  WriteLn('after del : ' + DListToString(D));
+
+  DequeInit(Dq);
+  for I := 1 to 5 do
+      DequePushBack(Dq, I);
+  DequePushFront(Dq, 0);
+  WriteLn('deque     : ' + DequeToString(Dq));
+  Check('deque count 6', DequeCount(Dq) = 6);
+  Check('deque front 0', DequePopFront(Dq) = 0);
+  Check('deque back 5', DequePopBack(Dq) = 5);
+
+  Section('3. Stack and queue');
+  StackInit(S);
+  for I := 1 to 6 do
+      StackPush(S, I * I);
+  WriteLn('stack     : ' + StackToString(S));
+  Check('stack count 6', StackCount(S) = 6);
+  Check('stack peek 36', StackPeek(S) = 36);
+  Check('stack pop 36', StackPop(S) = 36);
+  QueueInit(Q);
+  for I := 1 to 6 do
+      QueuePush(Q, I * 2);
+  WriteLn('queue     : ' + QueueToString(Q));
+  Check('queue count 6', QueueCount(Q) = 6);
+  Check('queue front 2', QueuePop(Q) = 2);
+  QueuePush(Q, 14);
+  WriteLn('after wrap: ' + QueueToString(Q));
+
+  Section('4. Binary search tree');
+  BstInit(T);
+  BstInsert(T, 50);
+  BstInsert(T, 30);
+  BstInsert(T, 70);
+  BstInsert(T, 20);
+  BstInsert(T, 40);
+  BstInsert(T, 60);
+  BstInsert(T, 80);
+  BstInsert(T, 35);
+  BstInsert(T, 65);
+  BstInsert(T, 90);
+  WriteLn('inorder   : ' + BstInOrder(T));
+  WriteLn('height    : ' + IntToStr(BstHeight(T)) + ' nodes=' + IntToStr(BstCountNodes(T)));
+  Check('bst nodes 10', BstCountNodes(T) = 10);
+  Check('bst height 4', BstHeight(T) = 4);
+  Check('bst min 20', BstMin(T) = 20);
+  Check('bst max 90', BstMax(T) = 90);
+  Check('contains 35', BstContains(T, 35));
+  Ok := BstDelete(T, 30);
+  WriteLn('after del : ' + BstInOrder(T));
+  Check('delete 30', Ok);
+  Check('30 gone', not BstContains(T, 30));
+
+  Section('5. Hash table');
+  HashInit(H);
+  for I := 1 to 12 do
+      HashPut(H, I * 7, I * 7 + 100);
+  WriteLn('hash      : ' + HashToString(H));
+  Check('hash count 12', HashCount(H) = 12);
+  Check('get 35', HashGet(H, 35) = 135);
+  Ok := HashRemove(H, 35);
+  Check('remove key 35', Ok);
+  Check('35 gone', not HashContains(H, 35));
+  Check('bucket(7) chained', HashBucketCount(H, 7) >= 1);
+
+  Section('6. Min-heap');
+  HeapInit(Hp);
+  for I := 0 to 9 do
+      HeapPush(Hp, I, 10 - I);
+  WriteLn('heap      : ' + HeapToString(Hp));
+  Check('heap count 10', HeapCount(Hp) = 10);
+  Check('heap peek 1', HeapPeekKey(Hp) = 1);
+  Ok := HeapPop(Hp, Payload, Key);
+  Check('pop priority 1', (Ok) and (Key = 1) and (Payload = 9));
+  Ok := HeapPop(Hp, Payload, Key);
+  Check('pop priority 2', (Ok) and (Key = 2) and (Payload = 8));
+
+  Section('7. Sequence container');
+  SeqInit(Seq);
+  for I := 0 to 9 do
+      SeqAppend(Seq, I * I);
+  WriteLn('seq       : ' + SeqToString(Seq));
+  Check('seq count 10', SeqCount(Seq) = 10);
+  Check('seq sum 285', SeqSum(Seq) = 285);
+  Check('find 49', SeqFind(Seq, 49) = 7);
+  SeqInsert(Seq, 3, 100);
+  Check('insert at 3', SeqFind(Seq, 100) = 3);
+  SeqRemove(Seq, 3);
+  SeqReverse(Seq);
+  Check('reverse tail 0', SeqFind(Seq, 0) = 9);
+  SeqSort(Seq);
+  Check('seq sorted', SeqFind(Seq, 0) = 0);
+
+  Section('8. Three sorts on the same data');
+  N := 20;
+  for I := 0 to N - 1 do
+      A[I] := (I * 37 + 11) mod 101;
+  for I := 0 to N - 1 do
+      Save[I] := A[I];
+  WriteLn('source    : ' + IntToStr(N) + ' items');
+  SortQuick(A, N);
+  Check('quicksort sorted', SortSorted(A, N));
+  for I := 0 to N - 1 do
+      A[I] := Save[I];
+  SortMerge(A, N);
+  Check('mergesort sorted', SortSorted(A, N));
+  for I := 0 to N - 1 do
+      A[I] := Save[I];
+  SortHeap(A, N);
+  Check('heapsort sorted', SortSorted(A, N));
+  WriteLn('quick min/max: ' + IntToStr(A[0]) + '/' + IntToStr(A[N - 1]));
+
+  Section('9. Binary search');
+  for I := 0 to 15 do
+      A[I] := I * 4;
+  Check('binary find 20 at 5', BinarySearch(A, 16, 20) = 5);
+  Check('lower bound 20', LowerBound(A, 16, 20) = 5);
+  Check('upper bound 20', UpperBound(A, 16, 20) = 6);
+  Check('missing 21', BinarySearch(A, 16, 21) = -1);
+  Check('count 20', CountOccurrences(A, 16, 20) = 1);
+
+  Section('10. String algorithms');
+  Text1 := 'abababcabcab';
+  Text2 := 'abc';
+  Check('kmp finds abc at 4', KmpSearch(Text1, Text2) = 4);
+  Check('kmp missing xyz', KmpSearch(Text1, 'xyz') = -1);
+  Text1 := 'ABCBDAB';
+  Text2 := 'BDCABA';
+  Check('lcs length 4', LcsLength(Text1, Text2) = 4);
+  Check('edit kitten/sitting 3', EditDistance('kitten', 'sitting') = 3);
+  Check('palindrome level', IsPalindrome('level'));
+  Check('not palindrome pascal', not IsPalindrome('pascal'));
+  Check('reverse abc', ReverseStr('abc') = 'cba');
+  Check('count a in banana', CountChar('banana', 'a') = 3);
+
+  Section('11. Dynamic programming');
+  for I := 0 to 4 do
+      begin
+        A[I] := 0;
+        Save[I] := 0;
+      end;
+  A[0] := 2; Save[0] := 3;
+  A[1] := 3; Save[1] := 4;
+  A[2] := 4; Save[2] := 5;
+  A[3] := 5; Save[3] := 8;
+  A[4] := 9; Save[4] := 10;
+  Check('knapsack 8', Knapsack(A, Save, 4, 5) = 8);
+  A[0] := 10; A[1] := 9; A[2] := 2; A[3] := 5; A[4] := 3;
+  A[5] := 7; A[6] := 101; A[7] := 18;
+  Check('lis length 4', LisLength(A, 8) = 4);
+  A[0] := 1; A[1] := 2; A[2] := 5;
+  Check('coins 11 = 3', CoinChange(A, 3, 11) = 3);
+  A[0] := 10; A[1] := 20; A[2] := 30; A[3] := 40; A[4] := 30;
+  Check('matrix chain 30000', MatrixChain(A, 4) = 30000);
+
+  Section('12. Bitset and number theory');
+  BitClearAll(B1);
+  BitClearAll(B2);
+  for I := 0 to 9 do
+      BitSet(B1, I * 2);
+  for I := 0 to 9 do
+      BitSet(B2, I * 3);
+  WriteLn('bits A    : ' + BitToString(B1));
+  WriteLn('bits B    : ' + BitToString(B2));
+  Check('bitset A count 10', BitCount(B1) = 10);
+  Check('bitset test 18', BitTest(B1, 18));
+  BitUnion(B1, B2);
+  Check('union count 16', BitCount(B1) = 16);
+  BitClearAll(B1);
+  for I := 0 to 9 do
+      BitSet(B1, I * 2);
+  BitIntersect(B1, B2);
+  Check('intersect count 4', BitCount(B1) = 4);
+  Check('gcd 48/18', Gcd(48, 18) = 6);
+  Check('lcm 4/6', Lcm(4, 6) = 12);
+  Check('powmod 2^10 mod 1000', PowMod(2, 10, 1000) = 24);
+  Check('primes below 50 = 15', SieveCount(50) = 15);
+  WriteLn('primes    : ' + SieveString(50));
+  Check('isqrt 99 = 9', IntSqrt(99) = 9);
+  Check('binary 13', ToBinary(13) = '1101');
+
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn('checks passed: ' + IntToStr(Checks));
+  WriteLn('units used   : 17');
+  WriteLn('driver       : AlgoBench.zps');
+  if Checks = 70 then
+      WriteLn('status: DONE')
+  else
+      WriteLn('status: FAILED');
+end;
+
+end.
+
+
+
+
