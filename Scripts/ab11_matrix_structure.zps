@@ -1,0 +1,286 @@
+unit ab11;
+
+{ Long-form `with` exercise on a small matrix type: construction, addition,
+  multiplication, transposition, trace, extrema, and an exact integer
+  determinant by cofactor expansion.
+
+  All element access goes through a matrix instance or through a `with` context
+  that exposes Rows/Cols/Data, so the test also covers with over an object with
+  a dynamic array field. }
+
+interface
+
+type
+  TIntRow = array of Integer;
+  TGrid = array of TIntRow;
+
+  TMatrix = class
+  public
+    Rows: Integer;
+    Cols: Integer;
+    Data: TGrid;
+    constructor Create(ARows, ACols: Integer);
+    procedure SetAt(R, C, V: Integer);
+    function GetAt(R, C: Integer): Integer;
+    procedure Fill3(A1, A2, A3, B1, B2, B3, C1, C2, C3: Integer);
+    function Trace: Integer;
+    function Total: Integer;
+    function MaxValue: Integer;
+    function MinValue: Integer;
+    function SameAs(Other: TMatrix): Boolean;
+    procedure Show(const Tag: string);
+  end;
+
+function Multiply(A, B: TMatrix): TMatrix;
+function Transpose(A: TMatrix): TMatrix;
+function AddMatrix(A, B: TMatrix): TMatrix;
+function Determinant(G: TGrid; N: Integer): Integer;
+function MinorOf(G: TGrid; N, SkipCol: Integer): TGrid;
+
+procedure Run;
+
+implementation
+
+constructor TMatrix.Create(ARows, ACols: Integer);
+var
+  R: Integer;
+begin
+  Rows := ARows;
+  Cols := ACols;
+  SetLength(Data, ARows);
+  for R := 0 to ARows - 1 do
+      SetLength(Data[R], ACols);
+end;
+
+procedure TMatrix.SetAt(R, C, V: Integer);
+begin
+  Data[R][C] := V;
+end;
+
+function TMatrix.GetAt(R, C: Integer): Integer;
+begin
+  Result := Data[R][C];
+end;
+
+procedure TMatrix.Fill3(A1, A2, A3, B1, B2, B3, C1, C2, C3: Integer);
+begin
+  with Self do
+    begin
+      Data[0][0] := A1; Data[0][1] := A2; Data[0][2] := A3;
+      Data[1][0] := B1; Data[1][1] := B2; Data[1][2] := B3;
+      Data[2][0] := C1; Data[2][1] := C2; Data[2][2] := C3;
+    end;
+end;
+
+function TMatrix.Trace: Integer;
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 0 to Rows - 1 do
+      Result := Result + Data[I][I];
+end;
+
+function TMatrix.Total: Integer;
+var
+  R, C: Integer;
+begin
+  Result := 0;
+  for R := 0 to Rows - 1 do
+    for C := 0 to Cols - 1 do
+        Result := Result + Data[R][C];
+end;
+
+function TMatrix.MaxValue: Integer;
+var
+  R, C: Integer;
+begin
+  Result := Data[0][0];
+  for R := 0 to Rows - 1 do
+    for C := 0 to Cols - 1 do
+      if Data[R][C] > Result then
+          Result := Data[R][C];
+end;
+
+function TMatrix.MinValue: Integer;
+var
+  R, C: Integer;
+begin
+  Result := Data[0][0];
+  for R := 0 to Rows - 1 do
+    for C := 0 to Cols - 1 do
+      if Data[R][C] < Result then
+          Result := Data[R][C];
+end;
+
+function TMatrix.SameAs(Other: TMatrix): Boolean;
+var
+  R, C: Integer;
+begin
+  Result := False;
+  if (Other = nil) or (Rows <> Other.Rows) or (Cols <> Other.Cols) then
+      Exit;
+  for R := 0 to Rows - 1 do
+    for C := 0 to Cols - 1 do
+      if Data[R][C] <> Other.Data[R][C] then
+          Exit;
+  Result := True;
+end;
+
+procedure TMatrix.Show(const Tag: string);
+var
+  R, C: Integer;
+  Line: string;
+begin
+  WriteLn(Tag + ' ' + IntToStr(Rows) + 'x' + IntToStr(Cols));
+  for R := 0 to Rows - 1 do
+    begin
+      Line := '';
+      for C := 0 to Cols - 1 do
+        with Self do
+          Line := Line + IntToStr(Data[R][C]) + ' ';
+      WriteLn(Line);
+    end;
+end;
+
+function AddMatrix(A, B: TMatrix): TMatrix;
+var
+  R, C: Integer;
+begin
+  Result := TMatrix.Create(A.Rows, A.Cols);
+  for R := 0 to A.Rows - 1 do
+    for C := 0 to A.Cols - 1 do
+      with Result do
+        Data[R][C] := A.Data[R][C] + B.Data[R][C];
+end;
+
+function Multiply(A, B: TMatrix): TMatrix;
+var
+  R, C, K, Acc: Integer;
+begin
+  Result := TMatrix.Create(A.Rows, B.Cols);
+  for R := 0 to A.Rows - 1 do
+    for C := 0 to B.Cols - 1 do
+      begin
+        Acc := 0;
+        for K := 0 to A.Cols - 1 do
+            Acc := Acc + A.Data[R][K] * B.Data[K][C];
+        with Result do
+            Data[R][C] := Acc;
+      end;
+end;
+
+function Transpose(A: TMatrix): TMatrix;
+var
+  R, C: Integer;
+begin
+  Result := TMatrix.Create(A.Cols, A.Rows);
+  for R := 0 to A.Rows - 1 do
+    for C := 0 to A.Cols - 1 do
+      with Result do
+          Data[C][R] := A.Data[R][C];
+end;
+
+function MinorOf(G: TGrid; N, SkipCol: Integer): TGrid;
+{ Returns the (N-1)x(N-1) minor obtained by dropping row 0 and SkipCol. }
+var
+  R, C, K: Integer;
+begin
+  SetLength(Result, N - 1);
+  for R := 1 to N - 1 do
+    begin
+      SetLength(Result[R - 1], N - 1);
+      K := 0;
+      for C := 0 to N - 1 do
+        if C <> SkipCol then
+          begin
+            Result[R - 1][K] := G[R][C];
+            Inc(K);
+          end;
+    end;
+end;
+
+function Determinant(G: TGrid; N: Integer): Integer;
+var
+  C, Sign: Integer;
+  Sub: TGrid;
+begin
+  if N = 1 then
+    begin
+      Result := G[0][0];
+      Exit;
+    end;
+  if N = 2 then
+    begin
+      Result := G[0][0] * G[1][1] - G[0][1] * G[1][0];
+      Exit;
+    end;
+  Result := 0;
+  Sign := 1;
+  for C := 0 to N - 1 do
+    begin
+      Sub := MinorOf(G, N, C);
+      Result := Result + Sign * G[0][C] * Determinant(Sub, N - 1);
+      Sign := -Sign;
+    end;
+end;
+
+procedure Run;
+var
+  A, B, C, T, T2, Sum, Prod: TMatrix;
+  DetA, DetB, DetAB: Integer;
+begin
+  A := TMatrix.Create(3, 3);
+  A.Fill3(2, -3, 1, 4, 0, 5, -1, 7, 2);
+  B := TMatrix.Create(3, 3);
+  B.Fill3(1, 2, 3, 0, 1, 4, 5, 6, 0);
+
+  A.Show('A');
+  B.Show('B');
+
+  DetA := Determinant(A.Data, 3);
+  DetB := Determinant(B.Data, 3);
+  WriteLn('det A = ' + IntToStr(DetA));
+  WriteLn('det B = ' + IntToStr(DetB));
+
+  with A do
+    begin
+      WriteLn('trace A = ' + IntToStr(Trace));
+      WriteLn('total A = ' + IntToStr(Total));
+      WriteLn('max A = ' + IntToStr(MaxValue) + ' min A = ' + IntToStr(MinValue));
+    end;
+
+  Sum := AddMatrix(A, B);
+  Sum.Show('A+B');
+  T := Transpose(A);
+  T.Show('A^T');
+  T2 := Transpose(T);
+  if T2.SameAs(A) then
+      WriteLn('double transpose equals A')
+  else
+      WriteLn('double transpose mismatch');
+  Prod := Multiply(A, B);
+  Prod.Show('A*B');
+  DetAB := Determinant(Prod.Data, 3);
+  WriteLn('det A*B = ' + IntToStr(DetAB));
+
+  C := TMatrix.Create(4, 2);
+  C.SetAt(0, 0, 10); C.SetAt(0, 1, -4);
+  C.SetAt(1, 0, 0);  C.SetAt(1, 1, 7);
+  C.SetAt(2, 0, 3);  C.SetAt(2, 1, 3);
+  C.SetAt(3, 0, -1); C.SetAt(3, 1, 12);
+  WriteLn('C sum = ' + IntToStr(C.Total));
+  WriteLn('C at (3,1) = ' + IntToStr(C.GetAt(3, 1)));
+  T := Transpose(C);
+  T.Show('C^T');
+  WriteLn('C^T max = ' + IntToStr(T.MaxValue));
+
+  A.Free;
+  B.Free;
+  C.Free;
+  T.Free;
+  Sum.Free;
+  Prod.Free;
+end;
+
+end.
