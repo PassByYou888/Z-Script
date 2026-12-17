@@ -1,0 +1,28 @@
+unit s70;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TIntArray = array of Integer;
+  TGrid = array of TIntArray;
+
+procedure Run;
+var
+  A: TGrid;
+begin
+  SetLength(A, 2);
+  SetLength(A[0], 3);
+  SetLength(A[1], 1);
+  A[0][1] := 7;
+  A[1][0] := 9;
+  WriteLn(A[0][1]);
+  WriteLn(Length(A[0]));
+  WriteLn(A[1][0]);
+  WriteLn(Length(A));
+end;
+
+end.
