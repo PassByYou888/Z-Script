@@ -1,0 +1,16 @@
+unit s57;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('abc' > 'abd');
+  WriteLn('abc' <= 'abc');
+  WriteLn('abd' >= 'abc');
+end;
+
+end.
