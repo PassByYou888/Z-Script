@@ -1,0 +1,26 @@
+unit s20;
+
+interface
+
+function SumTo(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function SumTo(N: Integer): Integer;
+var
+  I, S: Integer;
+begin
+  S := 0;
+  for I := 1 to N do
+      S := HostAdd(S, I);
+  Result := S;
+end;
+
+procedure Run;
+begin
+  WriteLn(SumTo(5));
+end;
+
+end.
