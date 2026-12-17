@@ -1,0 +1,20 @@
+unit s95;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: ShortInt;
+  B: ShortInt;
+begin
+  A := -128;
+  B := 127;
+  WriteLn(A);
+  WriteLn(B);
+end.
+
+end.
