@@ -1,0 +1,22 @@
+{ Negative fixture: specialization names a template that does not exist.
+  The preprocessor must leave it alone; the parser must fail cleanly, not
+  expand or crash. }
+
+unit BadUnknown;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TBad = specialize TMissing<Integer>;
+
+procedure Run;
+var
+  B: TBad;
+begin
+end;
+
+end.
