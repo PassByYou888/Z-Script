@@ -1,0 +1,21 @@
+unit s48;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  { leading comment }
+  X := 1; // inline comment
+  { multi
+    line comment }
+  X := X + 2;
+  WriteLn(X); // trailing comment
+end;
+
+end.
