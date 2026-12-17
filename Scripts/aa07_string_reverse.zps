@@ -1,0 +1,21 @@
+unit aa07;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S, R: string;
+  I: Integer;
+begin
+  S := 'abcdef';
+  R := '';
+  for I := Length(S) downto 1 do
+    R := R + S[I];
+  WriteLn(R);
+end;
+
+end.
