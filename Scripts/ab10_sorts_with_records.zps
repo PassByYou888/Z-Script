@@ -1,0 +1,269 @@
+unit ab10;
+
+{ Long-form `with` exercise: five comparison-exchange sorting algorithms and a
+  binary search over an array of records, where every member access goes
+  through a `with` context instead of a qualified `Items[I].Field` path.
+
+  The input is a fixed shuffled key sequence so the output is reproducible:
+  values chosen with duplicates (42 twice) and extremes (0 and 99) so the
+  sorts and the duplicate count are meaningful. }
+
+interface
+
+type
+  TItem = record
+    Key: Integer;
+    Pay: Integer;
+  end;
+
+  TItemArray = array of TItem;
+
+procedure Run;
+
+implementation
+
+procedure ShowItems(const Tag: string; const A: TItemArray; N: Integer);
+var
+  I: Integer;
+  Line: string;
+begin
+  Line := Tag + ':';
+  for I := 0 to N - 1 do
+    with A[I] do
+      Line := Line + ' ' + IntToStr(Key);
+  WriteLn(Line);
+end;
+
+function LessKey(const A, B: TItem): Boolean;
+begin
+  with A do
+    Result := Key < B.Key;
+end;
+
+procedure SwapItems(var A: TItemArray; I, J: Integer);
+var
+  T: TItem;
+begin
+  T := A[I];
+  A[I] := A[J];
+  A[J] := T;
+end;
+
+procedure FillItems(var A: TItemArray);
+{ Pay is derived from Key so a stable permutation can be verified: the payload
+  makes an element identifiable even when the keys repeat. }
+begin
+  SetLength(A, 12);
+  with A[0] do begin Key := 42; Pay := 1000 + Key; end;
+  with A[1] do begin Key := 7;  Pay := 1000 + Key; end;
+  with A[2] do begin Key := 19; Pay := 1000 + Key; end;
+  with A[3] do begin Key := 3;  Pay := 1000 + Key; end;
+  with A[4] do begin Key := 88; Pay := 1000 + Key; end;
+  with A[5] do begin Key := 15; Pay := 1000 + Key; end;
+  with A[6] do begin Key := 42; Pay := 1000 + Key; end;
+  with A[7] do begin Key := 61; Pay := 1000 + Key; end;
+  with A[8] do begin Key := 0;  Pay := 1000 + Key; end;
+  with A[9] do begin Key := 27; Pay := 1000 + Key; end;
+  with A[10] do begin Key := 99; Pay := 1000 + Key; end;
+  with A[11] do begin Key := 5;  Pay := 1000 + Key; end;
+end;
+
+procedure BubbleSort(var A: TItemArray; N: Integer);
+var
+  I, J: Integer;
+  Swaps: Integer;
+begin
+  Swaps := 0;
+  for I := 0 to N - 2 do
+    for J := 0 to N - 2 - I do
+      if not LessKey(A[J], A[J + 1]) then
+        begin
+          SwapItems(A, J, J + 1);
+          Inc(Swaps);
+        end;
+  WriteLn('bubble swaps=' + IntToStr(Swaps));
+end;
+
+procedure InsertionSort(var A: TItemArray; N: Integer);
+var
+  I, J, Moves: Integer;
+  H: TItem;
+begin
+  Moves := 0;
+  for I := 1 to N - 1 do
+    begin
+      H := A[I];
+      J := I - 1;
+      while (J >= 0) and (A[J].Key > H.Key) do
+        begin
+          A[J + 1] := A[J];
+          Dec(J);
+          Inc(Moves);
+        end;
+      A[J + 1] := H;
+    end;
+  WriteLn('insertion moves=' + IntToStr(Moves));
+end;
+
+procedure QuickSort(var A: TItemArray; Lo, Hi: Integer);
+var
+  I, J: Integer;
+  Pivot: Integer;
+begin
+  if Lo >= Hi then
+      Exit;
+  I := Lo;
+  J := Hi;
+  Pivot := A[(Lo + Hi) div 2].Key;
+  while I <= J do
+    begin
+      while A[I].Key < Pivot do
+          Inc(I);
+      while A[J].Key > Pivot do
+          Dec(J);
+      if I <= J then
+        begin
+          SwapItems(A, I, J);
+          Inc(I);
+          Dec(J);
+        end;
+    end;
+  QuickSort(A, Lo, J);
+  QuickSort(A, I, Hi);
+end;
+
+procedure MergeRange(var A: TItemArray; Lo, Mid, Hi: Integer;
+  var Buf: TItemArray);
+var
+  I, J, K: Integer;
+begin
+  I := Lo;
+  J := Mid + 1;
+  K := Lo;
+  while (I <= Mid) and (J <= Hi) do
+    begin
+      if A[I].Key <= A[J].Key then
+        begin
+          Buf[K] := A[I];
+          Inc(I);
+        end
+      else
+        begin
+          Buf[K] := A[J];
+          Inc(J);
+        end;
+      Inc(K);
+    end;
+  while I <= Mid do
+    begin
+      Buf[K] := A[I];
+      Inc(I);
+      Inc(K);
+    end;
+  while J <= Hi do
+    begin
+      Buf[K] := A[J];
+      Inc(J);
+      Inc(K);
+    end;
+  for K := Lo to Hi do
+      A[K] := Buf[K];
+end;
+
+procedure MergeSort(var A: TItemArray; Lo, Hi: Integer; var Buf: TItemArray);
+var
+  Mid: Integer;
+begin
+  if Lo >= Hi then
+      Exit;
+  Mid := (Lo + Hi) div 2;
+  MergeSort(A, Lo, Mid, Buf);
+  MergeSort(A, Mid + 1, Hi, Buf);
+  MergeRange(A, Lo, Mid, Hi, Buf);
+end;
+
+function BinarySearch(const A: TItemArray; N, Target: Integer): Integer;
+var
+  Lo, Hi, Mid: Integer;
+  Found: Boolean;
+begin
+  Result := -1;
+  Lo := 0;
+  Hi := N - 1;
+  Found := False;
+  while (Lo <= Hi) and (not Found) do
+    begin
+      Mid := (Lo + Hi) div 2;
+      with A[Mid] do
+        if Target < Key then
+            Hi := Mid - 1
+        else if Target > Key then
+            Lo := Mid + 1
+        else
+          begin
+            Result := Mid;
+            Found := True;
+          end;
+    end;
+end;
+
+function PaySum(const A: TItemArray; N, FromKey: Integer): Integer;
+{ Sum of Pay for all items whose Key is >= FromKey, accumulating through a
+  with context so both the test and the accumulation read the record. }
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 0 to N - 1 do
+    with A[I] do
+      if Key >= FromKey then
+          Result := Result + Pay;
+end;
+
+procedure Run;
+var
+  Items: TItemArray;
+  Buf: TItemArray;
+  N, I, Pos, Dups: Integer;
+begin
+  N := 12;
+  FillItems(Items);
+  ShowItems('input', Items, N);
+
+  BubbleSort(Items, N);
+  ShowItems('bubble', Items, N);
+
+  FillItems(Items);
+  InsertionSort(Items, N);
+  ShowItems('insertion', Items, N);
+
+  FillItems(Items);
+  QuickSort(Items, 0, N - 1);
+  ShowItems('quick', Items, N);
+
+  FillItems(Items);
+  SetLength(Buf, N);
+  MergeSort(Items, 0, N - 1, Buf);
+  ShowItems('merge', Items, N);
+
+  { Duplicate report: two keys are 42, so exactly one neighbouring pair is equal. }
+  Dups := 0;
+  for I := 0 to N - 2 do
+    if Items[I].Key = Items[I + 1].Key then
+        Inc(Dups);
+  WriteLn('adjacent duplicates=' + IntToStr(Dups));
+
+  Pos := BinarySearch(Items, N, 61);
+  WriteLn('found 61 at ' + IntToStr(Pos) + ' pay=' + IntToStr(Items[Pos].Pay));
+  Pos := BinarySearch(Items, N, 0);
+  WriteLn('found 0 at ' + IntToStr(Pos));
+  Pos := BinarySearch(Items, N, 99);
+  WriteLn('found 99 at ' + IntToStr(Pos));
+  Pos := BinarySearch(Items, N, 50);
+  WriteLn('missing 50 -> ' + IntToStr(Pos));
+
+  WriteLn('pay sum key>=40 = ' + IntToStr(PaySum(Items, N, 40)));
+  WriteLn('total pay = ' + IntToStr(PaySum(Items, N, -1)));
+end;
+
+end.
