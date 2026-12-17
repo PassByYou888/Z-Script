@@ -1,0 +1,17 @@
+unit s17;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(HostAdd(7, 8));
+  WriteLn(HostMul(6, 7));
+  WriteLn(HostMax(3, 9));
+  WriteLn(HostTwice(21));
+end;
+
+end.
