@@ -1,0 +1,19 @@
+unit s141;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of array[1..2, 1..2] of Integer;
+begin
+  SetLength(A, 1);
+  A[0][1, 2] := 7;
+  WriteLn(A[0][1, 2]);
+  WriteLn(Length(A[0]));
+end;
+
+end.
