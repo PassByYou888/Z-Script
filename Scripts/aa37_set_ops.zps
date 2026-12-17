@@ -1,0 +1,27 @@
+unit aa37;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A, B, C: set of 1..10;
+begin
+  A := [1, 3, 5];
+  B := [3, 4];
+  C := A + B;
+  WriteLn(1 in C);
+  WriteLn(3 in C);
+  WriteLn(4 in C);
+  C := A - B;
+  WriteLn(1 in C);
+  WriteLn(3 in C);
+  C := A * B;
+  WriteLn(3 in C);
+  WriteLn(4 in C);
+end;
+
+end.
