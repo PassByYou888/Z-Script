@@ -1,0 +1,19 @@
+unit s82;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: TStringList;
+  O: TObject;
+begin
+  S := TStringList.Create;
+  O := S;
+  S := O;
+end;
+
+end.
