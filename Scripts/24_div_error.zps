@@ -1,0 +1,14 @@
+unit s24;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(1 div 0);
+end;
+
+end.
