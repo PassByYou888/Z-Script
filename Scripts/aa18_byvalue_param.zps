@@ -1,0 +1,24 @@
+unit aa18;
+
+interface
+
+procedure Mutate(X: Integer);
+procedure Run;
+
+implementation
+
+procedure Mutate(X: Integer);
+begin
+  X := X + 100;
+end;
+
+procedure Run;
+var
+  A: Integer;
+begin
+  A := 5;
+  Mutate(A);
+  WriteLn(A);
+end;
+
+end.
