@@ -1,0 +1,16 @@
+unit UStaticGridIndex;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  G: array[1..2, 1..3] of Integer;
+begin
+  G[1, 2] := 12;
+  G[2, 3] := 23;
+  WriteLn(G[1, 2]);
+  WriteLn(G[2, 3]);
+  WriteLn(Length(G));
+  WriteLn(Length(G[1]));
+end;
+end.
