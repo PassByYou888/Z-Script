@@ -1,0 +1,14 @@
+unit s01;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('Hello, PascalScript');
+end;
+
+end.
