@@ -1,0 +1,25 @@
+unit ToolchainDemoScript;
+
+interface
+
+var
+  DemoSeed: Integer;
+  DemoResult: Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  i, total: Integer;
+begin
+  total := 0;
+  for i := 1 to 5 do
+    total := total + i;
+  WriteLn('seed=' + IntToStr(DemoSeed));
+  WriteLn('sum=' + IntToStr(total));
+  DemoResult := DemoSeed * 2;
+end;
+
+end.
