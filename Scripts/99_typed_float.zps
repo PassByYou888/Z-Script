@@ -1,0 +1,20 @@
+unit s99;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Single;
+  B: Double;
+begin
+  A := 1.25;
+  B := 2.5;
+  WriteLn(A);
+  WriteLn(A + B);
+end.
+
+end.
