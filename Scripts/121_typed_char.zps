@@ -1,0 +1,15 @@
+unit UTypedChar;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  C: Char;
+  D: Char;
+begin
+  C := 'x';
+  D := C;
+  WriteLn(C);
+  WriteLn(D);
+end;
+end.
