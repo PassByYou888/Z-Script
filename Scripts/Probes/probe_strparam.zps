@@ -1,0 +1,57 @@
+unit probe3;
+
+interface
+
+type
+  TStrStack = array[0..7] of string;
+
+  TThing = class
+  public
+    function PrecOf(const Op: string): Integer;
+    procedure Peek;
+  end;
+
+procedure Run;
+
+implementation
+
+function TThing.PrecOf(const Op: string): Integer;
+begin
+  if (Op = '+') or (Op = '-') then
+      Result := 1
+  else if (Op = '*') or (Op = '/') then
+      Result := 2
+  else
+      Result := 0;
+end;
+
+procedure TThing.Peek;
+var
+  Ops: TStrStack;
+  Top: Integer;
+begin
+  Ops[1] := '*';
+  Top := 1;
+  WriteLn('direct  = ' + IntToStr(PrecOf('*')));
+  WriteLn('indexed = ' + IntToStr(PrecOf(Ops[Top])));
+  WriteLn('compare = ' + IntToStr(PrecOf(Ops[Top]) > PrecOf('-')));
+end;
+
+procedure Display(const S: string);
+begin
+  WriteLn('arg=[' + S + ']');
+end;
+
+procedure Run;
+var
+  Ops: TStrStack;
+  T: TThing;
+begin
+  Ops[0] := '+';
+  Display(Ops[0]);
+  Display(Ops[1]);
+  T := TThing.Create;
+  T.Peek;
+end;
+
+end.
