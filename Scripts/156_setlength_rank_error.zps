@@ -1,0 +1,17 @@
+unit s156;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of array of Integer;
+begin
+  SetLength(A, 2, 3, 4);
+  WriteLn(Length(A));
+end;
+
+end.
