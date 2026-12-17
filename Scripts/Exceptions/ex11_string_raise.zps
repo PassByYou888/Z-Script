@@ -1,0 +1,19 @@
+unit ex11;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise 'plain text';
+  except
+    on E: Exception do
+      WriteLn(E.ClassName, '|', E.Message);
+  end;
+end;
+
+end.
