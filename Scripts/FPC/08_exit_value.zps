@@ -1,0 +1,35 @@
+unit fpc_exit_value;
+
+interface
+
+function Pick(A: Integer): Integer;
+function Early(A: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Pick(A: Integer): Integer;
+begin
+  if A < 0 then
+    Exit(0);
+  Exit(A * 2);
+end;
+
+function Early(A: Integer): Integer;
+begin
+  Result := 1;
+  if A > 10 then
+    Exit(99);
+  Result := 2;
+end;
+
+procedure Run;
+begin
+  WriteLn(Pick(5));
+  WriteLn(Pick(-1));
+  WriteLn(Early(20));
+  WriteLn(Early(3));
+end;
+
+end.
