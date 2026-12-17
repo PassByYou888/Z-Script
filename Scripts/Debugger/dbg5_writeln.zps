@@ -1,0 +1,28 @@
+unit dbg5;
+
+interface
+
+implementation
+
+procedure Run;
+var
+  s: string;
+begin
+  try
+    raise Exception.Create('alpha');
+  except
+    on E: Exception do
+      begin
+        s := E.Message;
+        WriteLn(s);
+        WriteLn(E.Message);
+        WriteLn('tag', E.Message);
+        WriteLn('concat ' + E.Message);
+        WriteLn(E.ClassName);
+        WriteLn(E.ClassName + '/' + E.Message);
+      end;
+  end;
+  WriteLn('done');
+end;
+
+end.
