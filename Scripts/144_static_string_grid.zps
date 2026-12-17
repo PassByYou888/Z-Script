@@ -1,0 +1,19 @@
+unit s144;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array[1..2] of array[1..2] of string;
+begin
+  A[1][1] := 'a';
+  A[2][2] := 'b';
+  WriteLn(A[1][1] + A[2][2]);
+  WriteLn(Length(A));
+end;
+
+end.
