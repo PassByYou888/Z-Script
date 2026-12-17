@@ -1,0 +1,21 @@
+unit s111;
+
+interface
+
+var
+  L: TStringList;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  L := TStringList.Create;
+  L.Add('x');
+  L.Add('y');
+  WriteLn(L.Count);
+  WriteLn(L[1]);
+end.
+
+end.
