@@ -1,0 +1,675 @@
+unit ShimGenBatchDelphiForm;
+
+{ Batch window of the Delphi/VCL front end.
+
+  It mirrors ShimGenBatchLazForm on purpose: same fields, same flow, same
+  status file. All analysis lives in Z.PascalScript.ShimGenBatch, so the two
+  windows cannot drift apart in behaviour, only in toolkit calls.
+
+  Headless mode:
+      ShimGenDelphi.exe --batch-input=<path> [--batch-roots=<paths>]
+                        [--batch-out=<dir>] [--batch-limit=<n>]
+                        [--batch-combine=<unit>] [--batch-report=<file>]
+    Writes <output>\shimgen-batch-status.txt and <output>\shimgen-batch-trace.txt
+    before closing, so build scripts can assert on the result. }
+
+{$DEFINE FPC_DELPHI_MODE}
+{$I ..\src\ZS.Define.inc}
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes,
+  Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls,
+  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.FileCtrl,
+  ZS.Core, ZS.PascalStrings, ZS.Status, ZS.ListEngine,
+  ZS.PascalScript.ShimGenBatch, ShimGenCore, ShimGenJob;
+
+type
+  TShimGenBatchDelphiForm = class(TForm)
+    BtnCancel: TButton;
+    BtnInputClear: TButton;
+    BtnInputDir: TButton;
+    BtnInputFile: TButton;
+    BtnInputRemove: TButton;
+    BtnOut: TButton;
+    BtnRoots: TButton;
+    BtnStart: TButton;
+    CheckOverwrite: TCheckBox;
+    CheckRecurse: TCheckBox;
+    CheckRuntime: TCheckBox;
+    EditCombine: TEdit;
+    EditOut: TEdit;
+    EditPrefix: TEdit;
+    EditRoots: TEdit;
+    LabelCombine: TLabel;
+    LabelInput: TLabel;
+    LabelInputHint: TLabel;
+    LabelOut: TLabel;
+    LabelPhase: TLabel;
+    LabelPrefix: TLabel;
+    LabelRoots: TLabel;
+    ListInput: TListBox;
+    MemoLog: TMemo;
+    MemoReport: TMemo;
+    PanelFields: TPanel;
+    ProgressBusy: TProgressBar;
+    SplitterLog: TSplitter;
+    TimerStatus: TTimer;
+    procedure FormCreate(Sender: TObject);
+    procedure FormClose(Sender: TObject; var Action: TCloseAction);
+    procedure BtnInputDirClick(Sender: TObject);
+    procedure BtnInputFileClick(Sender: TObject);
+    procedure BtnInputRemoveClick(Sender: TObject);
+    procedure BtnInputClearClick(Sender: TObject);
+    procedure BtnRootsClick(Sender: TObject);
+    procedure BtnOutClick(Sender: TObject);
+    procedure BtnStartClick(Sender: TObject);
+    procedure BtnCancelClick(Sender: TObject);
+    procedure TimerStatusTimer(Sender: TObject);
+  private
+    FJob: TShimGenJob;
+    FLogLines: TPascalStringList;
+    FOpenDialog: TOpenDialog;
+    FHeadless: Boolean;
+    FHeadlessStarted: Boolean;
+    FStatusWritten: Boolean;
+    FTraceFile: string;
+    FMaxItems: Integer;
+    FReportFile: string;
+    FOutputDir: string;
+    procedure AppendLog(const Text_: SystemString; const ID: Integer);
+    procedure AppendLogBlock(const AText: string);
+    { Input list handling. The batch works on a set of files, never on one path,
+      so every entry point (dialog, folder pick, headless argument) goes through
+      the same two helpers and the count label cannot drift from the list. }
+    procedure AddInputPath(const APath: string);
+    procedure AddInputPaths(const APaths: string);
+    procedure RemoveSelectedInputs;
+    procedure UpdateInputCount;
+    function InputPathsText: string;
+    procedure SetBusy(ABusy: Boolean);
+    procedure StartJob;
+    procedure CancelJob;
+    procedure FinishJob;
+    procedure RunHeadlessStep;
+    procedure WriteStatusFile(const ANote: string);
+    procedure Trace(const Text_: string);
+    procedure InstallStatusHook;
+    procedure UninstallStatusHook;
+    procedure StatusHook(Text_: SystemString; const ID: Integer);
+  public
+    property Headless: Boolean read FHeadless write FHeadless;
+    { Seeds the input list from a ';' separated path list. The main window uses
+      it to hand over the path it is currently looking at; the same call serves a
+      caller that wants to queue ten files at once. }
+    procedure SelectInputs(const APaths: string);
+  end;
+
+implementation
+
+{$R *.dfm}
+
+const
+  CMaxLogLines = 4000;
+
+function ArgValue(const AName, ADefault: string): string;
+var
+  i: Integer;
+  prefix: string;
+begin
+  Result := ADefault;
+  prefix := '--' + AName + '=';
+  for i := 1 to ParamCount do
+    if Copy(ParamStr(i), 1, Length(prefix)) = prefix then
+      begin
+        Result := Copy(ParamStr(i), Length(prefix) + 1, MaxInt);
+        Exit;
+      end;
+end;
+
+procedure TShimGenBatchDelphiForm.InstallStatusHook;
+begin
+  AddDoStatusHookM(Self, StatusHook);
+end;
+
+procedure TShimGenBatchDelphiForm.UninstallStatusHook;
+begin
+  DeleteDoStatusHook(Self);
+end;
+
+procedure TShimGenBatchDelphiForm.StatusHook(Text_: SystemString;
+  const ID: Integer);
+begin
+  AppendLog(Text_, ID);
+end;
+
+procedure TShimGenBatchDelphiForm.Trace(const Text_: string);
+var
+  sl: TStringList;
+begin
+  if Trim(FTraceFile) = '' then
+      Exit;
+  sl := TStringList.Create;
+  try
+    try
+      if FileExists(FTraceFile) then
+          sl.LoadFromFile(FTraceFile);
+      sl.Add(FormatDateTime('hh:nn:ss.zzz', Now) + ' ' + Text_);
+      while sl.Count > 3000 do
+          sl.Delete(0);
+      sl.SaveToFile(FTraceFile);
+    except
+      { Tracing must never disturb a run. }
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure TShimGenBatchDelphiForm.FormCreate(Sender: TObject);
+var
+  inputPath: string;
+begin
+  FLogLines := TPascalStringList.Create;
+  FJob := nil;
+  FHeadlessStarted := False;
+  FStatusWritten := False;
+  FTraceFile := '';
+  FMaxItems := 0;
+  FReportFile := '';
+  FOutputDir := '';
+  InstallStatusHook;
+
+  { ofAllowMultiSelect is the whole point of this dialog: the batch exists for
+    the case where a user marks a dozen units in Explorer and wants all of them
+    wrapped in one run. }
+  FOpenDialog := TOpenDialog.Create(Self);
+  FOpenDialog.Title := 'Select one or more Pascal sources to analyze';
+  FOpenDialog.Filter :=
+    'Pascal source (*.pas;*.pp;*.inc)|*.pas;*.pp;*.inc|' +
+    'Pascal unit (*.pas;*.pp)|*.pas;*.pp|Include fragment (*.inc)|*.inc|' +
+    'All files (*.*)|*.*';
+  FOpenDialog.Options := [ofFileMustExist, ofAllowMultiSelect, ofHideReadOnly];
+
+  EditOut.Text := ShimGenDefaultOutputDir;
+  EditRoots.Text := ShimGenRepoRoot;
+  CheckRecurse.Checked := True;
+  CheckRuntime.Checked := True;
+  CheckOverwrite.Checked := True;
+  UpdateInputCount;
+
+  inputPath := ArgValue('batch-input', '');
+  FHeadless := inputPath <> '';
+  if FHeadless then
+    begin
+      AddInputPaths(inputPath);
+      if ArgValue('batch-roots', '') <> '' then
+          EditRoots.Text := ArgValue('batch-roots', '');
+      if ArgValue('batch-out', '') <> '' then
+          EditOut.Text := ArgValue('batch-out', '');
+      if ArgValue('batch-prefix', '') <> '' then
+          EditPrefix.Text := ArgValue('batch-prefix', '');
+      if ArgValue('batch-combine', '') <> '' then
+          EditCombine.Text := ArgValue('batch-combine', '');
+      FMaxItems := StrToIntDef(ArgValue('batch-limit', '0'), 0);
+      FReportFile := ArgValue('batch-report', '');
+      FOutputDir := Trim(EditOut.Text);
+      if FOutputDir = '' then
+        begin
+          FOutputDir := ShimGenDefaultOutputDir;
+          EditOut.Text := FOutputDir;
+        end;
+      ForceDirectories(FOutputDir);
+      FTraceFile := IncludeTrailingPathDelimiter(FOutputDir) +
+        'shimgen-batch-trace.txt';
+      Trace('form create: input=' + InputPathsText + ' roots=' + EditRoots.Text +
+        ' out=' + FOutputDir + ' limit=' + IntToStr(FMaxItems) + ' report=' +
+        FReportFile);
+      DoStatus('ShimGen batch: headless mode, input=' + inputPath);
+    end
+  else
+      DoStatus('ShimGen batch: add source files (or a folder), set the library roots, press "Analyze & generate".');
+end;
+
+procedure TShimGenBatchDelphiForm.AddInputPath(const APath: string);
+var
+  s: string;
+begin
+  s := Trim(APath);
+  if s = '' then
+      Exit;
+  { TListBox.IndexOf is case insensitive on Windows, which is what a path list
+    needs: the same unit picked twice must not become two wrappers. }
+  if ListInput.Items.IndexOf(s) >= 0 then
+      Exit;
+  ListInput.Items.Add(s);
+  UpdateInputCount;
+end;
+
+procedure TShimGenBatchDelphiForm.AddInputPaths(const APaths: string);
+var
+  parts: TStringList;
+  i: Integer;
+begin
+  parts := TStringList.Create;
+  try
+    parts.StrictDelimiter := True;
+    parts.Delimiter := ';';
+    parts.DelimitedText := APaths;
+    for i := 0 to parts.Count - 1 do
+        AddInputPath(parts[i]);
+  finally
+    parts.Free;
+  end;
+end;
+
+procedure TShimGenBatchDelphiForm.RemoveSelectedInputs;
+var
+  i: Integer;
+begin
+  for i := ListInput.Items.Count - 1 downto 0 do
+    if ListInput.Selected[i] then
+        ListInput.Items.Delete(i);
+  UpdateInputCount;
+end;
+
+procedure TShimGenBatchDelphiForm.UpdateInputCount;
+begin
+  LabelInput.Caption := Format('Source files (%d)', [ListInput.Items.Count]);
+end;
+
+function TShimGenBatchDelphiForm.InputPathsText: string;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 0 to ListInput.Items.Count - 1 do
+    begin
+      if Result <> '' then
+          Result := Result + ';';
+      Result := Result + ListInput.Items[i];
+    end;
+end;
+
+procedure TShimGenBatchDelphiForm.FormClose(Sender: TObject;
+  var Action: TCloseAction);
+begin
+  TimerStatus.Enabled := False;
+  if FJob <> nil then
+    begin
+      FJob.Cancel;
+      FJob.WaitFor;
+      FreeAndNil(FJob);
+    end;
+  if FHeadless and (not FStatusWritten) then
+      WriteStatusFile('closed before finish');
+  UninstallStatusHook;
+  DisposeObject(FLogLines);
+  FLogLines := nil;
+end;
+
+procedure TShimGenBatchDelphiForm.AppendLog(const Text_: SystemString;
+  const ID: Integer);
+var
+  lineText: string;
+begin
+  if FLogLines = nil then
+      Exit;
+  if ID <> 0 then
+      lineText := Format('[%s][%d] %s', [FormatDateTime('hh:nn:ss', Now), ID, Text_])
+  else
+      lineText := Format('[%s] %s', [FormatDateTime('hh:nn:ss', Now), Text_]);
+  FLogLines.Add(lineText);
+  while FLogLines.Count > CMaxLogLines do
+      FLogLines.Delete(0);
+  MemoLog.Text := FLogLines.Text;
+  MemoLog.SelStart := Length(MemoLog.Text);
+  MemoLog.SelLength := 0;
+end;
+
+procedure TShimGenBatchDelphiForm.AppendLogBlock(const AText: string);
+var
+  block: TPascalStringList;
+  i: Integer;
+  lineText: string;
+begin
+  if (AText = '') or (FLogLines = nil) then
+      Exit;
+  block := TPascalStringList.Create;
+  try
+    block.AsText := AText;
+    for i := 0 to block.Count - 1 do
+      begin
+        lineText := block[i];
+        if Trim(lineText) = '' then
+            Continue;
+        FLogLines.Add('[' + FormatDateTime('hh:nn:ss', Now) + '][job] ' +
+          lineText);
+      end;
+  finally
+    DisposeObject(block);
+  end;
+  while FLogLines.Count > CMaxLogLines do
+      FLogLines.Delete(0);
+  MemoLog.Text := FLogLines.Text;
+  MemoLog.SelStart := Length(MemoLog.Text);
+  MemoLog.SelLength := 0;
+end;
+
+procedure TShimGenBatchDelphiForm.SetBusy(ABusy: Boolean);
+begin
+  BtnStart.Enabled := not ABusy;
+  BtnCancel.Enabled := ABusy;
+  ListInput.Enabled := not ABusy;
+  BtnInputDir.Enabled := not ABusy;
+  BtnInputFile.Enabled := not ABusy;
+  BtnInputRemove.Enabled := not ABusy;
+  BtnInputClear.Enabled := not ABusy;
+  BtnRoots.Enabled := not ABusy;
+  BtnOut.Enabled := not ABusy;
+  ProgressBusy.Visible := ABusy;
+  if ABusy then
+    begin
+      { Same rule as the Lazarus front end: a control that was hidden while the
+        window grew only gets its width back on the next resize. }
+      ProgressBusy.Width := ProgressBusy.Parent.ClientWidth -
+        (ProgressBusy.Left * 2);
+      ProgressBusy.Style := pbstMarquee;
+    end
+  else
+    begin
+      ProgressBusy.Style := pbstNormal;
+      ProgressBusy.Position := 0;
+    end;
+end;
+
+procedure TShimGenBatchDelphiForm.BtnInputDirClick(Sender: TObject);
+var
+  d: string;
+begin
+  d := '';
+  if not SelectDirectory('Select the folder that contains the units', '', d) then
+      Exit;
+  AddInputPath(d);
+  DoStatus('ShimGen batch: added folder ' + d + ' (' +
+    IntToStr(ListInput.Items.Count) + ' input(s) queued)');
+end;
+
+procedure TShimGenBatchDelphiForm.BtnInputFileClick(Sender: TObject);
+var
+  i: Integer;
+begin
+  if FOpenDialog = nil then
+      Exit;
+  if not FOpenDialog.Execute then
+      Exit;
+  { Files.Count is 1 for a single pick and N for a multi-select, so one dialog
+    handles "add one more" and "add a dozen" the same way. }
+  for i := 0 to FOpenDialog.Files.Count - 1 do
+      AddInputPath(FOpenDialog.Files[i]);
+  DoStatus('ShimGen batch: ' + IntToStr(ListInput.Items.Count) + ' input(s) queued');
+end;
+
+procedure TShimGenBatchDelphiForm.BtnInputRemoveClick(Sender: TObject);
+begin
+  RemoveSelectedInputs;
+  DoStatus('ShimGen batch: ' + IntToStr(ListInput.Items.Count) + ' input(s) queued');
+end;
+
+procedure TShimGenBatchDelphiForm.BtnInputClearClick(Sender: TObject);
+begin
+  ListInput.Items.Clear;
+  UpdateInputCount;
+  DoStatus('ShimGen batch: input list cleared');
+end;
+
+procedure TShimGenBatchDelphiForm.SelectInputs(const APaths: string);
+begin
+  AddInputPaths(APaths);
+  DoStatus('ShimGen batch: ' + IntToStr(ListInput.Items.Count) + ' input(s) queued');
+end;
+
+procedure TShimGenBatchDelphiForm.BtnRootsClick(Sender: TObject);
+var
+  d: string;
+begin
+  d := Trim(EditRoots.Text);
+  if not SelectDirectory('Select a system library root', '', d) then
+      Exit;
+  if Trim(d) = '' then
+      Exit;
+  if Trim(EditRoots.Text) = '' then
+      EditRoots.Text := d
+  else
+      EditRoots.Text := EditRoots.Text + ';' + d;
+  DoStatus('ShimGen batch: library root added: ' + d);
+end;
+
+procedure TShimGenBatchDelphiForm.BtnOutClick(Sender: TObject);
+var
+  d: string;
+begin
+  d := Trim(EditOut.Text);
+  if not SelectDirectory('Select the wrapper output folder', '', d) then
+      Exit;
+  if Trim(d) = '' then
+      Exit;
+  EditOut.Text := d;
+end;
+
+procedure TShimGenBatchDelphiForm.StartJob;
+var
+  req: TZPSShimBatchRequest;
+  logPath: string;
+begin
+  if FJob <> nil then
+      Exit;
+  req := ZPSShimBatchDefaultRequest;
+  req.InputPaths := InputPathsText;
+  if req.InputPaths = '' then
+    begin
+      DoStatus('ShimGen batch: add one or more source files (or a folder) first.', 1);
+      Exit;
+    end;
+  req.SearchPaths := Trim(EditRoots.Text);
+  req.OutputDir := Trim(EditOut.Text);
+  if req.OutputDir = '' then
+    begin
+      req.OutputDir := ShimGenDefaultOutputDir;
+      EditOut.Text := req.OutputDir;
+    end;
+  req.UnitPrefix := Trim(EditPrefix.Text);
+  req.CombineUnit := Trim(EditCombine.Text);
+  req.Recursive := CheckRecurse.Checked;
+  req.IncludeRuntimeSources := CheckRuntime.Checked;
+  req.Overwrite := CheckOverwrite.Checked;
+  req.MaxItems := FMaxItems;
+  if Trim(FReportFile) <> '' then
+      req.ReportFile := FReportFile;
+
+  logPath := Trim(ShimGenRepoRoot);
+  if logPath = '' then
+      logPath := req.OutputDir;
+  logPath := ShimGenJobDefaultLogPath(logPath);
+  Trace('start: input=' + req.InputPaths + ' roots=' + req.SearchPaths +
+    ' out=' + req.OutputDir + ' prefix=' + req.UnitPrefix + ' combine=' +
+    req.CombineUnit + ' limit=' + IntToStr(req.MaxItems) + ' log=' + logPath);
+
+  FJob := TShimGenJob.CreateBatch(req, logPath);
+  FJob.Start;
+  SetBusy(True);
+  LabelPhase.Caption := 'starting worker thread';
+  DoStatus('ShimGen batch: started; log file = ' + logPath);
+  FOutputDir := req.OutputDir;
+  Trace('start: worker thread started');
+end;
+
+procedure TShimGenBatchDelphiForm.CancelJob;
+begin
+  if FJob = nil then
+      Exit;
+  FJob.Cancel;
+  LabelPhase.Caption := 'cancelling at next item boundary';
+  DoStatus('ShimGen batch: cancel requested');
+end;
+
+procedure TShimGenBatchDelphiForm.FinishJob;
+var
+  jobRef: TShimGenJob;
+  logText: string;
+begin
+  jobRef := FJob;
+  if jobRef = nil then
+      Exit;
+  FJob := nil;
+  logText := '';
+  if jobRef.DrainLog(logText) > 0 then
+      AppendLogBlock(logText);
+
+  MemoReport.Text := jobRef.Code;
+
+  if jobRef.Success then
+    begin
+      { The engine picks the concrete report name (timestamped when the caller
+        did not pin one), so keep the path that actually exists: headless
+        automation reads it back from the status file. }
+      if Trim(jobRef.OutputFile) <> '' then
+          FReportFile := jobRef.OutputFile;
+      DoStatus('ShimGen batch: ' + jobRef.Summary);
+      AppendLog('ShimGen batch: ' + jobRef.Summary, 0);
+      AppendLog('ShimGen batch: report = ' + jobRef.OutputFile, 0);
+      LabelPhase.Caption := jobRef.Summary;
+    end
+  else if jobRef.State = jsCancelled then
+    begin
+      DoStatus('ShimGen batch: cancelled.', 1);
+      LabelPhase.Caption := 'cancelled';
+    end
+  else
+    begin
+      DoStatus('ShimGen batch: ' + jobRef.Error, 1);
+      LabelPhase.Caption := 'failed: ' + jobRef.Error;
+      if Trim(jobRef.Diagnostics) <> '' then
+          AppendLogBlock(jobRef.Diagnostics);
+    end;
+
+  SetBusy(False);
+  Trace('job finished: state=' + IntToStr(Ord(jobRef.State)) + ' success=' +
+    BoolToStr(jobRef.Success, True) + ' summary=' + jobRef.Summary);
+  jobRef.Free;
+
+  if FHeadless then
+    begin
+      WriteStatusFile('finished');
+      TimerStatus.Enabled := False;
+      ModalResult := mrOk;
+    end;
+end;
+
+procedure TShimGenBatchDelphiForm.WriteStatusFile(const ANote: string);
+var
+  dir, statusFile: string;
+  sl: TPascalStringList;
+begin
+  dir := FOutputDir;
+  if Trim(dir) = '' then
+      dir := Trim(EditOut.Text);
+  if Trim(dir) = '' then
+      dir := GetCurrentDir;
+  ForceDirectories(dir);
+  statusFile := IncludeTrailingPathDelimiter(dir) + 'shimgen-batch-status.txt';
+  sl := TPascalStringList.Create;
+  try
+    sl.Add('batch_status_begin');
+    sl.Add('note=' + ANote);
+    sl.Add('summary=' + LabelPhase.Caption);
+    sl.Add('report=' + Trim(FReportFile));
+    sl.Add('output_dir=' + dir);
+    sl.Add('finished=1');
+    sl.Add('batch_status_end');
+    try
+      sl.SaveToFile(statusFile);
+      FStatusWritten := True;
+    except
+      on e: Exception do
+          AppendLog('ShimGen batch: cannot write status file: ' + e.Message, 1);
+    end;
+  finally
+    DisposeObject(sl);
+  end;
+  Trace('status written: note=' + ANote);
+end;
+
+procedure TShimGenBatchDelphiForm.BtnStartClick(Sender: TObject);
+begin
+  StartJob;
+end;
+
+procedure TShimGenBatchDelphiForm.BtnCancelClick(Sender: TObject);
+begin
+  CancelJob;
+end;
+
+procedure TShimGenBatchDelphiForm.RunHeadlessStep;
+begin
+  if FHeadlessStarted then
+      Exit;
+  FHeadlessStarted := True;
+  Trace('headless: starting job');
+  StartJob;
+  if FJob = nil then
+    begin
+      Trace('headless: job was not created');
+      WriteStatusFile('start refused');
+      TimerStatus.Enabled := False;
+      ModalResult := mrOk;
+    end
+  else
+      Trace('headless: job created');
+end;
+
+procedure TShimGenBatchDelphiForm.TimerStatusTimer(Sender: TObject);
+var
+  logText, phase, detail: string;
+begin
+  { An exception in a timer handler becomes a modal dialog and would freeze a
+    headless run, so it is traced and turned into a failed status instead. }
+  try
+    if FHeadless and (not FHeadlessStarted) then
+        RunHeadlessStep;
+
+    if FJob <> nil then
+      begin
+        logText := '';
+        if FJob.DrainLog(logText) > 0 then
+            AppendLogBlock(logText);
+        if FJob.GetPhase(phase, detail) then
+          begin
+            if detail = '' then
+                LabelPhase.Caption := phase
+            else
+                LabelPhase.Caption := phase + ': ' + detail;
+          end;
+        if FJob.Finished then
+            FinishJob;
+      end;
+
+    CheckDoStatus();
+  except
+    on e: Exception do
+      begin
+        Trace('timer exception: ' + e.ClassName + ': ' + e.Message);
+        DoStatus('ShimGen batch: ' + e.ClassName + ': ' + e.Message, 1);
+        LabelPhase.Caption := 'failed: ' + e.Message;
+        if FHeadless then
+          begin
+            WriteStatusFile('exception: ' + e.ClassName + ': ' + e.Message);
+            TimerStatus.Enabled := False;
+            ModalResult := mrOk;
+          end;
+      end;
+  end;
+end;
+
+end.
