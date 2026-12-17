@@ -1,0 +1,26 @@
+unit fpc_default_params;
+
+interface
+
+const
+  DefaultB = 5;
+
+function Add(A: Integer; B: Integer = DefaultB; S: string = 'x'): Integer;
+
+procedure Run;
+
+implementation
+
+function Add(A: Integer; B: Integer = DefaultB; S: string = 'x'): Integer;
+begin
+  Result := A + B + Length(S);
+end;
+
+procedure Run;
+begin
+  WriteLn(Add(1));
+  WriteLn(Add(1, 2));
+  WriteLn(Add(1, 2, 'abc'));
+end;
+
+end.
