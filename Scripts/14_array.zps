@@ -1,0 +1,28 @@
+unit s14;
+
+interface
+
+type
+  TArr = array[1..5] of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: TArr;
+  I, S: Integer;
+begin
+  for I := 1 to 5 do
+      A[I] := I * 2;
+  S := 0;
+  for I := 1 to 5 do
+      S := S + A[I];
+  WriteLn(S);
+  WriteLn(High(A));
+  WriteLn(Low(A));
+  WriteLn(Length(A));
+end;
+
+end.
