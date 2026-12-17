@@ -1,0 +1,25 @@
+unit s145;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array[1..2] of array of Integer;
+  B: array[1..2] of array of Integer;
+begin
+  SetLength(A[1], 2);
+  A[1][0] := 1;
+  A[1][1] := 2;
+  SetLength(A[2], 2);
+  A[2][0] := 3;
+  A[2][1] := 4;
+  B := A;
+  WriteLn(B[1][1]);
+  WriteLn(Length(B[1]));
+end;
+
+end.
