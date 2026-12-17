@@ -1,0 +1,26 @@
+{ Negative fixture: arity mismatch. TBox has one parameter but the use site
+  supplies two; the expander must reject the specialization and leave the
+  parser to report a normal syntax error. }
+
+unit BadArity;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  generic TBox<T> = record
+    Value: T;
+  end;
+
+  TBad = specialize TBox<Integer, string>;
+
+procedure Run;
+var
+  B: TBad;
+begin
+end;
+
+end.
