@@ -1,0 +1,12 @@
+unit UArrayByteError;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  A: array of Byte;
+begin
+  SetLength(A, 1);
+  A[0] := 256;
+end;
+end.
