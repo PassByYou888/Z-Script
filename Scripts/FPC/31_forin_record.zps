@@ -1,0 +1,27 @@
+unit fpc_forin_record;
+
+interface
+
+type
+  TPoint = record
+    X: Integer;
+    Y: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of TPoint;
+  P: TPoint;
+begin
+  SetLength(A, 2);
+  A[0].X := 1;
+  A[1].X := 2;
+  for P in A do
+    WriteLn(P.X);
+end;
+
+end.
