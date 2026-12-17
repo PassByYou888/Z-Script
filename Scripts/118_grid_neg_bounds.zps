@@ -1,0 +1,18 @@
+unit UGridNegBounds;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  G: array[-1..1, 2..3] of Integer;
+begin
+  G[-1, 2] := 7;
+  WriteLn(G[-1, 2]);
+  WriteLn(Low(G));
+  WriteLn(High(G));
+  WriteLn(Length(G));
+  WriteLn(Low(G[0]));
+  WriteLn(High(G[0]));
+  WriteLn(Length(G[0]));
+end;
+end.
