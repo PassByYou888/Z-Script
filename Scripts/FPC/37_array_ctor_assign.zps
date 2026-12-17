@@ -1,0 +1,18 @@
+unit fpc_array_ctor_assign;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  D: array of Integer;
+begin
+  D := [1, 2];
+  WriteLn(Length(D));
+  WriteLn(D[0], D[1]);
+end;
+
+end.
