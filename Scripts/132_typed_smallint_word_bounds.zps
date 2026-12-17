@@ -1,0 +1,24 @@
+unit s132;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: SmallInt;
+  B: Word;
+begin
+  A := -32768;
+  WriteLn(A);
+  A := 32767;
+  WriteLn(A);
+  B := 0;
+  WriteLn(B);
+  B := 65535;
+  WriteLn(B);
+end;
+
+end.
