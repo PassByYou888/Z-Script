@@ -1,0 +1,47 @@
+unit wt01;
+
+interface
+
+type
+  TPoint = class
+  private
+    FX: Integer;
+    FY: Integer;
+  public
+    constructor Create(AX, AY: Integer);
+    function Sum: Integer;
+    property X: Integer read FX write FX;
+    property Y: Integer read FY write FY;
+  end;
+
+implementation
+
+constructor TPoint.Create(AX, AY: Integer);
+begin
+  FX := AX;
+  FY := AY;
+end;
+
+function TPoint.Sum: Integer;
+begin
+  Result := FX + FY;
+end;
+
+procedure Run;
+var
+  P: TPoint;
+begin
+  P := TPoint.Create(3, 4);
+  with P do
+    begin
+      WriteLn(X);
+      WriteLn(Y);
+      X := 10;
+      WriteLn(X);
+      WriteLn(Sum);
+    end;
+  WriteLn(P.X);
+  P.Free;
+end;
+
+end.
