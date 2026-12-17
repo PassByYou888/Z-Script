@@ -1,0 +1,18 @@
+unit s43;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('outer');
+  begin
+    WriteLn('inner');
+  end;
+  WriteLn('after');
+end;
+
+end.
