@@ -1,0 +1,22 @@
+unit s41;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, S: Integer;
+begin
+  I := 5;
+  S := 0;
+  repeat
+    S := S + I;
+    Dec(I);
+  until I = 0;
+  WriteLn(S);
+end;
+
+end.
