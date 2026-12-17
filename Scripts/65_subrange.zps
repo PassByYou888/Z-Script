@@ -1,0 +1,20 @@
+unit s65;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TScore = 1..100;
+
+procedure Run;
+var
+  S: TScore;
+begin
+  S := 50;
+  WriteLn(S);
+end;
+
+end.
