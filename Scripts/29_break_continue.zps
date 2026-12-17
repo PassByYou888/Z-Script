@@ -1,0 +1,27 @@
+unit s29;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I, S: Integer;
+begin
+  I := 0;
+  S := 0;
+  while I < 10 do
+    begin
+      Inc(I);
+      if I mod 2 = 0 then
+          Continue;
+      if I > 7 then
+          Break;
+      S := S + I;
+    end;
+  WriteLn(S);
+end;
+
+end.
