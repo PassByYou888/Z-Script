@@ -1,0 +1,16 @@
+unit aa19;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(9007199254740993 > 9007199254740992);
+  WriteLn(9007199254740993 = 9007199254740992);
+  WriteLn(9007199254740993 < 9007199254740994);
+end;
+
+end.
