@@ -1,0 +1,46 @@
+unit fpc_class_params;
+
+interface
+
+type
+  TCalc = class
+  public
+    function Add(A: Integer; B: Integer = 2): Integer;
+    function Sum(const A: array of Integer): Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+function TCalc.Add(A: Integer; B: Integer): Integer;
+begin
+  Result := A + B;
+end;
+
+function TCalc.Sum(const A: array of Integer): Integer;
+var
+  I, Total: Integer;
+begin
+  Total := 0;
+  for I in A do
+      Total := Total + I;
+  Result := Total;
+end;
+
+procedure Run;
+var
+  C: TCalc;
+begin
+  C := TCalc.Create;
+  try
+    WriteLn(C.Add(1));
+    WriteLn(C.Add(1, 2));
+    WriteLn(C.Sum(1, 2, 3));
+    WriteLn(C.Sum([]));
+  finally
+    C.Free;
+  end;
+end;
+
+end.
