@@ -1,0 +1,26 @@
+unit s37;
+
+interface
+
+type
+  TBag = record
+    Data: array[1..3] of Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  R: TBag;
+  I: Integer;
+begin
+  for I := 1 to 3 do
+      R.Data[I] := I * I;
+  WriteLn(R.Data[1]);
+  WriteLn(R.Data[3]);
+  WriteLn(R.Data[1] + R.Data[3]);
+end;
+
+end.
