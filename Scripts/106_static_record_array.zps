@@ -1,0 +1,27 @@
+unit s106;
+
+interface
+
+type
+  TRec = record
+    N: Integer;
+    S: string;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array[1..2] of TRec;
+begin
+  A[1].N := 3;
+  A[1].S := 'x';
+  A[2].N := 4;
+  A[2].S := 'y';
+  WriteLn(A[1].N);
+  WriteLn(A[2].S);
+end.
+
+end.
