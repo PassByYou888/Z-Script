@@ -1,0 +1,21 @@
+unit s160;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of array of Integer;
+begin
+  SetLength(A, 1, 2);
+  A[0][0] := 5;
+  SetLength(A, 2, 3);
+  WriteLn(A[0][0]);
+  WriteLn(Length(A[0]));
+  WriteLn(A[1][0]);
+end;
+
+end.
