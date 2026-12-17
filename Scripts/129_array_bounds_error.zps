@@ -1,0 +1,12 @@
+unit UArrayBoundsError;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  A: array[1..2] of Integer;
+  B: array[1..3] of Integer;
+begin
+  B := A;
+end;
+end.
