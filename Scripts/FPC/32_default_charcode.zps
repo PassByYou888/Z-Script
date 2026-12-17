@@ -1,0 +1,27 @@
+unit fpc_default_charcode;
+
+interface
+
+function DefChar(C: Char = #65): Char;
+function DefStr(S: string = 'a' + 'b'): string;
+procedure Run;
+
+implementation
+
+function DefChar(C: Char): Char;
+begin
+  Result := C;
+end;
+
+function DefStr(S: string): string;
+begin
+  Result := S;
+end;
+
+procedure Run;
+begin
+  WriteLn(DefChar);
+  WriteLn(DefStr);
+end;
+
+end.
