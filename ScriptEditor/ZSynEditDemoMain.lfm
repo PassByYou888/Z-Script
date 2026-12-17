@@ -1,0 +1,201 @@
+object ZSynEditDemoForm: TZSynEditDemoForm
+  Left = 320
+  Height = 720
+  Top = 160
+  Width = 1080
+  Caption = 'ZSynEdit Demo - PascalScript'
+  ClientHeight = 720
+  ClientWidth = 1080
+  Color = clBtnFace
+  Font.Color = clWindowText
+  Font.Height = -12
+  Font.Name = 'Segoe UI'
+  Position = poScreenCenter
+  LCLVersion = '4.8.0.0'
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  object PanelTop: TPanel
+    Left = 0
+    Height = 44
+    Top = 0
+    Width = 1080
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 44
+    ClientWidth = 1080
+    ParentBackground = False
+    TabOrder = 0
+    object BtnOpen: TButton
+      Left = 8
+      Height = 28
+      Top = 8
+      Width = 76
+      Caption = 'Open'
+      TabOrder = 0
+      OnClick = BtnOpenClick
+    end
+    object BtnSave: TButton
+      Left = 90
+      Height = 28
+      Top = 8
+      Width = 76
+      Caption = 'Save'
+      TabOrder = 1
+      OnClick = BtnSaveClick
+    end
+    object BtnRun: TButton
+      Left = 172
+      Height = 28
+      Top = 8
+      Width = 88
+      Caption = 'Run'
+      Default = True
+      TabOrder = 2
+      OnClick = BtnRunClick
+    end
+    object LblHint: TLabel
+      Left = 272
+      Height = 17
+      Top = 13
+      Width = 520
+      Caption = 'Edit the script, then click Run. Log is fed by Z.Status / DoStatus.'
+    end
+  end
+  inline SynEdit: TSynEdit
+    Left = 0
+    Height = 330
+    Top = 44
+    Width = 1080
+    Align = alTop
+    Font.Color = clWindowText
+    Font.Height = -13
+    Font.Name = 'Consolas'
+    Font.Pitch = fpFixed
+    Font.Quality = fqNonAntialiased
+    ParentColor = False
+    ParentFont = False
+    TabOrder = 1
+    Gutter.Width = 55
+    Gutter.MouseActions = <>
+    RightGutter.Width = 0
+    RightGutter.MouseActions = <>
+    Highlighter = SynPasSyn
+    Keystrokes = <>
+    MouseActions = <>
+    MouseTextActions = <>
+    MouseSelActions = <>
+    VisibleSpecialChars = [vscSpace, vscTabAtLast]
+    SelectedColor.BackPriority = 50
+    SelectedColor.ForePriority = 50
+    SelectedColor.FramePriority = 50
+    SelectedColor.BoldPriority = 50
+    SelectedColor.ItalicPriority = 50
+    SelectedColor.UnderlinePriority = 50
+    SelectedColor.StrikeOutPriority = 50
+    BracketHighlightStyle = sbhsBoth
+    BracketMatchColor.Background = clNone
+    BracketMatchColor.Foreground = clNone
+    BracketMatchColor.Style = [fsBold]
+    FoldedCodeColor.Background = clNone
+    FoldedCodeColor.Foreground = clGray
+    FoldedCodeColor.FrameColor = clGray
+    MouseLinkColor.Background = clNone
+    MouseLinkColor.Foreground = clBlue
+    LineHighlightColor.Background = clNone
+    LineHighlightColor.Foreground = clNone
+    inline SynLeftGutterPartList1: TSynGutterPartList
+      object SynGutterMarks1: TSynGutterMarks
+        Width = 24
+        MouseActions = <>
+        MaxExtraMarksColums = 0
+        Options = [sgmoDeDuplicateMarksOnOverflow]
+        MarkupInfo.Background = clBtnFace
+        MarkupInfo.Foreground = clNone
+      end
+      object SynGutterLineNumber1: TSynGutterLineNumber
+        Width = 15
+        MouseActions = <>
+        MarkupInfo.Background = clBtnFace
+        MarkupInfo.Foreground = clNone
+        DigitCount = 2
+        ShowOnlyLineNumbersMultiplesOf = 1
+        ZeroStart = False
+        LeadingZeros = False
+      end
+      object SynGutterChanges1: TSynGutterChanges
+        Width = 4
+        MouseActions = <>
+        ModifiedColor = 59900
+        SavedColor = clGreen
+        MarkupInfo.Background = clNone
+        MarkupInfo.Foreground = clGreen
+        MarkupInfo.FrameColor = 59900
+      end
+      object SynGutterSeparator1: TSynGutterSeparator
+        Width = 2
+        MouseActions = <>
+        MarkupInfo.Background = clWhite
+        MarkupInfo.Foreground = clGray
+      end
+      object SynGutterCodeFolding1: TSynGutterCodeFolding
+        MouseActions = <>
+        MarkupInfo.Background = clNone
+        MarkupInfo.Foreground = clGray
+        MouseActionsExpanded = <>
+        MouseActionsCollapsed = <>
+      end
+    end
+  end
+  object SplitterLog: TSplitter
+    Cursor = crVSplit
+    Left = 0
+    Height = 6
+    Top = 374
+    Width = 1080
+    Align = alTop
+    ResizeAnchor = akTop
+  end
+  object MemoLog: TMemo
+    Left = 0
+    Height = 340
+    Top = 380
+    Width = 1080
+    Align = alClient
+    Font.Color = clWindowText
+    Font.Height = -12
+    Font.Name = 'Consolas'
+    ParentFont = False
+    ReadOnly = True
+    ScrollBars = ssBoth
+    TabOrder = 2
+    WordWrap = False
+  end
+  object OpenDialog: TOpenDialog
+    Title = 'Open Pascal Script'
+    Filter = 'Pascal Script (*.zps)|*.zps|All files (*.*)|*.*'
+    Left = 760
+    Top = 208
+  end
+  object SaveDialog: TSaveDialog
+    Title = 'Save Pascal Script'
+    DefaultExt = '.zps'
+    Filter = 'Pascal Script (*.zps)|*.zps|All files (*.*)|*.*'
+    Left = 760
+    Top = 256
+  end
+  object SynPasSyn: TSynPasSyn
+    Enabled = False
+    CompilerMode = pcmDelphi
+    NestedComments = False
+    TypeHelpers = True
+    StringMultilineMode = []
+    Left = 760
+    Top = 96
+  end
+  object TimerStatus: TTimer
+    Interval = 50
+    OnTimer = TimerStatusTimer
+    Left = 760
+    Top = 152
+  end
+end
