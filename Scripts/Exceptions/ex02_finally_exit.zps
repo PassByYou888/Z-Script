@@ -1,0 +1,26 @@
+unit ex02;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  n: Integer;
+begin
+  n := 0;
+  try
+    try
+      n := 1;
+      exit;
+    finally
+      n := n + 10;
+    end;
+  finally
+    WriteLn('outer ', n);
+  end;
+end;
+
+end.
