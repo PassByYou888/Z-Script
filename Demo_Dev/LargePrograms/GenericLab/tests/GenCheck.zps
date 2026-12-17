@@ -1,0 +1,26 @@
+{ Static-check fixture: generic declarations and one specialization, no units,
+  so RunScript --check exercises the preprocessor on a single source. }
+
+unit GenCheck;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  generic TBox<T> = record
+    Value: T;
+  end;
+
+  TIntBox = specialize TBox<Integer>;
+
+procedure Run;
+var
+  B: TIntBox;
+begin
+  B.Value := 5;
+end;
+
+end.
