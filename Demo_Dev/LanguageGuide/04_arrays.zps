@@ -1,0 +1,64 @@
+{ Guide 04: arrays, records and sets.
+  Expected output:
+    A[3]=9 Low=0 High=3
+    D len=5 last=99
+    R=pt(3,4)
+    3 in S
+    6 not in S
+    GlobalSum=14 }
+
+unit g04_arrays;
+
+interface
+
+type
+  TPoint = record
+    X, Y: Integer;
+    Tag: string;
+  end;
+
+var
+  GlobalSum: Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array[0..3] of Integer;
+  D: array of Integer;
+  R: TPoint;
+  S: set of 0..7;
+  I: Integer;
+begin
+  for I := 0 to 3 do
+    A[I] := I * I;
+  WriteLn('A[3]=' + IntToStr(A[3]) + ' Low=' + IntToStr(Low(A)) + ' High=' + IntToStr(High(A)));
+
+  SetLength(D, 3);
+  for I := 0 to High(D) do
+    D[I] := I + 10;
+  SetLength(D, 5);
+  D[4] := 99;
+  WriteLn('D len=' + IntToStr(Length(D)) + ' last=' + IntToStr(D[4]));
+
+  R.X := 3;
+  R.Y := 4;
+  R.Tag := 'pt';
+  WriteLn('R=' + R.Tag + '(' + IntToStr(R.X) + ',' + IntToStr(R.Y) + ')');
+
+  S := [1, 3, 5];
+  S := S + [7];
+  if 3 in S then WriteLn('3 in S')
+  else WriteLn('3 not in S');
+  if 6 in S then WriteLn('6 in S')
+  else WriteLn('6 not in S');
+
+  GlobalSum := 0;
+  for I := Low(A) to High(A) do
+    GlobalSum := GlobalSum + A[I];
+  WriteLn('GlobalSum=' + IntToStr(GlobalSum));
+end;
+
+end.
