@@ -1,0 +1,22 @@
+unit s04;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(1 = 1);
+  WriteLn(1 <> 2);
+  WriteLn(2 < 3);
+  WriteLn(3 <= 3);
+  WriteLn(4 > 5);
+  WriteLn(5 >= 5);
+  WriteLn((1 < 2) and (2 < 3));
+  WriteLn((1 > 2) or (2 < 3));
+  WriteLn(not False);
+end;
+
+end.
