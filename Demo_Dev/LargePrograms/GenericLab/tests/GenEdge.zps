@@ -1,0 +1,48 @@
+{ Positive edge fixture: a two-parameter generic, a generic with a 2D array
+  field, repeated specialization of the same concrete type, and comments that
+  contain template-looking text. }
+
+unit GenEdge;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  generic TPair<A, B> = record
+    Key: A;
+    Value2: B;
+  end;
+
+  generic TGrid<T> = record
+    W: array[0..3, 0..3] of T;
+    N: Integer;
+  end;
+
+  TIPair = specialize TPair<Integer, string>;
+  TIPairAgain = specialize TPair<Integer, string>;
+  TStrPair = specialize TPair<string, Integer>;
+  TIntGrid = specialize TGrid<Integer>;
+
+procedure Run;
+var
+  P: TIPair;
+  Q: TStrPair;
+  G: TIntGrid;
+  I, J: Integer;
+begin
+  P.Key := 4;
+  P.Value2 := 'four';
+  Q.Key := 'five';
+  Q.Value2 := 5;
+  G.N := 2;
+  for I := 0 to 3 do
+      for J := 0 to 3 do
+          G.W[I, J] := I * 4 + J;
+  WriteLn('pair=', P.Key, ':', P.Value2, ' strpair=', Q.Key, ':', Q.Value2);
+  WriteLn('grid=', G.W[1, 2], ' n=', G.N);
+end;
+
+end.
