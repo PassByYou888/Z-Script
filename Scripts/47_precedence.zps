@@ -1,0 +1,19 @@
+unit s47;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(2 + 3 * 4);
+  WriteLn((2 + 3) * 4);
+  WriteLn(20 div 4 + 3);
+  WriteLn(2 + 10 mod 4);
+  WriteLn(1 shl 3);
+  WriteLn(16 shr 2);
+end;
+
+end.
