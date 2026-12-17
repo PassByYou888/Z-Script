@@ -1,0 +1,27 @@
+unit s42;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X, Y: Integer;
+begin
+  X := 2;
+  if X = 2 then
+    begin
+      Y := X + 1;
+      case Y of
+        3: WriteLn('three');
+      else
+        WriteLn('other');
+      end;
+    end
+  else
+    WriteLn('none');
+end;
+
+end.
