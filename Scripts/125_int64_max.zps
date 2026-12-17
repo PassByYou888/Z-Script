@@ -1,0 +1,12 @@
+unit UInt64Max;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  I: Int64;
+begin
+  I := 9223372036854775807;
+  WriteLn(I);
+end;
+end.
