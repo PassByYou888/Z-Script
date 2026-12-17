@@ -1,0 +1,21 @@
+{ Negative fixture: the generic record is never closed. The expander cannot
+  find a template end, so it leaves the source untouched and the engine must
+  fail without hanging or crashing. }
+
+unit BadUnclosed;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  generic TBox<T> = record
+    Value: T;
+
+procedure Run;
+begin
+end;
+
+end.
