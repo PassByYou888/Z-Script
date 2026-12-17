@@ -1,0 +1,25 @@
+unit s94;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of array of string;
+begin
+  SetLength(A, 2);
+  SetLength(A[0], 2);
+  SetLength(A[1], 2);
+  A[0][0] := 'a';
+  A[0][1] := 'b';
+  A[1][0] := 'c';
+  A[1][1] := 'd';
+  WriteLn(A[0][0], A[0][1], A[1][0], A[1][1]);
+  WriteLn(Length(A));
+  WriteLn(Length(A[0]));
+end.
+
+end.
