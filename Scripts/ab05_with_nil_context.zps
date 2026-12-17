@@ -1,0 +1,32 @@
+unit ab05;
+
+{ `with` over a nil object must fail at the statement, not silently resolve the
+  names somewhere else. Delphi raises an access violation at the same point. }
+
+interface
+
+type
+  TCounter = class
+  public
+    Hits: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  C: TCounter;
+begin
+  C := nil;
+  WriteLn('before');
+  with C do
+    begin
+      Hits := 1;
+      WriteLn(Hits);
+    end;
+  WriteLn('after');
+end;
+
+end.
