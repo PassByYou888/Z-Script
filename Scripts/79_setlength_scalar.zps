@@ -1,0 +1,16 @@
+unit s79;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+begin
+  SetLength(I, 3);
+end;
+
+end.
