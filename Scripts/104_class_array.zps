@@ -1,0 +1,22 @@
+unit s104;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  L: array of TStringList;
+begin
+  SetLength(L, 2);
+  L[0] := TStringList.Create;
+  L[0].Add('a');
+  L[1] := TStringList.Create;
+  L[1].Add('b');
+  WriteLn(L[0].Count);
+  WriteLn(L[1][0]);
+end.
+
+end.
