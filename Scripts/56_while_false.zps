@@ -1,0 +1,19 @@
+unit s56;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+begin
+  I := 0;
+  while I > 0 do
+      Inc(I);
+  WriteLn(I);
+end;
+
+end.
