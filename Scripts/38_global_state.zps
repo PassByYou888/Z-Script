@@ -1,0 +1,28 @@
+unit s38;
+
+interface
+
+var
+  G: Integer;
+
+procedure Bump;
+
+procedure Run;
+
+implementation
+
+procedure Bump;
+begin
+  G := G + 5;
+end;
+
+procedure Run;
+begin
+  G := 10;
+  Bump;
+  WriteLn(G);
+  Bump;
+  WriteLn(G);
+end;
+
+end.
