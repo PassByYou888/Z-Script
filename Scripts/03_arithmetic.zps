@@ -1,0 +1,24 @@
+unit s03;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A, B: Integer;
+begin
+  A := 10;
+  B := 3;
+  WriteLn(A + B);
+  WriteLn(A - B);
+  WriteLn(A * B);
+  WriteLn(A div B);
+  WriteLn(A mod B);
+  WriteLn(-A);
+  WriteLn(2 + 3 * 4);
+end;
+
+end.
