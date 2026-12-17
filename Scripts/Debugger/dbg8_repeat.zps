@@ -1,0 +1,22 @@
+unit dbg8;
+
+interface
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise Exception.Create('alpha');
+  except
+    on E: Exception do
+      begin
+        WriteLn(Length(E.Message));
+        WriteLn(Length(E.Message));
+        WriteLn(Length(E.Message));
+      end;
+  end;
+  WriteLn('done');
+end;
+
+end.
