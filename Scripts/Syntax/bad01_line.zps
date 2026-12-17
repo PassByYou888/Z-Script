@@ -1,0 +1,18 @@
+unit bad01;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  n: Integer;
+begin
+  n := 1;
+  n := n + ;
+  WriteLn(n);
+end;
+
+end.
