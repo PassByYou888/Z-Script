@@ -1,0 +1,27 @@
+unit aa36;
+
+interface
+
+function Atoi(const S: string): Integer;
+procedure Run;
+
+implementation
+
+function Atoi(const S: string): Integer;
+var
+  I, N: Integer;
+begin
+  N := 0;
+  for I := 1 to Length(S) do
+    N := N * 10 + (Ord(S[I]) - Ord('0'));
+  Result := N;
+end;
+
+procedure Run;
+begin
+  WriteLn(Atoi('12345'));
+  WriteLn(IntToStr(6789));
+  WriteLn(StrToInt('-42'));
+end;
+
+end.
