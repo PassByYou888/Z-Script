@@ -1,0 +1,28 @@
+unit s161;
+
+interface
+
+type
+  T2 = array[1..2] of Integer;
+
+procedure P(A: T2);
+procedure Run;
+
+implementation
+
+procedure P(A: T2);
+begin
+  WriteLn(A[1]);
+  WriteLn(A[2]);
+end;
+
+procedure Run;
+var
+  B: T2;
+begin
+  B[1] := 7;
+  B[2] := 8;
+  P(B);
+end;
+
+end.
