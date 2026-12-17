@@ -1,0 +1,62 @@
+unit fpc_default_ext;
+
+interface
+
+type
+  TColor = (Red, Green, Blue);
+
+const
+  K = 2;
+
+function DefConst(A: Integer = K): Integer;
+function DefQual(C: TColor = TColor.Green): Integer;
+function DefFloat(D: Double = 1.5): Double;
+function DefChar(C: Char = 'z'): Char;
+function DefNil(O: TObject = nil): Boolean;
+function DefStr(const S: string = 'abc'): string;
+
+procedure Run;
+
+implementation
+
+function DefConst(A: Integer): Integer;
+begin
+  Result := A;
+end;
+
+function DefQual(C: TColor): Integer;
+begin
+  Result := Ord(C);
+end;
+
+function DefFloat(D: Double): Double;
+begin
+  Result := D;
+end;
+
+function DefChar(C: Char): Char;
+begin
+  Result := C;
+end;
+
+function DefNil(O: TObject): Boolean;
+begin
+  Result := O = nil;
+end;
+
+function DefStr(const S: string): string;
+begin
+  Result := S;
+end;
+
+procedure Run;
+begin
+  WriteLn(DefConst);
+  WriteLn(DefQual);
+  WriteLn(DefFloat);
+  WriteLn(DefChar);
+  WriteLn(DefNil);
+  WriteLn(DefStr);
+end;
+
+end.
