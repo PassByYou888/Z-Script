@@ -1,0 +1,175 @@
+unit ClassicCPPMain;
+{ Driver for ClassicCPP: N-Queens, Sudoku, Huffman, expression parsing,
+  Game of Life, matrix algebra, recursion classics and bracket matching,
+  assembled from nine library units. }
+
+interface
+uses
+  UStr, UStack, UHeap, UNQueens, USudoku, UHuffman, UExpr, ULife,
+  UMatrixAlgo, URecursion, UBrackets;
+
+procedure Run;
+
+implementation
+
+var
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure Section(const Title: string);
+begin
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn(Title);
+end;
+
+procedure LoadSudoku(var S: TSudoku);
+begin
+  SudokuClear(S);
+  SudokuSet(S, 0, 0, 5); SudokuSet(S, 0, 1, 3); SudokuSet(S, 0, 4, 7);
+  SudokuSet(S, 1, 0, 6); SudokuSet(S, 1, 3, 1); SudokuSet(S, 1, 4, 9);
+  SudokuSet(S, 1, 5, 5);
+  SudokuSet(S, 2, 1, 9); SudokuSet(S, 2, 2, 8); SudokuSet(S, 2, 7, 6);
+  SudokuSet(S, 3, 0, 8); SudokuSet(S, 3, 4, 6); SudokuSet(S, 3, 8, 3);
+  SudokuSet(S, 4, 0, 4); SudokuSet(S, 4, 3, 8); SudokuSet(S, 4, 5, 3);
+  SudokuSet(S, 4, 8, 1);
+  SudokuSet(S, 5, 0, 7); SudokuSet(S, 5, 4, 2); SudokuSet(S, 5, 8, 6);
+  SudokuSet(S, 6, 1, 6); SudokuSet(S, 6, 7, 8);
+  SudokuSet(S, 7, 3, 4); SudokuSet(S, 7, 4, 1); SudokuSet(S, 7, 5, 9);
+  SudokuSet(S, 7, 8, 5);
+  SudokuSet(S, 8, 4, 8); SudokuSet(S, 8, 7, 7); SudokuSet(S, 8, 8, 9);
+end;
+
+procedure Run;
+var
+  Q: TQueens;
+  Sud: TSudoku;
+  H: THuffman;
+  L: TLife;
+  Mat: TMat3;
+  Val, I, R, C, N: Integer;
+  Ok: Boolean;
+  Txt, Codes, Initial: string;
+begin
+  Checks := 0;
+  WriteLn('ClassicCPP / classic algorithms ported to Pascal script');
+  WriteLn('N-Queens, Sudoku, Huffman, expression parser, Life, matrix, recursion, brackets');
+
+  Section('1. N-Queens');
+  QueensInit(Q, 8);
+  N := QueensSolve(Q);
+  WriteLn('8 queens  : ' + IntToStr(N) + ' solutions');
+  WriteLn('first     : ' + QueensFirstText(Q));
+  Check('8 queens 92', N = 92);
+  Check('first row 0', Copy(QueensFirstText(Q), 1, 1) = '0');
+  QueensInit(Q, 6);
+  N := QueensSolve(Q);
+  Check('6 queens 4', N = 4);
+
+  Section('2. Sudoku');
+  LoadSudoku(Sud);
+  Ok := SudokuSolve(Sud);
+  WriteLn('solved    : ' + SudokuText(Sud));
+  Check('sudoku solved', Ok);
+  Check('r0c0 is 5', SudokuValue(Sud, 0, 0) = 5);
+  Check('r4c4 is 5', SudokuValue(Sud, 4, 4) = 5);
+  Ok := True;
+  for I := 0 to 8 do
+      if SudokuValue(Sud, 0, I) + SudokuValue(Sud, 1, I) +
+         SudokuValue(Sud, 2, I) + SudokuValue(Sud, 3, I) +
+         SudokuValue(Sud, 4, I) + SudokuValue(Sud, 5, I) +
+         SudokuValue(Sud, 6, I) + SudokuValue(Sud, 7, I) +
+         SudokuValue(Sud, 8, I) <> 45 then
+          Ok := False;
+  Check('columns sum 45', Ok);
+  Check('solver calls > 0', Sud.Calls > 0);
+
+  Section('3. Huffman coding');
+  Txt := 'abracadabra';
+  Ok := HuffmanBuild(Txt, H);
+  Codes := HuffmanCodes(H);
+  WriteLn('text      : ' + Txt);
+  WriteLn('codes     : ' + Codes);
+  WriteLn('bits      : ' + IntToStr(HuffmanBits(H) + 0));
+  Check('huffman built', Ok);
+  Check('root valid', H.Root >= 0);
+  Check('bits below raw 88', HuffmanBits(H) < 88);
+  Check('codes not empty', Length(Codes) > 10);
+
+  Section('4. Expression evaluator');
+  EvalExpr('2 + 3 * 4', Val, Ok);
+  WriteLn('2+3*4     : ' + IntToStr(Val));
+  Check('precedence 14', Ok and (Val = 14));
+  EvalExpr('(2 + 3) * 4', Val, Ok);
+  Check('parens 20', Ok and (Val = 20));
+  EvalExpr('100 / 5 - 9', Val, Ok);
+  Check('div 11', Ok and (Val = 11));
+  EvalExpr('2 + * 3', Val, Ok);
+  Check('malformed rejected', not Ok);
+  EvalExpr('((7))', Val, Ok);
+  Check('nested parens 7', Ok and (Val = 7));
+
+  Section('5. Game of Life');
+  LifeClear(L);
+  LifeSet(L, 3, 3, 1);
+  LifeSet(L, 3, 4, 1);
+  LifeSet(L, 3, 5, 1);
+  Initial := LifeText(L);
+  WriteLn('gen 0     : ' + Initial);
+  Check('blinker 3 cells', LifeCount(L) = 3);
+  LifeStep(L);
+  WriteLn('gen 1     : ' + LifeText(L) + ' cells=' + IntToStr(LifeCount(L)));
+  Check('gen1 vertical 3', LifeCount(L) = 3);
+  LifeStep(L);
+  WriteLn('gen 2     : ' + LifeText(L));
+  Check('gen2 back to blinker', LifeText(L) = Initial);
+  Check('generation 2', L.Gen = 2);
+
+  Section('6. Matrix algebra');
+  MatClear(Mat);
+  MatSet(Mat, 0, 0, 2); MatSet(Mat, 0, 1, 3); MatSet(Mat, 0, 2, 1);
+  MatSet(Mat, 1, 0, 4); MatSet(Mat, 1, 1, 5); MatSet(Mat, 1, 2, 6);
+  MatSet(Mat, 2, 0, 7); MatSet(Mat, 2, 1, 8); MatSet(Mat, 2, 2, 9);
+  WriteLn('matrix    : ' + MatText(Mat));
+  Check('det 9', MatDet(Mat) = 9);
+  Check('trace 16', MatTrace(Mat) = 16);
+  MatTranspose(Mat);
+  WriteLn('transpose : ' + MatText(Mat));
+  Check('transposed 3 at 1,0', MatGet(Mat, 1, 0) = 3);
+  Check('transposed 7 at 0,2', MatGet(Mat, 0, 2) = 7);
+
+  Section('7. Recursion classics');
+  Check('hanoi 7 = 127', HanoiMoves(7) = 127);
+  Check('perm 5 = 120', PermCount(5) = 120);
+  Check('binom 6,3 = 20', Binom(6, 3) = 20);
+  Check('pow 3^5 = 243', FastPow(3, 5) = 243);
+  Check('ackermann 2,2 = 7', Ackermann(2, 2) = 7);
+
+  Section('8. Bracket matching');
+  Check('balanced', BracketsBalanced('{[()]}'));
+  Check('nested valid', BracketsBalanced('(a[b]{c})'));
+  Check('unbalanced close', not BracketsBalanced('([)]'));
+  Check('unbalanced open', not BracketsBalanced('((('));
+  Check('depth 3', BracketsDepth('{[()]}') = 3);
+
+  WriteLn('');
+  WriteLn('------------------------------------------------------------');
+  WriteLn('checks passed: ' + IntToStr(Checks));
+  if Checks = 35 then
+      WriteLn('status: DONE')
+  else
+      WriteLn('status: FAILED');
+end;
+
+end.
+
