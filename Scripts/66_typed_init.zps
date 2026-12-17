@@ -1,0 +1,18 @@
+unit s66;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer = 5;
+  S: string = 'xy';
+begin
+  WriteLn(I);
+  WriteLn(S);
+end;
+
+end.
