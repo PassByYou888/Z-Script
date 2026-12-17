@@ -1,0 +1,14 @@
+unit GenClassUnit;
+interface
+uses UGenClass;
+procedure Run;
+implementation
+procedure Run;
+var B: TIntBox;
+begin
+  B := TIntBox.Create(11);
+  B.SetValue(13);
+  WriteLn('unitclass=', B.GetValue);
+  B.Free;
+end;
+end.
