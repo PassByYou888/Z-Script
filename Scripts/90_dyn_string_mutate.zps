@@ -1,0 +1,20 @@
+unit s90;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of string;
+begin
+  SetLength(A, 2);
+  A[0] := 'a';
+  A[1] := 'b';
+  A[0] := A[0] + 'x';
+  WriteLn(A[0], A[1], Length(A));
+end.
+
+end.
