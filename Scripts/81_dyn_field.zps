@@ -1,0 +1,29 @@
+unit s81;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TIntArray = array of Integer;
+  TBox = record
+    Data: TIntArray;
+    Tag: Integer;
+  end;
+
+procedure Run;
+var
+  B: TBox;
+begin
+  SetLength(B.Data, 3);
+  B.Data[0] := 11;
+  B.Data[2] := 33;
+  WriteLn(Length(B.Data));
+  WriteLn(B.Data[0] + B.Data[2]);
+  SetLength(B.Data, 1);
+  WriteLn(High(B.Data));
+end;
+
+end.
