@@ -1,0 +1,20 @@
+unit s105;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  O: TStringList;
+begin
+  O := nil;
+  if O = nil then
+      WriteLn('nil')
+  else
+      WriteLn('not-nil');
+end.
+
+end.
