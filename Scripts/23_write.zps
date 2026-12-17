@@ -1,0 +1,16 @@
+unit s23;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  Write('a');
+  Write('b');
+  WriteLn('c');
+end;
+
+end.
