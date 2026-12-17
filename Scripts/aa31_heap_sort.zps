@@ -1,0 +1,64 @@
+unit aa31;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure SiftDown(var A: TIntArray; Start, Finish: Integer);
+procedure HeapSort(var A: TIntArray);
+procedure Run;
+
+implementation
+
+procedure SiftDown(var A: TIntArray; Start, Finish: Integer);
+var
+  Root, Child, T: Integer;
+begin
+  Root := Start;
+  while Root * 2 + 1 <= Finish do
+    begin
+      Child := Root * 2 + 1;
+      if (Child + 1 <= Finish) and (A[Child] < A[Child + 1]) then
+          Child := Child + 1;
+      if A[Root] < A[Child] then
+        begin
+          T := A[Root];
+          A[Root] := A[Child];
+          A[Child] := T;
+          Root := Child;
+        end
+      else
+          Exit;
+    end;
+end;
+
+procedure HeapSort(var A: TIntArray);
+var
+  I, T: Integer;
+begin
+  for I := (High(A) div 2) downto 0 do
+      SiftDown(A, I, High(A));
+  for I := High(A) downto 1 do
+    begin
+      T := A[0];
+      A[0] := A[I];
+      A[I] := T;
+      SiftDown(A, 0, I - 1);
+    end;
+end;
+
+procedure Run;
+var
+  A: TIntArray;
+  I: Integer;
+begin
+  SetLength(A, 9);
+  A[0] := 12; A[1] := 11; A[2] := 13; A[3] := 5; A[4] := 6;
+  A[5] := 7; A[6] := 1; A[7] := 2; A[8] := 3;
+  HeapSort(A);
+  for I := 0 to High(A) do
+    WriteLn(A[I]);
+end;
+
+end.
