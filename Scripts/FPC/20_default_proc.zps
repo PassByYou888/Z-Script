@@ -1,0 +1,21 @@
+unit fpc_default_proc;
+
+interface
+
+procedure Show(A: Integer = 3);
+procedure Run;
+
+implementation
+
+procedure Show(A: Integer = 3);
+begin
+  WriteLn(A);
+end;
+
+procedure Run;
+begin
+  Show;
+  Show(7);
+end;
+
+end.
