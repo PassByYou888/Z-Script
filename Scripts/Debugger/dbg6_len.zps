@@ -1,0 +1,33 @@
+unit dbg6;
+
+interface
+
+implementation
+
+procedure Run;
+var
+  s: string;
+  n: Integer;
+  c: string;
+begin
+  try
+    raise Exception.Create('alpha');
+  except
+    on E: Exception do
+      begin
+        s := E.Message;
+        WriteLn(Length(s));
+        WriteLn(Length(E.Message));
+        WriteLn(E.Message = 'alpha');
+        c := E.Message;
+        WriteLn(Length(c));
+        n := Length(E.Message);
+        WriteLn(n);
+        WriteLn('cmp ' + E.Message);
+        WriteLn(E.Message + '.');
+      end;
+  end;
+  WriteLn('done');
+end;
+
+end.
