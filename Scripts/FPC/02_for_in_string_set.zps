@@ -1,0 +1,23 @@
+unit fpc_for_in_string_set;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: string;
+  C: Char;
+  I: Integer;
+begin
+  S := 'FPC';
+  for C in S do
+    WriteLn(C);
+  for I in [1, 4, 7] do
+    Write(I, ' ');
+  WriteLn;
+end;
+
+end.
