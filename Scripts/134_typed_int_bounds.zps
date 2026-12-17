@@ -1,0 +1,19 @@
+unit s134;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Integer;
+begin
+  A := -2147483648;
+  WriteLn(A);
+  A := 2147483647;
+  WriteLn(A);
+end;
+
+end.
