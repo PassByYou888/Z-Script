@@ -1,0 +1,11 @@
+unit UTypedByteLow;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  B: Byte;
+begin
+  B := -1;
+end;
+end.
