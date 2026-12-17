@@ -1,0 +1,24 @@
+unit s11;
+
+interface
+
+function Fact(N: Integer): Integer;
+
+procedure Run;
+
+implementation
+
+function Fact(N: Integer): Integer;
+begin
+  if N <= 1 then
+      Result := 1
+  else
+      Result := N * Fact(N - 1);
+end;
+
+procedure Run;
+begin
+  WriteLn(Fact(5));
+end;
+
+end.
