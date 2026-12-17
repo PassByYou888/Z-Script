@@ -1,0 +1,32 @@
+unit fpc_class_openvar;
+
+interface
+
+type
+  TCalc = class
+    procedure Fill(var A: array of Integer);
+  end;
+
+procedure Run;
+
+implementation
+
+procedure TCalc.Fill(var A: array of Integer);
+begin
+  A[0] := 77;
+end;
+
+procedure Run;
+var
+  C: TCalc;
+  D: array of Integer;
+begin
+  C := TCalc.Create;
+  SetLength(D, 2);
+  D[0] := 1;
+  C.Fill(D);
+  WriteLn(D[0]);
+  C.Free;
+end;
+
+end.
