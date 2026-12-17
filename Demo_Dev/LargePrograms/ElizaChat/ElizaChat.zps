@@ -1,0 +1,93 @@
+unit ElizaChatMain;
+{ Driver for ElizaChat: a scripted twelve-turn consultation plus a small
+  mad-lib and word statistics section. Twelve library units are loaded through
+  uses clauses. }
+
+interface
+
+uses
+  UStr, UTextNorm, UKeyword, UPattern, UPronoun, UResponses,
+  UMemory, UTranscript, USentiment, UWordStats, UMadLib, UDoctor;
+
+procedure Run;
+
+implementation
+
+var
+  Session: TSession;
+  Checks: Integer;
+
+procedure Check(const Name: string; Condition: Boolean);
+begin
+  if Condition then
+    begin
+      Checks := Checks + 1;
+      WriteLn('  [ok]   ' + Name);
+    end
+  else
+      WriteLn('  [FAIL] ' + Name);
+end;
+
+procedure Run;
+var
+  Inputs: array[0..11] of string;
+  I: Integer;
+  Reply: string;
+begin
+  Checks := 0;
+  DoctorInit(Session);
+  WriteLn('ElizaChat / multi-unit conversation engine');
+  WriteLn(GreetingText);
+  WriteLn('------------------------------------------------------------');
+  Inputs[0] := 'Hello.';
+  Inputs[1] := 'I am happy today.';
+  Inputs[2] := 'I think my job is tiring.';
+  Inputs[3] := 'My mother called me yesterday.';
+  Inputs[4] := 'I feel sad when I cannot sleep.';
+  Inputs[5] := 'I want to find a better balance.';
+  Inputs[6] := 'Do you understand me?';
+  Inputs[7] := 'I am afraid of failing.';
+  Inputs[8] := 'My friend said the same thing.';
+  Inputs[9] := 'I do not like my school.';
+  Inputs[10] := 'I dream about flying.';
+  Inputs[11] := 'Thank you for listening.';
+  WriteLn('user inputs: ' + IntToStr(12));
+  for I := 0 to 11 do
+    begin
+      Reply := DoctorRespond(Session, Inputs[I]);
+      WriteLn('YOU   > ' + Inputs[I]);
+      WriteLn('ELIZA > ' + Reply);
+      WriteLn('        [' + DoctorAnalyse(Inputs[I]) + ']');
+    end;
+  WriteLn('------------------------------------------------------------');
+  WriteLn('transcript lines: ' + IntToStr(TranscriptCount(Session.Log)));
+  WriteLn('memory depth    : ' + IntToStr(MemDepth(Session.Memory)));
+  WriteLn('memory summary  : ' + MemSummary(Session.Memory));
+  WriteLn('last topic      : ' + Session.LastTopic);
+  WriteLn('last mood       : ' + Session.LastMood);
+  WriteLn('');
+  WriteLn('--- language checks ---------------------------------------');
+  Check('normalise case', NormalizeText('HELLO There') = 'hello there');
+  Check('strip punctuation', NormalizeText('Well, hello!') = 'well hello');
+  Check('contraction', ExpandContractions('i m sad') = 'i am sad');
+  Check('reflection', ReflectText('i love my dog') = 'you love your dog');
+  Check('wildcard match', MatchPattern('i am very tired', 'i am *'));
+  Check('wildcard capture', StarText('i am very tired', 'i am *') = 'very tired');
+  Check('fill star', FillStar('you are *', 'kind') = 'you are kind');
+  Check('keyword sad', KeywordFind(Session.Keywords, 'i am sad') >= 0);
+  Check('keyword mother', KeywordTopic(Session.Keywords, KeywordFind(Session.Keywords, 'my mother')) = 'mother');
+  Check('positive mood', MoodLabel('i am happy and calm') = 'positive');
+  Check('negative mood', MoodLabel('i am sad and angry') = 'negative');
+  Check('negation', HasNegation('i am not happy'));
+  Check('word total', WordTotal('one two three') = 3);
+  Check('unique words', UniqueWordTotal('one two one') = 2);
+  Check('longest word', LongestWord('a quick brown fox') = 'quick');
+  Check('mad lib', MadLibShort('dog', 'run', 'happy') = 'The happy dog likes to run.');
+  WriteLn('');
+  WriteLn('mad lib: ' + MadLibStory('programmer', 'dance', 'sleepy', 'penguin'));
+  WriteLn('reverse: ' + ReverseMadLib('stressed')); 
+  WriteLn('checks passed: ' + IntToStr(Checks));
+  WriteLn('status: DONE');
+end;
+
+end.
