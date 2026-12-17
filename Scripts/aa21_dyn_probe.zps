@@ -1,0 +1,23 @@
+unit aa21;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: TIntArray;
+begin
+  SetLength(A, 3);
+  WriteLn(Low(A));
+  WriteLn(High(A));
+  A[0] := 7;
+  WriteLn(A[0]);
+end;
+
+end.
