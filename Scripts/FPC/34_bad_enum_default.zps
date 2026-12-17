@@ -1,0 +1,24 @@
+unit fpc_bad_enum_default;
+
+interface
+
+type
+  TColor = (Red, Green, Blue);
+
+function Pick(C: TColor = 99): TColor;
+
+procedure Run;
+
+implementation
+
+function Pick(C: TColor): TColor;
+begin
+  Result := C;
+end;
+
+procedure Run;
+begin
+  WriteLn(Ord(Pick));
+end;
+
+end.
