@@ -1,0 +1,22 @@
+unit aa41;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  B: Boolean;
+  I: Integer;
+begin
+  B := True;
+  I := 1;
+  WriteLn(B = I);
+  WriteLn(B <> I);
+  WriteLn(B < I);
+  WriteLn('1' = 1);
+end;
+
+end.
