@@ -1,0 +1,96 @@
+unit ab7;
+
+{ Loop control-flow regression: break/continue from every loop kind, including
+  a break that sits inside a `with` body. The bytecode backend translates
+  runtime flow flags into jumps, so these statements must behave identically on
+  both backends. }
+
+interface
+
+type
+  TCell = class
+  public
+    Value: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  i, s: Integer;
+  C: TCell;
+begin
+  { while + continue + break }
+  i := 0;
+  s := 0;
+  while i < 5 do
+    begin
+      i := i + 1;
+      if i = 3 then
+          Continue;
+      if i = 5 then
+          Break;
+      s := s + i;
+    end;
+  WriteLn(i);
+  WriteLn(s);
+
+  { repeat + continue (condition sees the skipped iteration) }
+  i := 0;
+  s := 0;
+  repeat
+    i := i + 1;
+    if i = 2 then
+        Continue;
+    s := s + i;
+  until i >= 4;
+  WriteLn(i);
+  WriteLn(s);
+
+  { for + continue + break }
+  s := 0;
+  for i := 1 to 10 do
+    begin
+      if i mod 2 = 0 then
+          Continue;
+      if i > 7 then
+          Break;
+      s := s + i;
+    end;
+  WriteLn(i);
+  WriteLn(s);
+
+  { break inside a with body inside a for loop }
+  C := TCell.Create;
+  s := 0;
+  for i := 1 to 10 do
+    begin
+      with C do
+        begin
+          Value := i;
+          if i > 3 then
+              Break;
+        end;
+      s := s + i;
+    end;
+  WriteLn(C.Value);
+  WriteLn(s);
+  C.Free;
+
+  { nested loops: break leaves only the inner one }
+  s := 0;
+  for i := 1 to 3 do
+    begin
+      while True do
+        begin
+          s := s + i;
+          Break;
+        end;
+      s := s + 100;
+    end;
+  WriteLn(s);
+end;
+
+end.
