@@ -1,0 +1,21 @@
+unit s21;
+
+interface
+
+var
+  G: Integer;
+
+procedure Run;
+
+implementation
+
+var
+  G: Integer;
+
+procedure Run;
+begin
+  G := 5;
+  WriteLn(G * 2);
+end;
+
+end.
