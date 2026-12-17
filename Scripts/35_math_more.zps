@@ -1,0 +1,18 @@
+unit s35;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(Abs(-12));
+  WriteLn(Sqr(-5));
+  WriteLn(Min(-3, 2));
+  WriteLn(Max(10, 4));
+  WriteLn(Abs(-3) + Sqr(2));
+end;
+
+end.
