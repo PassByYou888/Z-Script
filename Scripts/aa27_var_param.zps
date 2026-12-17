@@ -1,0 +1,30 @@
+unit aa27;
+
+interface
+
+procedure Swap(var A, B: Integer);
+procedure Run;
+
+implementation
+
+procedure Swap(var A, B: Integer);
+var
+  T: Integer;
+begin
+  T := A;
+  A := B;
+  B := T;
+end;
+
+procedure Run;
+var
+  X, Y: Integer;
+begin
+  X := 1;
+  Y := 2;
+  Swap(X, Y);
+  WriteLn(X);
+  WriteLn(Y);
+end;
+
+end.
