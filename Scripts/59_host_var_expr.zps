@@ -1,0 +1,15 @@
+unit s59;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(HostNumber);
+  WriteLn(HostNumber + HostTwice(3));
+end;
+
+end.
