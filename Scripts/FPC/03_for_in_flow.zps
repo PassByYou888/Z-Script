@@ -1,0 +1,33 @@
+unit fpc_for_in_flow;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: array of Integer;
+  I, Total: Integer;
+begin
+  SetLength(A, 6);
+  A[0] := 1;
+  A[1] := 2;
+  A[2] := 3;
+  A[3] := 4;
+  A[4] := 5;
+  A[5] := 6;
+  Total := 0;
+  for I in A do
+  begin
+    if I = 4 then
+      Continue;
+    if I = 6 then
+      Break;
+    Total := Total + I;
+  end;
+  WriteLn('total=', Total);
+end;
+
+end.
