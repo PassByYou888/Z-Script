@@ -1,0 +1,82 @@
+unit ab09;
+
+{ Name resolution inside `with`: a member shadows a same-named local (Delphi
+  rule), and the local is untouched after the block. Combined with `case` and
+  `repeat/continue`, so the block is entered and left many times and the
+  context must be re-bound on every iteration. }
+
+interface
+
+type
+  TReg = record
+    Mode: Integer;
+    Count: Integer;
+    Tag: string;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  R: TReg;
+  Count: Integer;
+  i: Integer;
+  sum: Integer;
+begin
+  R.Mode := 2;
+  R.Count := 5;
+  R.Tag := 'reg';
+  Count := 99;
+
+  with R do
+    begin
+      { Member wins over the local `Count`, so this prints the field. }
+      WriteLn(Count);
+      Count := Count + 1;
+      WriteLn(Count);
+    end;
+  { Out of the block the local is intact and the field kept the new value. }
+  WriteLn(Count);
+  WriteLn(R.Count);
+
+  sum := 0;
+  for i := 1 to 3 do
+    with R do
+      begin
+        case Mode of
+          1: Count := Count + 10;
+          2: Count := Count + 20;
+          3: Count := Count + 30;
+        else
+          Count := 0;
+        end;
+        sum := sum + Count;
+      end;
+  WriteLn(R.Count);
+  WriteLn(sum);
+
+  with R do
+    begin
+      Mode := 3;
+      case Mode of
+        1, 2: WriteLn('low');
+        3: WriteLn('high');
+      end;
+    end;
+
+  i := 0;
+  repeat
+    Inc(i);
+    with R do
+      begin
+        if i = 2 then
+          continue;
+        Count := Count + i;
+      end;
+  until i >= 4;
+  WriteLn(R.Count);
+end;
+
+end.
