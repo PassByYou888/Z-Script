@@ -1,0 +1,19 @@
+unit syn08;
+
+interface
+
+procedure Run;
+
+type
+  TBad = class
+    Value Integer;
+  end;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('a');
+end;
+
+end.
