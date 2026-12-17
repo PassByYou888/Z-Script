@@ -1,0 +1,28 @@
+unit s09;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 2;
+  case X of
+    1: WriteLn('one');
+    2, 3: WriteLn('two');
+  else
+    WriteLn('other');
+  end;
+  X := 4;
+  case X of
+    2, 3: WriteLn('two');
+  else
+    WriteLn('other');
+  end;
+end;
+
+end.
