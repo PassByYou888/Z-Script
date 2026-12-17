@@ -1,0 +1,11 @@
+unit syn04;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('a');
