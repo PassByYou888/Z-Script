@@ -1,0 +1,18 @@
+unit s26;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: Integer;
+begin
+  S := 0;
+  while 1 = 1 do
+      S := S + 1;
+end;
+
+end.
