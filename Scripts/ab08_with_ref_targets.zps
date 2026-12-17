@@ -1,0 +1,90 @@
+unit ab08;
+
+{ `with` must bind its context by reference, not by value. Three targets that
+  would silently show a stale copy if the binding were wrong:
+  - an element of a static array of records;
+  - a record passed as a `var` parameter to a procedure;
+  - an element of a dynamic array of records (after SetLength).
+  Every write performed inside the block is read back through the container,
+  so a copy would leave the container untouched. }
+
+interface
+
+type
+  TPoint = record
+    X, Y: Integer;
+  end;
+
+  TBox = record
+    W, H: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Bump(var P: TPoint; D: Integer);
+begin
+  { The context is a var parameter: the caller must see both assignments. }
+  with P do
+    begin
+      X := X + D;
+      Y := Y + D;
+    end;
+end;
+
+procedure Run;
+var
+  A: array[1..3] of TPoint;
+  D: array of TBox;
+  P: TPoint;
+  i: Integer;
+  total: Integer;
+begin
+  for i := 1 to 3 do
+    begin
+      A[i].X := i * 10;
+      A[i].Y := i * 100;
+    end;
+
+  with A[2] do
+    begin
+      WriteLn(X);
+      X := X + 5;
+      Y := Y + 7;
+    end;
+  WriteLn(A[2].X);
+  WriteLn(A[2].Y);
+  WriteLn(A[1].X);
+
+  P.X := 3;
+  P.Y := 4;
+  Bump(P, 6);
+  WriteLn(P.X);
+  WriteLn(P.Y);
+
+  SetLength(D, 3);
+  for i := 0 to 2 do
+    begin
+      D[i].W := i + 1;
+      D[i].H := (i + 1) * 2;
+    end;
+  with D[1] do
+    begin
+      WriteLn(W);
+      H := H + W;
+      W := H - 1;
+    end;
+  WriteLn(D[1].W);
+  WriteLn(D[1].H);
+  WriteLn(D[0].H);
+
+  { Single-statement body: the read must still come from A[3], not a copy. }
+  total := 0;
+  with A[3] do
+    total := X + Y;
+  WriteLn(total);
+  WriteLn(A[3].X);
+end;
+
+end.
