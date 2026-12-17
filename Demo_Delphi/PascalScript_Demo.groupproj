@@ -1,0 +1,233 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{4F2B9C61-7E3A-4D18-95B0-C3A7E1D64F82}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="_001_PascalScript_Hello\_001_PascalScript_Hello.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_002_PascalScript_Editor\_002_PascalScript_Editor.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_003_PascalScript_HostBridge\_003_PascalScript_HostBridge.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_004_PascalScript_Debugger\_004_PascalScript_Debugger.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_005_PascalScript_Units\_005_PascalScript_Units.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_006_PascalScript_Backends\_006_PascalScript_Backends.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_007_PascalScript_Library\_007_PascalScript_Library.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_008_PascalScript_Threading\_008_PascalScript_Threading.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_009_PascalScript_Watch\_009_PascalScript_Watch.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_010_PascalScript_Symbols\_010_PascalScript_Symbols.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_011_PascalScript_Batch\_011_PascalScript_Batch.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_012_PascalScript_Syntax\_012_PascalScript_Syntax.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_013_PascalScript_UnitStore\_013_PascalScript_UnitStore.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_014_PascalScript_Bytecode\_014_PascalScript_Bytecode.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_015_PascalScript_UnitGraph\_015_PascalScript_UnitGraph.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_016_PascalScript_OneLiner\_016_PascalScript_OneLiner.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_017_PascalScript_Native\_017_PascalScript_Native.dproj">
+            <Dependencies/>
+        </Projects>
+        <Projects Include="_018_PascalScript_HotReload\_018_PascalScript_HotReload.dproj">
+            <Dependencies/>
+        </Projects>
+    </ItemGroup>
+    <Target Name="_001_PascalScript_Hello">
+        <MSBuild Projects="_001_PascalScript_Hello\_001_PascalScript_Hello.dproj"/>
+    </Target>
+    <Target Name="_001_PascalScript_Hello:Clean">
+        <MSBuild Projects="_001_PascalScript_Hello\_001_PascalScript_Hello.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_001_PascalScript_Hello:Make">
+        <MSBuild Projects="_001_PascalScript_Hello\_001_PascalScript_Hello.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_002_PascalScript_Editor">
+        <MSBuild Projects="_002_PascalScript_Editor\_002_PascalScript_Editor.dproj"/>
+    </Target>
+    <Target Name="_002_PascalScript_Editor:Clean">
+        <MSBuild Projects="_002_PascalScript_Editor\_002_PascalScript_Editor.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_002_PascalScript_Editor:Make">
+        <MSBuild Projects="_002_PascalScript_Editor\_002_PascalScript_Editor.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_003_PascalScript_HostBridge">
+        <MSBuild Projects="_003_PascalScript_HostBridge\_003_PascalScript_HostBridge.dproj"/>
+    </Target>
+    <Target Name="_003_PascalScript_HostBridge:Clean">
+        <MSBuild Projects="_003_PascalScript_HostBridge\_003_PascalScript_HostBridge.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_003_PascalScript_HostBridge:Make">
+        <MSBuild Projects="_003_PascalScript_HostBridge\_003_PascalScript_HostBridge.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_004_PascalScript_Debugger">
+        <MSBuild Projects="_004_PascalScript_Debugger\_004_PascalScript_Debugger.dproj"/>
+    </Target>
+    <Target Name="_004_PascalScript_Debugger:Clean">
+        <MSBuild Projects="_004_PascalScript_Debugger\_004_PascalScript_Debugger.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_004_PascalScript_Debugger:Make">
+        <MSBuild Projects="_004_PascalScript_Debugger\_004_PascalScript_Debugger.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_005_PascalScript_Units">
+        <MSBuild Projects="_005_PascalScript_Units\_005_PascalScript_Units.dproj"/>
+    </Target>
+    <Target Name="_005_PascalScript_Units:Clean">
+        <MSBuild Projects="_005_PascalScript_Units\_005_PascalScript_Units.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_005_PascalScript_Units:Make">
+        <MSBuild Projects="_005_PascalScript_Units\_005_PascalScript_Units.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_006_PascalScript_Backends">
+        <MSBuild Projects="_006_PascalScript_Backends\_006_PascalScript_Backends.dproj"/>
+    </Target>
+    <Target Name="_006_PascalScript_Backends:Clean">
+        <MSBuild Projects="_006_PascalScript_Backends\_006_PascalScript_Backends.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_006_PascalScript_Backends:Make">
+        <MSBuild Projects="_006_PascalScript_Backends\_006_PascalScript_Backends.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_007_PascalScript_Library">
+        <MSBuild Projects="_007_PascalScript_Library\_007_PascalScript_Library.dproj"/>
+    </Target>
+    <Target Name="_007_PascalScript_Library:Clean">
+        <MSBuild Projects="_007_PascalScript_Library\_007_PascalScript_Library.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_007_PascalScript_Library:Make">
+        <MSBuild Projects="_007_PascalScript_Library\_007_PascalScript_Library.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_008_PascalScript_Threading">
+        <MSBuild Projects="_008_PascalScript_Threading\_008_PascalScript_Threading.dproj"/>
+    </Target>
+    <Target Name="_008_PascalScript_Threading:Clean">
+        <MSBuild Projects="_008_PascalScript_Threading\_008_PascalScript_Threading.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_008_PascalScript_Threading:Make">
+        <MSBuild Projects="_008_PascalScript_Threading\_008_PascalScript_Threading.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_009_PascalScript_Watch">
+        <MSBuild Projects="_009_PascalScript_Watch\_009_PascalScript_Watch.dproj"/>
+    </Target>
+    <Target Name="_009_PascalScript_Watch:Clean">
+        <MSBuild Projects="_009_PascalScript_Watch\_009_PascalScript_Watch.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_009_PascalScript_Watch:Make">
+        <MSBuild Projects="_009_PascalScript_Watch\_009_PascalScript_Watch.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_010_PascalScript_Symbols">
+        <MSBuild Projects="_010_PascalScript_Symbols\_010_PascalScript_Symbols.dproj"/>
+    </Target>
+    <Target Name="_010_PascalScript_Symbols:Clean">
+        <MSBuild Projects="_010_PascalScript_Symbols\_010_PascalScript_Symbols.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_010_PascalScript_Symbols:Make">
+        <MSBuild Projects="_010_PascalScript_Symbols\_010_PascalScript_Symbols.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_011_PascalScript_Batch">
+        <MSBuild Projects="_011_PascalScript_Batch\_011_PascalScript_Batch.dproj"/>
+    </Target>
+    <Target Name="_011_PascalScript_Batch:Clean">
+        <MSBuild Projects="_011_PascalScript_Batch\_011_PascalScript_Batch.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_011_PascalScript_Batch:Make">
+        <MSBuild Projects="_011_PascalScript_Batch\_011_PascalScript_Batch.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_012_PascalScript_Syntax">
+        <MSBuild Projects="_012_PascalScript_Syntax\_012_PascalScript_Syntax.dproj"/>
+    </Target>
+    <Target Name="_012_PascalScript_Syntax:Clean">
+        <MSBuild Projects="_012_PascalScript_Syntax\_012_PascalScript_Syntax.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_012_PascalScript_Syntax:Make">
+        <MSBuild Projects="_012_PascalScript_Syntax\_012_PascalScript_Syntax.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_013_PascalScript_UnitStore">
+        <MSBuild Projects="_013_PascalScript_UnitStore\_013_PascalScript_UnitStore.dproj"/>
+    </Target>
+    <Target Name="_013_PascalScript_UnitStore:Clean">
+        <MSBuild Projects="_013_PascalScript_UnitStore\_013_PascalScript_UnitStore.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_013_PascalScript_UnitStore:Make">
+        <MSBuild Projects="_013_PascalScript_UnitStore\_013_PascalScript_UnitStore.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_014_PascalScript_Bytecode">
+        <MSBuild Projects="_014_PascalScript_Bytecode\_014_PascalScript_Bytecode.dproj"/>
+    </Target>
+    <Target Name="_014_PascalScript_Bytecode:Clean">
+        <MSBuild Projects="_014_PascalScript_Bytecode\_014_PascalScript_Bytecode.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_014_PascalScript_Bytecode:Make">
+        <MSBuild Projects="_014_PascalScript_Bytecode\_014_PascalScript_Bytecode.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_015_PascalScript_UnitGraph">
+        <MSBuild Projects="_015_PascalScript_UnitGraph\_015_PascalScript_UnitGraph.dproj"/>
+    </Target>
+    <Target Name="_015_PascalScript_UnitGraph:Clean">
+        <MSBuild Projects="_015_PascalScript_UnitGraph\_015_PascalScript_UnitGraph.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_015_PascalScript_UnitGraph:Make">
+        <MSBuild Projects="_015_PascalScript_UnitGraph\_015_PascalScript_UnitGraph.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_016_PascalScript_OneLiner">
+        <MSBuild Projects="_016_PascalScript_OneLiner\_016_PascalScript_OneLiner.dproj"/>
+    </Target>
+    <Target Name="_016_PascalScript_OneLiner:Clean">
+        <MSBuild Projects="_016_PascalScript_OneLiner\_016_PascalScript_OneLiner.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_016_PascalScript_OneLiner:Make">
+        <MSBuild Projects="_016_PascalScript_OneLiner\_016_PascalScript_OneLiner.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_017_PascalScript_Native">
+        <MSBuild Projects="_017_PascalScript_Native\_017_PascalScript_Native.dproj"/>
+    </Target>
+    <Target Name="_017_PascalScript_Native:Clean">
+        <MSBuild Projects="_017_PascalScript_Native\_017_PascalScript_Native.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_017_PascalScript_Native:Make">
+        <MSBuild Projects="_017_PascalScript_Native\_017_PascalScript_Native.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="_018_PascalScript_HotReload">
+        <MSBuild Projects="_018_PascalScript_HotReload\_018_PascalScript_HotReload.dproj"/>
+    </Target>
+    <Target Name="_018_PascalScript_HotReload:Clean">
+        <MSBuild Projects="_018_PascalScript_HotReload\_018_PascalScript_HotReload.dproj" Targets="Clean"/>
+    </Target>
+    <Target Name="_018_PascalScript_HotReload:Make">
+        <MSBuild Projects="_018_PascalScript_HotReload\_018_PascalScript_HotReload.dproj" Targets="Make"/>
+    </Target>
+    <Target Name="Build">
+        <CallTarget Targets="_001_PascalScript_Hello;_002_PascalScript_Editor;_003_PascalScript_HostBridge;_004_PascalScript_Debugger;_005_PascalScript_Units;_006_PascalScript_Backends;_007_PascalScript_Library;_008_PascalScript_Threading;_009_PascalScript_Watch;_010_PascalScript_Symbols;_011_PascalScript_Batch;_012_PascalScript_Syntax;_013_PascalScript_UnitStore;_014_PascalScript_Bytecode;_015_PascalScript_UnitGraph;_016_PascalScript_OneLiner;_017_PascalScript_Native;_018_PascalScript_HotReload"/>
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="_001_PascalScript_Hello:Clean;_002_PascalScript_Editor:Clean;_003_PascalScript_HostBridge:Clean;_004_PascalScript_Debugger:Clean;_005_PascalScript_Units:Clean;_006_PascalScript_Backends:Clean;_007_PascalScript_Library:Clean;_008_PascalScript_Threading:Clean;_009_PascalScript_Watch:Clean;_010_PascalScript_Symbols:Clean;_011_PascalScript_Batch:Clean;_012_PascalScript_Syntax:Clean;_013_PascalScript_UnitStore:Clean;_014_PascalScript_Bytecode:Clean;_015_PascalScript_UnitGraph:Clean;_016_PascalScript_OneLiner:Clean;_017_PascalScript_Native:Clean;_018_PascalScript_HotReload:Clean"/>
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="_001_PascalScript_Hello:Make;_002_PascalScript_Editor:Make;_003_PascalScript_HostBridge:Make;_004_PascalScript_Debugger:Make;_005_PascalScript_Units:Make;_006_PascalScript_Backends:Make;_007_PascalScript_Library:Make;_008_PascalScript_Threading:Make;_009_PascalScript_Watch:Make;_010_PascalScript_Symbols:Make;_011_PascalScript_Batch:Make;_012_PascalScript_Syntax:Make;_013_PascalScript_UnitStore:Make;_014_PascalScript_Bytecode:Make;_015_PascalScript_UnitGraph:Make;_016_PascalScript_OneLiner:Make;_017_PascalScript_Native:Make;_018_PascalScript_HotReload:Make"/>
+    </Target>
+    <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Group.Targets')"/>
+</Project>
