@@ -1,0 +1,27 @@
+unit s46;
+
+interface
+
+type
+  TArr = array[3..7] of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: TArr;
+  I, S: Integer;
+begin
+  for I := Low(A) to High(A) do
+      A[I] := I * 2;
+  S := 0;
+  for I := Low(A) to High(A) do
+      S := S + A[I];
+  WriteLn(Low(A));
+  WriteLn(High(A));
+  WriteLn(S);
+end;
+
+end.
