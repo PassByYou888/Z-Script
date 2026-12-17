@@ -1,0 +1,23 @@
+unit aa35;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S, T: string;
+begin
+  S := '  Hello World  ';
+  WriteLn(Trim(S));
+  WriteLn(UpperCase(Trim(S)));
+  WriteLn(Pos('World', S));
+  T := Copy(S, 3, 5);
+  WriteLn(T);
+  WriteLn(StringReplace('a-b-c', '-', '+'));
+  WriteLn(Length(Trim(S)));
+end;
+
+end.
