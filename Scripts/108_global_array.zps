@@ -1,0 +1,21 @@
+unit s108;
+
+interface
+
+var
+  G: array of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  SetLength(G, 2);
+  G[0] := 4;
+  G[1] := 6;
+  WriteLn(G[0] + G[1]);
+  WriteLn(Length(G));
+end.
+
+end.
