@@ -1,0 +1,16 @@
+unit s58;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(not False and False);
+  WriteLn(not (False and False));
+  WriteLn(True or False and False);
+end;
+
+end.
