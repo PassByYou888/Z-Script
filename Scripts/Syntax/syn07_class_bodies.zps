@@ -1,0 +1,36 @@
+unit syn07;
+
+interface
+
+type
+  TCalc = class
+  public
+    function Add(A, B: Integer): Integer;
+    function Subtract(A, B: Integer): Integer;
+  end;
+
+implementation
+
+function TCalc.Add(A, B: Integer): Integer;
+begin
+  Result := A +;
+end;
+
+function TCalc.Subtract(A, B: Integer): Integer;
+begin
+  Result := A - B;
+  if then
+      Result := 0;
+end;
+
+procedure Run;
+var
+  X: TCalc;
+begin
+  X := TCalc.Create;
+  WriteLn(X.Add(1, 2));
+  WriteLn(X.Subtract(5, 2));
+  X.Free;
+end;
+
+end.
