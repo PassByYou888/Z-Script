@@ -1,0 +1,19 @@
+unit s101;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TColor = (Red, Green, Blue);
+
+procedure Run;
+var
+  C: TColor;
+begin
+  C := 3;
+end.
+
+end.
