@@ -1,0 +1,23 @@
+unit ex01;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  s: string;
+begin
+  s := 'none';
+  try
+    raise Exception.Create('boom');
+  except
+    on E: Exception do
+      s := 'caught:' + E.Message;
+  end;
+  WriteLn(s);
+end;
+
+end.
