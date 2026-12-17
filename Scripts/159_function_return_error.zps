@@ -1,0 +1,20 @@
+unit s159;
+
+interface
+
+function F: Byte;
+procedure Run;
+
+implementation
+
+function F: Byte;
+begin
+  Result := 300;
+end;
+
+procedure Run;
+begin
+  WriteLn(F());
+end;
+
+end.
