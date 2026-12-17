@@ -1,0 +1,33 @@
+unit s61;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: TIntArray;
+  I, S: Integer;
+begin
+  SetLength(A, 5);
+  for I := 0 to High(A) do
+      A[I] := I + 1;
+  S := 0;
+  for I := 0 to High(A) do
+      S := S + A[I];
+  WriteLn(S);
+  WriteLn(High(A));
+  SetLength(A, 2);
+  WriteLn(Length(A));
+  WriteLn(High(A));
+  SetLength(A, 0);
+  WriteLn(Length(A));
+  WriteLn(High(A));
+end;
+
+end.
