@@ -1,0 +1,61 @@
+unit probe6;
+
+interface
+
+type
+  TStrStack = array[0..15] of string;
+
+  TToken = record
+    Kind: Integer;
+    Op: string;
+  end;
+
+  TShunt = class
+  public
+    function PrecOf(const Op: string): Integer;
+    procedure Test;
+  end;
+
+procedure Run;
+
+implementation
+
+function TShunt.PrecOf(const Op: string): Integer;
+begin
+  WriteLn('  PrecOf got [' + Op + ']');
+  if (Op = '+') or (Op = '-') then
+      Result := 1
+  else if (Op = '*') or (Op = '/') or (Op = '%') then
+      Result := 2
+  else
+      Result := 0;
+end;
+
+procedure TShunt.Test;
+var
+  Ops: TStrStack;
+  Top: Integer;
+  Tok: TToken;
+begin
+  Ops[1] := '*';
+  Top := 1;
+  WriteLn('outside with: ' + IntToStr(PrecOf(Ops[1])));
+  Tok.Kind := 1;
+  Tok.Op := '+';
+  with Tok do
+    begin
+      WriteLn('inside with, arg=Ops[Top]: ' + IntToStr(PrecOf(Ops[Top])));
+      WriteLn('inside with, arg=field Op: ' + IntToStr(PrecOf(Op)));
+      WriteLn('inside with, arg=literal: ' + IntToStr(PrecOf('*')));
+    end;
+end;
+
+procedure Run;
+var
+  S: TShunt;
+begin
+  S := TShunt.Create;
+  S.Test;
+end;
+
+end.
