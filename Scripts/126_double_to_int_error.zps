@@ -1,0 +1,11 @@
+unit UDoubleToIntError;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  I: Integer;
+begin
+  I := 1.9;
+end;
+end.
