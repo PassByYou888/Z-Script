@@ -1,0 +1,19 @@
+unit s133;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Cardinal;
+begin
+  A := 0;
+  WriteLn(A);
+  A := 4294967295;
+  WriteLn(A);
+end;
+
+end.
