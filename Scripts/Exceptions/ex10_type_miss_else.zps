@@ -1,0 +1,21 @@
+unit ex10;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise Exception.Create('v');
+  except
+    on E: EDivByZero do
+      WriteLn('wrong handler');
+    else
+      WriteLn('else branch');
+  end;
+end;
+
+end.
