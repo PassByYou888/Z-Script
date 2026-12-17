@@ -1,0 +1,13 @@
+unit USetRangeError;
+interface
+procedure Run;
+implementation
+type
+  TFlag = set of 1..8;
+procedure Run;
+var
+  F: TFlag;
+begin
+  F := 9;
+end;
+end.
