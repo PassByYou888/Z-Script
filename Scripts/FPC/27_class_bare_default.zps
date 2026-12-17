@@ -1,0 +1,28 @@
+unit fpc_class_bare_default;
+
+interface
+
+type
+  TCalc = class
+    function Add(A: Integer; B: Integer = 2): Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+function TCalc.Add(A: Integer; B: Integer): Integer;
+begin
+  Result := A + B;
+end;
+
+procedure Run;
+var
+  C: TCalc;
+begin
+  C := TCalc.Create;
+  WriteLn(C.Add);
+  C.Free;
+end;
+
+end.
