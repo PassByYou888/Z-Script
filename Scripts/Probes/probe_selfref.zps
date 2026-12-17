@@ -1,0 +1,28 @@
+unit probe2;
+
+interface
+
+type
+  TNode = class
+  public
+    Key: Integer;
+    Next: TNode;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A, B: TNode;
+begin
+  A := TNode.Create;
+  B := TNode.Create;
+  A.Key := 1;
+  B.Key := 2;
+  A.Next := B;
+  WriteLn(A.Next.Key);
+end;
+
+end.
