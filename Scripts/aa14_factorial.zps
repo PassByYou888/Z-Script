@@ -1,0 +1,27 @@
+unit aa14;
+
+interface
+
+function Factorial(N: Integer): Int64;
+procedure Run;
+
+implementation
+
+function Factorial(N: Integer): Int64;
+var
+  I: Integer;
+  F: Int64;
+begin
+  F := 1;
+  for I := 2 to N do
+    F := F * I;
+  Result := F;
+end;
+
+procedure Run;
+begin
+  WriteLn(Factorial(20));
+  WriteLn(Factorial(10));
+end;
+
+end.
