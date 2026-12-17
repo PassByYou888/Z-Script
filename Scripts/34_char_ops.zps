@@ -1,0 +1,17 @@
+unit s34;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn(Chr(65));
+  WriteLn(Ord('Z'));
+  WriteLn(Chr(Ord('A') + 2));
+  WriteLn(Ord('a'));
+end;
+
+end.
