@@ -1,0 +1,30 @@
+unit fpc_openvar;
+
+interface
+
+procedure Fill(var A: array of Integer);
+procedure Run;
+
+implementation
+
+procedure Fill(var A: array of Integer);
+begin
+  A[0] := 99;
+end;
+
+procedure Run;
+var
+  D: array of Integer;
+  S: array[0..2] of Integer;
+begin
+  SetLength(D, 2);
+  D[0] := 1;
+  Fill(D);
+  WriteLn(D[0]);
+
+  S[0] := 1;
+  Fill(S);
+  WriteLn(S[0]);
+end;
+
+end.
