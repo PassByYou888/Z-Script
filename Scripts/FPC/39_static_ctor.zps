@@ -1,0 +1,18 @@
+unit fpc_static_ctor;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  S: array[0..2] of Integer;
+begin
+  S := [1, 2, 3];
+  WriteLn(Length(S));
+  WriteLn(S[0] + S[2]);
+end;
+
+end.
