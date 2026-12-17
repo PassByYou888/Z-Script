@@ -1,0 +1,52 @@
+unit aa10;
+
+interface
+
+type
+  TGrid = array of array of Integer;
+
+function Min3(A, B, C: Integer): Integer;
+function Distance(const A, B: string): Integer;
+procedure Run;
+
+implementation
+
+function Min3(A, B, C: Integer): Integer;
+begin
+  Result := A;
+  if B < Result then
+    Result := B;
+  if C < Result then
+    Result := C;
+end;
+
+function Distance(const A, B: string): Integer;
+var
+  D: TGrid;
+  I, J, Cost: Integer;
+begin
+  SetLength(D, Length(A) + 1, Length(B) + 1);
+  for I := 0 to Length(A) do
+    D[I][0] := I;
+  for J := 0 to Length(B) do
+    D[0][J] := J;
+  for I := 1 to Length(A) do
+    for J := 1 to Length(B) do
+      begin
+        if A[I] = B[J] then
+          Cost := 0
+        else
+          Cost := 1;
+        D[I][J] := Min3(D[I - 1][J] + 1, D[I][J - 1] + 1,
+          D[I - 1][J - 1] + Cost);
+      end;
+  Result := D[Length(A)][Length(B)];
+end;
+
+procedure Run;
+begin
+  WriteLn(Distance('kitten', 'sitting'));
+  WriteLn(Distance('flaw', 'lawn'));
+end;
+
+end.
