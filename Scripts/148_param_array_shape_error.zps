@@ -1,0 +1,25 @@
+unit s148;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure Show(A: TIntArray);
+procedure Run;
+
+implementation
+
+procedure Show(A: TIntArray);
+begin
+  WriteLn(Length(A));
+end;
+
+procedure Run;
+var
+  A: array[1..2] of Integer;
+begin
+  Show(A);
+end;
+
+end.
