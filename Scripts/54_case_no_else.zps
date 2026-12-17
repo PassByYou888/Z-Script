@@ -1,0 +1,20 @@
+unit s54;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  X: Integer;
+begin
+  X := 9;
+  case X of
+    1: WriteLn('one');
+  end;
+  WriteLn('after');
+end;
+
+end.
