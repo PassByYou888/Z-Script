@@ -1,0 +1,28 @@
+unit fpc_record_default;
+
+interface
+
+type
+  TPoint = record
+    X: Integer;
+    procedure SetX(A: Integer = 5);
+  end;
+
+procedure Run;
+
+implementation
+
+procedure TPoint.SetX(A: Integer);
+begin
+  X := A;
+end;
+
+procedure Run;
+var
+  P: TPoint;
+begin
+  P.SetX;
+  WriteLn(P.X);
+end;
+
+end.
