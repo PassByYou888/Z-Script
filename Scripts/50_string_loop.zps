@@ -1,0 +1,21 @@
+unit s50;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  I: Integer;
+  S: string;
+begin
+  S := '';
+  for I := 1 to 3 do
+      S := S + IntToStr(I) + '-';
+  WriteLn(S);
+  WriteLn(Length(S));
+end;
+
+end.
