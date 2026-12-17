@@ -1,0 +1,22 @@
+unit s51;
+
+interface
+
+procedure Ping;
+
+procedure Run;
+
+implementation
+
+procedure Ping;
+begin
+  WriteLn('ping');
+end;
+
+procedure Run;
+begin
+  Ping;
+  WriteLn('done');
+end;
+
+end.
