@@ -1,0 +1,31 @@
+unit fpc_default_enum;
+
+interface
+
+type
+  TColor = (Red, Green, Blue);
+
+function Pick(C: TColor = Green): TColor;
+function PickName(S: string = 'ok'): string;
+
+procedure Run;
+
+implementation
+
+function Pick(C: TColor = Green): TColor;
+begin
+  Result := C;
+end;
+
+function PickName(S: string = 'ok'): string;
+begin
+  Result := S;
+end;
+
+procedure Run;
+begin
+  WriteLn(Ord(Pick()));
+  WriteLn(PickName);
+end;
+
+end.
