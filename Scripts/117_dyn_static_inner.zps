@@ -1,0 +1,17 @@
+unit UDynStaticInner;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  A: array of array[1..2] of Integer;
+begin
+  SetLength(A, 3);
+  A[0][1] := 1;
+  A[2][2] := 5;
+  WriteLn(A[0][1]);
+  WriteLn(A[2][2]);
+  WriteLn(Length(A));
+  WriteLn(Length(A[0]));
+end;
+end.
