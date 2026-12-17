@@ -1,0 +1,19 @@
+unit s72;
+
+interface
+
+procedure Run;
+
+implementation
+
+type
+  TIntArray = array of Integer;
+
+procedure Run;
+var
+  A: TIntArray;
+begin
+  SetLength(A, -1);
+end;
+
+end.
