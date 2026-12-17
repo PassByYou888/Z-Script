@@ -1,0 +1,23 @@
+unit aa39;
+
+interface
+
+function Down(N: Integer): Integer;
+procedure Run;
+
+implementation
+
+function Down(N: Integer): Integer;
+begin
+  if N <= 0 then
+      Result := 0
+  else
+      Result := Down(N - 1) + 1;
+end;
+
+procedure Run;
+begin
+  WriteLn(Down(1000));
+end;
+
+end.
