@@ -1,0 +1,29 @@
+unit fpc_constref;
+
+interface
+
+type
+  TBox = record
+    Value: Integer;
+  end;
+
+procedure Show(constref B: TBox; constref Label_: string);
+
+procedure Run;
+
+implementation
+
+procedure Show(constref B: TBox; constref Label_: string);
+begin
+  WriteLn(Label_, '=', B.Value);
+end;
+
+procedure Run;
+var
+  B: TBox;
+begin
+  B.Value := 42;
+  Show(B, 'box');
+end;
+
+end.
