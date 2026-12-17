@@ -1,0 +1,38 @@
+unit aa08;
+
+interface
+
+function IsPalindrome(const S: string): Boolean;
+procedure Run;
+
+implementation
+
+function IsPalindrome(const S: string): Boolean;
+var
+  I, J: Integer;
+begin
+  I := 1;
+  J := Length(S);
+  Result := True;
+  while (I < J) and (S[I] = S[J]) do
+    begin
+      Inc(I);
+      Dec(J);
+    end;
+  if I < J then
+    Result := False;
+end;
+
+procedure Run;
+begin
+  if IsPalindrome('racecar') then
+    WriteLn('yes')
+  else
+    WriteLn('no');
+  if IsPalindrome('abca') then
+    WriteLn('yes')
+  else
+    WriteLn('no');
+end;
+
+end.
