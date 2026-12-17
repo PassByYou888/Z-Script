@@ -1,0 +1,69 @@
+unit aa30;
+
+interface
+
+type
+  TIntArray = array of Integer;
+
+procedure MergeSort(var A: TIntArray; L, R: Integer);
+procedure Run;
+
+implementation
+
+procedure MergeSort(var A: TIntArray; L, R: Integer);
+var
+  M, I, J, K: Integer;
+  T: TIntArray;
+begin
+  if L >= R then Exit;
+  M := (L + R) div 2;
+  MergeSort(A, L, M);
+  MergeSort(A, M + 1, R);
+  SetLength(T, R - L + 1);
+  I := L;
+  J := M + 1;
+  K := 0;
+  while (I <= M) and (J <= R) do
+    begin
+      if A[I] <= A[J] then
+        begin
+          T[K] := A[I];
+          I := I + 1;
+        end
+      else
+        begin
+          T[K] := A[J];
+          J := J + 1;
+        end;
+      K := K + 1;
+    end;
+  while I <= M do
+    begin
+      T[K] := A[I];
+      I := I + 1;
+      K := K + 1;
+    end;
+  while J <= R do
+    begin
+      T[K] := A[J];
+      J := J + 1;
+      K := K + 1;
+    end;
+  for I := 0 to High(T) do
+    A[L + I] := T[I];
+end;
+
+procedure Run;
+var
+  A: TIntArray;
+  I: Integer;
+begin
+  SetLength(A, 9);
+  A[0] := 9; A[1] := 4; A[2] := 7; A[3] := 1; A[4] := 3;
+  A[5] := 8; A[6] := 6; A[7] := 2; A[8] := 5;
+  MergeSort(A, 0, High(A));
+  for I := 0 to High(A) do
+    WriteLn(A[I]);
+end;
+
+end.
