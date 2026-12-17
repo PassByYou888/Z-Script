@@ -1,0 +1,29 @@
+unit dbg2;
+
+interface
+
+implementation
+
+procedure Boom;
+begin
+  raise Exception.Create('second');
+end;
+
+procedure Run;
+begin
+  WriteLn('start');
+  try
+    Boom;
+    WriteLn('not reached');
+  except
+    on F: Exception do
+      begin
+        WriteLn('caught');
+        WriteLn(F.ClassName);
+        WriteLn(F.Message);
+      end;
+  end;
+  WriteLn('done');
+end;
+
+end.
