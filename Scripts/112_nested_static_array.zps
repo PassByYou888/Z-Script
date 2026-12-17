@@ -1,0 +1,20 @@
+unit UNestedStatic;
+interface
+procedure Run;
+implementation
+procedure Run;
+var
+  G: array[1..2] of array[1..3] of Integer;
+  I, J: Integer;
+begin
+  for I := 1 to 2 do
+    for J := 1 to 3 do
+      G[I][J] := I * 10 + J;
+  WriteLn(G[1][2]);
+  WriteLn(G[2][3]);
+  WriteLn(Length(G));
+  WriteLn(Length(G[1]));
+  G[2][2] := 99;
+  WriteLn(G[2][2]);
+end;
+end.
