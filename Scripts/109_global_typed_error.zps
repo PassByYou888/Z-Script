@@ -1,0 +1,17 @@
+unit s109;
+
+interface
+
+var
+  G: Byte;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  G := 300;
+end.
+
+end.
