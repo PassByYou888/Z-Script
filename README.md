@@ -1,6 +1,6 @@
 # Z-Script
 
-> 语言切换：[English README](README_en.md) ｜ [构建文档（中文）](BUILD.md) ｜ [Build Guide (English)](BUILD_en.md)
+> 语言切换：[English README](README_en.md) ｜ [使用指南（中文）](USAGE.md) ｜ [Usage Guide (English)](USAGE_en.md) ｜ [构建文档（中文）](BUILD.md) ｜ [Build Guide (English)](BUILD_en.md)
 
 **Z 库家族的 Pascal 脚本引擎：完整的 Pascal 语言实现，内置词法 / 语法 / 符号表 / 字节码 / 解释执行，附带脚本编辑器、包装器生成器和 300+ 可直接运行的脚本样例。MIT。**
 
@@ -17,8 +17,9 @@
 1. **[这是什么](#这是什么)** — Z-Script 到底包含什么，能做什么
 2. **[仓库结构](#仓库结构)** — 每个目录放的是什么
 3. **[快速开始](#快速开始)** — 用 Z-PasMake（`pmmake`）生成 `.lpi` / `.dproj`
-4. **[构建文档](BUILD.md)** — 环境下载、依赖、安装和逐行编译命令
-5. **[脚本样例](#脚本样例)** — `.zps` 脚本库和演示程序
+4. **[使用指南](USAGE.md)** — 分层阅读路径、核心概念、中间代码生成与按场景操作
+5. **[构建文档](BUILD.md)** — 环境下载、依赖、安装和逐行编译命令
+6. **[脚本样例](#脚本样例)** — `.zps` 脚本库和演示程序
 
 ---
 
@@ -89,6 +90,19 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ---
 
+## 使用指南
+
+使用脚本引擎的核心工作是**把 `.zps` 编译成中间代码（bytecode）再由宿主执行**。完整的分层使用文档在 [USAGE.md](USAGE.md)（英文：[USAGE_en.md](USAGE_en.md)），按主题入口：
+
+- **核心：生成中间代码与最小宿主** → [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md)（English: [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md)）
+- **宿主接入与工具** → [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md)（English: [docs/en/02_host_integration.md](docs/en/02_host_integration.md)）
+- **平台与 CPU 兼容（桌面/服务器/手机/物联网）** → [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md)（English: [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md)）
+- **按使用场景引导** → [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md)（English: [docs/en/04_scenarios.md](docs/en/04_scenarios.md)）
+
+> 重要边界：当前中间代码只存在于宿主进程内存中，**没有磁盘字节码格式**；跨平台分发的是 `.zps` 源码 + 各平台宿主，由目标平台本地生成中间代码并执行。
+
+---
+
 ## 脚本样例
 
 - `Scripts/` 顶层和子目录包含 **299 个 `.zps`** 脚本，`cases.txt` 是统一回归用例表（215 行）；
@@ -103,6 +117,11 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 | 文档 | 内容 |
 |---|---|
 | [README_en.md](README_en.md) | English README |
+| [USAGE.md](USAGE.md) / [USAGE_en.md](USAGE_en.md) | 中文 / English 使用指南总览（分层阅读地图） |
+| [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md) / [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md) | 核心：生成中间代码与最小宿主（中文 / English） |
+| [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md) / [docs/en/02_host_integration.md](docs/en/02_host_integration.md) | 宿主接入、ShimGen、多单元、线程、工具（中文 / English） |
+| [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) / [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) | 平台与 CPU 兼容、已验证矩阵、移植清单（中文 / English） |
+| [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) / [docs/en/04_scenarios.md](docs/en/04_scenarios.md) | 按使用场景引导（中文 / English） |
 | [BUILD.md](BUILD.md) | 中文构建文档：环境下载、安装、依赖、生成 `.lpi`/`.dproj` 与编译命令 |
 | [BUILD_en.md](BUILD_en.md) | English build guide |
 | [ScriptEditor/README.md](ScriptEditor/README.md) | 脚本 IDE 的界面与命令行用法 |
@@ -113,7 +132,8 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ## 项目状态与边界
 
-- 目标平台：Windows 10/11 x64；
+- 已验证工具链：Windows 10/11 x64（Lazarus/FPC 与 Delphi）；Linux x86_64 的 FPC CLI/引擎已通过回归验证；手机（Android/iOS）、物联网/嵌入式、macOS 及其他 CPU 属于源码可移植范围，发布前需按 [移植清单](docs/zh/03_platform_and_cpu.md#6-移植-新平台验证清单) 在目标平台实测；
+- 引擎核心为纯 Pascal、不生成目标机器码，但中间代码 `TZPSBytecodeProgram` 目前只存在于内存，没有磁盘字节码格式，不能跨进程/跨平台拷贝；
 - 仓库交付的是源码与工程生成脚本，不包含第三方编译器的预编译包；
 - 引擎支持树遍历和字节码两种执行后端，两者在少量高级语义上可能存在差异（以实际运行结果为准）；
 - 脚本样例用于展示调用方式与回归用例，不是完整的生产应用框架。
