@@ -1,0 +1,14 @@
+unit ex06;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  raise Exception.Create('uncaught boom');
+end;
+
+end.
