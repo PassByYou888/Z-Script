@@ -1,0 +1,97 @@
+{ Guide 05: classes, properties, inheritance and class members.
+  Expected output:
+    C=c value=7 twice=14
+    C set=10
+    D=d=5/11
+    created=2
+    and again=3 }
+
+unit g05_classes;
+
+interface
+
+type
+  TCounter = class
+  private
+    FValue: Integer;
+    FName: string;
+  public
+    constructor Create(AValue: Integer; const AName: string);
+    procedure Add(N: Integer);
+    function Twice: Integer; virtual;
+    property Value: Integer read FValue write FValue;
+    property Name: string read FName write FName;
+  end;
+
+  TDoubleCounter = class(TCounter)
+  public
+    function Twice: Integer; override;
+    function Describe: string;
+  end;
+
+  TRegistry = class
+  class var Count: Integer;
+    class function Bump: Integer;
+  end;
+
+procedure Run;
+
+implementation
+
+constructor TCounter.Create(AValue: Integer; const AName: string);
+begin
+  FValue := AValue;
+  FName := AName;
+  TRegistry.Bump;
+end;
+
+procedure TCounter.Add(N: Integer);
+begin
+  FValue := FValue + N;
+end;
+
+function TCounter.Twice: Integer;
+begin
+  Result := FValue * 2;
+end;
+
+function TDoubleCounter.Twice: Integer;
+begin
+  Result := inherited Twice + 1;
+end;
+
+{ Inside a method a zero-argument call to another method must be qualified:
+  bare "Twice" resolves to nothing. Use Self.Twice or Twice(). }
+
+function TDoubleCounter.Describe: string;
+begin
+  Result := FName + '=' + IntToStr(FValue) + '/' + IntToStr(Self.Twice);
+end;
+
+class function TRegistry.Bump: Integer;
+begin
+  Count := Count + 1;
+  Result := Count;
+end;
+
+procedure Run;
+var
+  C: TCounter;
+  D: TDoubleCounter;
+begin
+  C := TCounter.Create(5, 'c');
+  C.Add(2);
+  WriteLn('C=' + C.Name + ' value=' + IntToStr(C.Value) + ' twice=' + IntToStr(C.Twice));
+  C.Value := 10;
+  WriteLn('C set=' + IntToStr(C.Value));
+
+  D := TDoubleCounter.Create(5, 'd');
+  WriteLn('D=' + D.Describe);
+  D.Free;
+  C.Free;
+
+  WriteLn('created=' + IntToStr(TRegistry.Count));
+  WriteLn('and again=' + IntToStr(TRegistry.Bump));
+end;
+
+end.
