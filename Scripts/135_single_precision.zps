@@ -1,0 +1,19 @@
+unit s135;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A: Single;
+begin
+  A := 1.25;
+  WriteLn(A = 1.25);
+  A := 0.1;
+  WriteLn(A = 0.1);
+end;
+
+end.
