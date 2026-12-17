@@ -1,0 +1,33 @@
+unit s107;
+
+interface
+
+type
+  TInner = record
+    N: Integer;
+    S: string;
+  end;
+
+  TOuter = record
+    A: array of TInner;
+  end;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  R: TOuter;
+begin
+  SetLength(R.A, 2);
+  R.A[0].N := 10;
+  R.A[0].S := 'a';
+  R.A[1].N := 20;
+  R.A[1].S := 'b';
+  WriteLn(R.A[0].N);
+  WriteLn(R.A[1].S);
+  WriteLn(Length(R.A));
+end.
+
+end.
