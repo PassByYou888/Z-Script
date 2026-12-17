@@ -1,0 +1,40 @@
+unit aa06;
+
+interface
+
+type
+  TGrid = array of array of Integer;
+
+procedure Run;
+
+implementation
+
+procedure Run;
+var
+  A, B, C: TGrid;
+  I, J, K: Integer;
+begin
+  SetLength(A, 2, 2);
+  SetLength(B, 2, 2);
+  SetLength(C, 2, 2);
+  A[0][0] := 1;
+  A[0][1] := 2;
+  A[1][0] := 3;
+  A[1][1] := 4;
+  B[0][0] := 5;
+  B[0][1] := 6;
+  B[1][0] := 7;
+  B[1][1] := 8;
+  for I := 0 to 1 do
+    for J := 0 to 1 do
+      begin
+        C[I][J] := 0;
+        for K := 0 to 1 do
+          C[I][J] := C[I][J] + A[I][K] * B[K][J];
+      end;
+  for I := 0 to 1 do
+    for J := 0 to 1 do
+      WriteLn(C[I][J]);
+end;
+
+end.
