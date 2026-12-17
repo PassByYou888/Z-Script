@@ -1,0 +1,18 @@
+unit ex15;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  try
+    raise Exception.Create('ff');
+  finally
+    WriteLn('fin2');
+  end;
+end;
+
+end.
