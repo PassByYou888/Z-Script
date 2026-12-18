@@ -1,0 +1,285 @@
+# Z-Script
+
+> Z-Script is a complete Object Pascal script engine implemented in pure Pascal. It provides lexing, parsing, AST, symbol tables, a type system, a tree-walking interpreter, and an optional stack-based bytecode compiler plus virtual machine. It targets Delphi and Lazarus/Free Pascal, ships a VCL/LCL script IDE, a host-wrapper generator (ShimGen), and 326 runnable `.zps` script samples. The core workflow is to compile `.zps` source into in-memory intermediate code (`TZPSBytecodeProgram`) and execute it in a host-embedded VM. Platform and CPU differences are handled by compiling the same engine and host source with the target Pascal toolchain. MIT licensed.
+>
+> Z-Script 是纯 Pascal 实现的完整 Object Pascal 脚本引擎，内置词法分析、语法分析、AST、符号表、类型系统、树遍历解释器和可选的栈式字节码编译器 / 虚拟机，支持 Delphi 与 Lazarus/Free Pascal，附带 VCL/LCL 脚本编辑器、宿主包装器生成器 ShimGen 和 326 个可运行 `.zps` 示例。核心工作是把 `.zps` 编译为宿主进程内的中间代码（`TZPSBytecodeProgram`）再执行；跨平台、跨 CPU 通过各目标平台的 Pascal 工具链重编译同一份引擎和宿主源码实现。MIT 许可。
+
+## Key facts
+
+- Repository: https://github.com/PassByYou888/Z-Script
+- License: MIT (`LICENSE`)
+- Implementation language: Object Pascal (pure Pascal; the engine does not emit target machine code)
+- Primary script suffix: `.zps` (do not use the legacy `.script` suffix)
+- Supported host toolchains: Lazarus/FPC and Delphi
+- Verified toolchains: Windows 10/11 x64 with Lazarus 4.8 + FPC 3.2.2 and Delphi 13 (compiler 37.0); Linux x86_64 FPC CLI/engine regression verified
+- Core source is self-contained in `src/`: engine units (`ZS.PascalScript.*`), Z base units (`ZS.*`), `ZS.Define.inc`, and required MD5 object files
+- Public API type names remain `TZPascalScriptEngine`, `TZPSBytecodeProgram`, `TZPSVirtualMachine`, `TZPSArgs`, `TZPSValue`; exported support units use the `ZS.*` prefix
+- Sample scale: 326 `.zps` files in total, 299 under `Scripts/`, 21 `.lpi`, 21 `.dproj`
+- Project files are generated, not hand-maintained: `zscript.pms` + Z-PasMake (`pmmake.exe`) generates all `.lpi` and `.dproj`
+- Repository root does not ship `make.cmd` and does not include prebuilt compiler binaries
+- No hosted CI workflow is shipped; verification is local via the sample scripts, `Scripts/cases.txt`, and demo projects
+- LLM entry point: this file (`llms.txt`)
+
+## Positioning
+
+Z-Script is not a small expression evaluator. It is a full script runtime for embedding Object Pascal automation, plug-ins, rules, configuration logic, teaching demos, and host-controlled applications into Pascal programs.
+
+The defining design choice is separation of concerns:
+
+- The script engine owns language semantics: parsing, symbols, types, evaluation, classes/records, generics, exceptions, units, and execution.
+- The host program owns platform capabilities: files, network, UI, databases, devices, timers, threads, permissions, and application APIs.
+- The target compiler (FPC/Lazarus or Delphi) owns native code generation for the host binary. Z-Script itself emits bytecode opcodes, not x86/ARM machine code.
+
+The canonical pipeline is:
+
+```text
+.zps source
+  -> CheckSyntax (optional static preflight)
+  -> Load (parse script, resolve uses, build symbols/scopes)
+  -> CompileBytecode (generate TZPSBytecodeProgram + VM)
+  -> BytecodeProgram.Dump / Count / InstructionCount (optional inspection)
+  -> Run (execute entry point)
+  -> OutputText / GetGlobal / LastError
+```
+
+## Core capabilities
+
+- Complete Object Pascal-style script language: units, `interface`/`implementation`, variables, constants, procedures, functions, classes, records, generics, exceptions, arrays, and control flow
+- Two execution backends:
+  - `ebTreeWalk` (default): interpreter walks the AST directly; semantic baseline; debugger and stepping are based on it
+  - `ebBytecode`: compiles core statements/expressions to stack opcodes executed by `TZPSVirtualMachine`; complex constructs may fall back to tree-walk evaluation
+- Explicit bytecode compilation via `Engine.CompileBytecode`, with `Count`, `InstructionCount`, and `Dump` for inspection
+- Script unit resolution through `uses`, unit search paths (`AddUnitSearchPath`), unit aliases (`AddUnitAlias`), and strict resolution (`StrictUnitResolution`)
+- Host integration:
+  - Global values: `SetGlobal`, `GetGlobal`
+  - Host functions: `RegisterFunction`
+  - Host classes/records: ShimGen-generated Pascal wrappers compiled into the host, then `RegisterHostModule`
+  - Output capture (`OutputText`, `OnOutput`) and structured errors (`LastError`, `LastUnitError`, `LastResolvedUnitFile`)
+  - Static syntax preflight (`CheckSyntax`) that does not disturb the currently loaded script
+- Threading model: one `TZPascalScriptEngine` per thread; cooperative cancellation via `AbortRequested`; do not share an engine across threads
+- Debugger interface, symbol database, SynEdit-based script IDE, and ShimGen host-wrapper generator
+- 326 runnable `.zps` samples covering language features, algorithms, error cases, debugger use, threading, bytecode, and larger programs
+
+## Language and execution model
+
+A script is a Pascal unit and normally exposes `procedure Run;`:
+
+```pascal
+unit Hello;
+
+interface
+
+procedure Run;
+
+implementation
+
+procedure Run;
+begin
+  WriteLn('Hello, PascalScript');
+end;
+
+end.
+```
+
+`Engine.Run('Run')` looks for `Run`; if absent, the engine can synthesize a top-level main block or use `initialization` / `finalization` blocks.
+
+### Minimal host API flow
+
+```pascal
+uses
+  SysUtils, Variants,
+  ZS.Core, ZS.PascalScript.Engine, ZS.PascalScript.Native,
+  ZS.PascalScript.Bytecode;
+
+Engine := TZPascalScriptEngine.Create;
+try
+  Engine.SetGlobal('Seed', 20);
+  Engine.RegisterFunction('HostAdd', [zvInteger, zvInteger], zvInteger, Api.Add);
+
+  if not Engine.CheckSyntax(Source, Report) then
+    // Report contains line/column diagnostics
+
+  Engine.ExecutionBackend := ebBytecode;
+  if not Engine.Load(Source) then
+    // Engine.LastError
+  if not Engine.CompileBytecode then
+    // Engine.LastError
+  WriteLn(Engine.BytecodeProgram.Dump);
+  if not Engine.Run('Run') then
+    // Engine.LastError
+  Write(Engine.OutputText);
+finally
+  Engine.Free;
+end;
+```
+
+Add the repository's `src` directory to the host project search path using a relative path (for example `..\Z-Script\src`). Do not require a machine-specific absolute path or an external Z library installation.
+
+### Important semantic boundaries
+
+1. **Intermediate code is in-memory only.** `TZPSBytecodeProgram` holds AST pointers and has no save/load API or `.zbc`/`.zbin` disk format. `Dump` is human-readable text and cannot be loaded back. Re-`Load` invalidates the old bytecode program and VM and requires recompilation.
+2. **Cross-platform distribution means `.zps` source plus per-platform hosts.** Ship the same `.zps` files and host/wrapper source; rebuild the host with the target FPC or Delphi toolchain; generate intermediate code on the target platform.
+3. **Tree-walk is the semantic baseline.** The bytecode backend is the newer optional path; some complex statements fall back to tree walking, and host-array `var`/`out` write-back and similar edge cases can differ. Compare both backends on critical scripts and tune `MaxSteps` per backend.
+4. **ShimGen wrappers are compile-time artifacts.** Generated wrapper units must be compiled into the host; they are not dynamically loaded at runtime.
+5. **Platform capabilities belong to the host.** Scripts do not call OS APIs directly. File, network, serial, GPIO, database, GUI, and timer access must be exposed by the host or a registered wrapper.
+
+## Platform and CPU support
+
+| Target | Status | Notes |
+|---|---|---|
+| Windows x64 | Verified | FPC 3.2.2 / Lazarus 4.8 and Delphi 13 (compiler 37.0); all tools and demos built; host, bytecode, and execution tested |
+| Linux x86_64 | Verified (CLI/engine) | FPC 3.2.2: CLI artifacts, 215 official cases + 26 extra cases, large scripts, ShimGen, HostDemo, bytecode smoke tests; Linux GUI not built in the verification environment |
+| macOS | Source-level portability, not tested here | Conditional branches exist in `ZS.Define.inc`; validate on target with the porting checklist |
+| Android / iOS | Architecturally portable, not tested here | Core has no GUI dependency; compile a mobile host app with Delphi or FPC and validate threading, memory, storage, and store compliance |
+| IoT / embedded | Architecturally portable, not tested here | Depends on target Pascal compiler/runtime and a trimmed Z base library; evaluate RAM/ROM and disable unneeded features |
+| Other CPUs (ARM, ARM64, etc.) | Toolchain-dependent | Engine emits fixed Pascal opcodes, not CPU instructions; full verification in this repository is x86_64; validate other CPUs with the porting checklist |
+
+Architecture reasons for portability:
+
+- The engine is an interpreter + stack VM, with no JIT and no native script code generation.
+- `ZS.PascalScript.*` depends only on portable RTL units and Z base units such as `SysUtils`, `Classes`, `Variants`, `ZS.Core`, and `ZS.PascalStrings`.
+- `ZS.PascalScript.Native` has no OS-specific code.
+- Core engine does not depend on LCL, VCL, SynEdit, or FireMonkey; GUI tools are separate desktop programs.
+- `ZS.Define.inc` handles FPC/Delphi, Windows/Linux/OSX/Android/iOS branches, endianness, and CPU-family defines.
+
+Do not present source-level portability as device-verified support. Before claiming a new platform, run the checklist in `docs/en/03_platform_and_cpu.md` (or `docs/zh/03_platform_and_cpu.md`) on the target and record results.
+
+## Quick start
+
+Prerequisites: Z-PasMake (`pmmake.exe`) to regenerate project files; Lazarus/FPC and/or Delphi + MSBuild to compile. Full details, download links, and line-by-line commands are in `BUILD.md` and `BUILD_en.md`.
+
+Shortest project-generation flow (run in `cmd.exe`, not PowerShell):
+
+```bat
+cd /d D:\git\Z-Script
+set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+"%PM%" --doctor
+"%PM%" zscript.pms --dry-run
+"%PM%" zscript.pms
+```
+
+Expected summary:
+
+```text
+projects=42 dproj=21 lpi=21 failed=0 warnings=0
+```
+
+This writes 21 `.lpi` files and 21 `.dproj` files. After generation you can open them in Lazarus/Delphi, or follow `BUILD.md` sections 6-8 for command-line builds with `lazbuild.exe` and `msbuild.exe`. Build intermediates/executables go under `C:\Temp\Z-Script`, keeping the source tree clean.
+
+Do not hand-edit generated `.lpi`/`.dproj` files to use absolute paths. Modify `zscript.pms` or source structure, then regenerate with `pmmake.exe`.
+
+## Dependencies
+
+- `src/` is self-contained: no external Z library and no global Delphi Library Path or Lazarus unit path configuration is needed.
+- Z-PasMake (`pmmake.exe`) is needed only to generate or regenerate `.lpi`/`.dproj`:
+  - Project: https://github.com/PassByYou888/Z-PasMake
+  - Recommended prebuilt Windows x64 package: https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1
+  - Or build from source following its `BUILD.md` using Lazarus/FPC.
+- Lazarus + FPC:
+  - Lazarus 4.x + FPC 3.2.2 (verified with Lazarus 4.8 + FPC 3.2.2)
+  - Downloads: https://www.lazarus-ide.org/index.php?page=downloads and https://www.freepascal.org/download.html
+  - LCL and SynEdit are required for the GUI tools; SynEdit ships with a standard Lazarus install.
+- Delphi + MSBuild:
+  - Delphi 10.3+ (verified with Delphi 13 / compiler 37.0)
+  - Delphi: https://www.embarcadero.com/products/delphi
+  - MSBuild / Build Tools: https://visualstudio.microsoft.com/visual-cpp-build-tools/
+  - Enter the Delphi environment with `rsvars.bat` before invoking `msbuild`.
+- Only Lazarus or only Delphi is required if you build only that side; generating project files only still requires `pmmake.exe`.
+
+## Repository map
+
+| Path | Contents |
+|---|---|
+| `src/` | Self-contained core: `ZS.PascalScript.*` engine/parser/runtime/bytecode/debugger/unit-resolver/wrapper-gen units, `ZS.*` base library units, `ZS.Define.inc`, `ZS.MD5_32.obj`, `ZS.MD5_64.obj` |
+| `ScriptEditor/` | Script IDE: Lazarus (LCL + SynEdit) and Delphi (VCL) versions |
+| `ShimGen/` | Host-wrapper generator GUI: Lazarus (LCL) and Delphi (VCL) versions |
+| `Demo_Dev/` | Shared console/toolchain example (`ToolchainDemo`), `LanguageGuide`, `LargePrograms`, and related `.zps` scripts |
+| `Demo_FPC/` | 18 Lazarus/FPC GUI demo projects, including backends, threading, bytecode inspector |
+| `Demo_Delphi/` | 18 Delphi/VCL GUI demo projects |
+| `Scripts/` | 299 `.zps` script samples plus `cases.txt` regression case table (215 lines) |
+| `docs/zh/`, `docs/en/` | Four-part layered user guides in Chinese and English |
+| `zscript.pms` | Z-PasMake project description that generates every `.lpi` and `.dproj` in the repository |
+| `README.md`, `README_en.md` | Chinese / English project overview |
+| `USAGE.md`, `USAGE_en.md` | Chinese / English layered usage index and 5-minute walkthrough |
+| `BUILD.md`, `BUILD_en.md` | Chinese / English environment, dependency, generation, and compilation guide |
+| `llms.txt` | LLM-optimized repository summary (this file) |
+
+Key source units for LLM navigation:
+
+- `src/ZS.PascalScript.Engine.pas` — `TZPascalScriptEngine`, high-level load/compile/run API
+- `src/ZS.PascalScript.Bytecode.pas` — `TZPSBytecodeProgram`, `TZPSVirtualMachine`, compiler/VM
+- `src/ZS.PascalScript.Runtime.pas` — runtime values, interpreter, execution support
+- `src/ZS.PascalScript.Native.pas` — portable host integration layer
+- `src/ZS.PascalScript.Parsing.pas`, `Syntax.pas`, `SyntaxCheck.pas` — parser, syntax tree, static checker
+- `src/ZS.PascalScript.UnitResolver.pas` — script unit search and alias resolution
+- `src/ZS.PascalScript.Debugger.pas` — debugger interface
+- `src/ZS.PascalScript.WrapperGen.pas`, `ShimGenBatch.pas`, `ShimGenCodeTool.pas` — wrapper generation
+- `src/ZS.PascalScript.SymbolDB.pas` — symbol index support
+- `src/ZS.PascalScript.Thread.pas` — thread-facing helpers
+
+## Toolchain and demos
+
+- `ScriptEditor/README.md` — script IDE features and command-line usage (run, breakpoints, stepping, symbol search)
+- `ShimGen/README.md` — host-wrapper generator workflow
+- `Demo_Dev/ToolchainDemo/README.md` — shared FPC/Lazarus/Delphi console example with `ToolchainDemo.zps`
+- `Demo_Dev/LanguageGuide/` — 7 language-feature scripts: variables, functions, control flow, arrays, classes, exceptions, threads
+- `Demo_Dev/LargePrograms/` — 7 larger examples: algorithms, data structures, generics, graph navigation, chatbot, TinyLang, etc.
+- `Demo_FPC/_006_PascalScript_Backends/` — tree-walk vs bytecode output and timing comparison
+- `Demo_FPC/_008_PascalScript_Threading/` — worker-thread execution and cooperative cancellation
+- `Demo_FPC/_014_PascalScript_Bytecode/` — graphical bytecode inspector: compile, dump, compare backends
+
+## Testing and verification
+
+There is no GitHub-hosted CI workflow in this repository. Local verification is driven by:
+
+- `Scripts/cases.txt` — 215-line regression case table
+- 299 scripts under `Scripts/` plus demos under `Demo_Dev/` and `Demo_FPC/` / `Demo_Delphi/`
+- Dual-backend comparisons where bytecode semantics matter
+- Platform porting checklist in `docs/en/03_platform_and_cpu.md` / `docs/zh/03_platform_and_cpu.md`
+
+For a change to the engine, compile all 21 Lazarus projects and/or all 21 Delphi projects, then run the sample suite on the affected backend(s). Keep build outputs outside the source tree (`C:\Temp\Z-Script` in the documented commands).
+
+## Not recommended for
+
+- Users expecting a single prebuilt binary or a persistent `.zbc` bytecode file that can be copied across platforms
+- Scripts that require direct OS/filesystem/network/device access without a host exposing those capabilities
+- Production workloads that depend on unverified edge semantics of the newer bytecode backend without dual-backend regression
+- Claiming Android, iOS, macOS, or embedded support without running the target-platform checklist
+- Hand-editing `.lpi`/`.dproj` or introducing absolute paths instead of updating `zscript.pms` and regenerating
+
+## Documentation map
+
+### Top-level entry points
+
+- `README.md` / `README_en.md`: project overview, repository structure, quick start, boundaries
+- `USAGE.md` / `USAGE_en.md`: layered reading map, core concept table, three hard boundaries, tool/sample map
+- `BUILD.md` / `BUILD_en.md`: environment download links, dependencies, project generation, line-by-line `lazbuild` / `msbuild` commands, troubleshooting
+- `llms.txt`: LLM-optimized summary (this file)
+
+### Core guides (Chinese / English)
+
+- `docs/zh/01_core_bytecode.md` / `docs/en/01_core_bytecode.md`: minimal `.zps`, complete tested host example, `CheckSyntax -> Load -> CompileBytecode -> Dump -> Run`, lifecycle, errors, backend selection
+- `docs/zh/02_host_integration.md` / `docs/en/02_host_integration.md`: globals, host functions, host classes with ShimGen, multi-unit resolution and callbacks/generics, threading and cancellation, resource limits, debugger, security boundaries
+- `docs/zh/03_platform_and_cpu.md` / `docs/en/03_platform_and_cpu.md`: portability architecture, verified vs source-portable matrix, distribution model, mobile/IoT notes, porting checklist, known gaps
+- `docs/zh/04_scenarios.md` / `docs/en/04_scenarios.md`: step-by-step guides for desktop tools/IDE, server/CLI/background services, mobile apps, IoT/embedded, cross-platform distribution, script authoring/regression, debugging, ShimGen wrapper integration
+
+### Component guides
+
+- `ScriptEditor/README.md`: script IDE
+- `ShimGen/README.md`: host-wrapper generator
+- `Demo_Dev/ToolchainDemo/README.md`: shared toolchain console demo
+
+## Links
+
+- GitHub: https://github.com/PassByYou888/Z-Script
+- Z-PasMake (project-file generator): https://github.com/PassByYou888/Z-PasMake
+- Z-PasMake v1.1 prebuilt package: https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1
+- Lazarus downloads: https://www.lazarus-ide.org/index.php?page=downloads
+- Free Pascal downloads: https://www.freepascal.org/download.html
+- Delphi: https://www.embarcadero.com/products/delphi
+- Visual Studio Build Tools (MSBuild): https://visualstudio.microsoft.com/visual-cpp-build-tools/
+- README: https://github.com/PassByYou888/Z-Script#readme
+
+## Keywords
+
+Z-Script, ZScript, Pascal script engine, Object Pascal, Delphi, Lazarus, Free Pascal, FPC, `.zps`, `.zps` scripts, bytecode, intermediate code, `TZPSBytecodeProgram`, `TZPSVirtualMachine`, `TZPascalScriptEngine`, tree-walk interpreter, AST, bytecode VM, `CompileBytecode`, `CheckSyntax`, `Load`, `Run`, `Dump`, host integration, `RegisterFunction`, `RegisterHostModule`, `SetGlobal`, `GetGlobal`, `AddUnitSearchPath`, `StrictUnitResolution`, ShimGen, wrapper generator, ScriptEditor, SynEdit, VCL, LCL, debugger, symbol database, unit resolver, generics, `ebTreeWalk`, `ebBytecode`, in-memory bytecode, no disk bytecode format, cross-platform distribution, source-portable, per-platform host, Z-PasMake, `pmmake`, `zscript.pms`, `.lpi`, `.dproj`, `lazbuild`, `msbuild`, Windows x64, Linux x86_64, macOS, Android, iOS, IoT, embedded, ARM, ARM64, 纯 Pascal 脚本引擎, 中间代码, 字节码, 虚拟机, 树遍历解释器, 宿主集成, 宿主包装器, 脚本编辑器, 跨平台, 跨 CPU, 桌面, 服务器, 手机, 物联网, 嵌入式, 326 `.zps` samples, 299 in `Scripts/`, 21 `.lpi`, 21 `.dproj`, MIT, no `make.cmd`, relative paths
