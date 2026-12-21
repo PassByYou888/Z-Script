@@ -8,13 +8,18 @@
 
 ## Start with this picture
 
-```text
-                   ┌──────────────────── Host program (compiled for target OS / CPU) ────────────────────┐
-.zps source ──CheckSyntax──▶ Load (parse / resolve uses) ──CompileBytecode──▶ intermediate code BytecodeProgram
-                                                                                  │
-                                           output / LastError ◀── Run / VM execute ◀──┘
-                                                                                  ▲
-                                                         host functions / host classes / globals / ShimGen wrappers
+```mermaid
+flowchart LR
+    subgraph H["Host program (compiled for target OS / CPU)"]
+        L["Load (parse / resolve uses)"]
+        VM["Run / VM execute"]
+        OUT["output / LastError"]
+    end
+    SRC[".zps source"] -->|CheckSyntax| L
+    L -->|CompileBytecode| BC["intermediate code BytecodeProgram"]
+    BC --> VM
+    HOST["host functions / host classes / globals / ShimGen wrappers"] --> VM
+    VM --> OUT
 ```
 
 - **`.zps` script**: plain-text Pascal source, with no x86/ARM machine code and no binding to a specific OS;

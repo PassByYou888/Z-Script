@@ -39,17 +39,23 @@ Z-Script 不是一个简单的表达式求值器，而是一套完整的 Object 
 
 ## 仓库结构
 
-| 路径 | 内容 |
-|---|---|
-| `src/` | 引擎核心单元、Z 基础库单元、`Z.Define.inc` 以及必要的预编译对象文件 |
-| `ScriptEditor/` | 脚本 IDE：Lazarus（LCL + SynEdit）与 Delphi（VCL）双版本 |
-| `ShimGen/` | 宿主包装器生成器 GUI：Lazarus（LCL）与 Delphi（VCL）双版本 |
-| `Demo_Dev/` | `ToolchainDemo` 控制台示例、`LanguageGuide`、`LargePrograms` 等脚本与演示源码 |
-| `Demo_FPC/` | 18 个 Lazarus/FPC GUI 演示工程 |
-| `Demo_Delphi/` | 18 个 Delphi/VCL GUI 演示工程 |
-| `Scripts/` | 299 个 `.zps` 脚本样例与 `cases.txt` 用例表 |
-| `zscript.pms` | Z-PasMake 工程描述脚本：生成仓库内全部 `.lpi` 与 `.dproj` |
-| `BUILD.md` / `BUILD_en.md` | 中文 / English 构建文档（环境、依赖、逐行命令） |
+**`src/`**：引擎核心单元、Z 基础库单元、`Z.Define.inc` 以及必要的预编译对象文件。
+
+**`ScriptEditor/`**：脚本 IDE：Lazarus（LCL + SynEdit）与 Delphi（VCL）双版本。
+
+**`ShimGen/`**：宿主包装器生成器 GUI：Lazarus（LCL）与 Delphi（VCL）双版本。
+
+**`Demo_Dev/`**：`ToolchainDemo` 控制台示例、`LanguageGuide`、`LargePrograms` 等脚本与演示源码。
+
+**`Demo_FPC/`**：18 个 Lazarus/FPC GUI 演示工程。
+
+**`Demo_Delphi/`**：18 个 Delphi/VCL GUI 演示工程。
+
+**`Scripts/`**：299 个 `.zps` 脚本样例与 `cases.txt` 用例表。
+
+**`zscript.pms`**：Z-PasMake 工程描述脚本：生成仓库内全部 `.lpi` 与 `.dproj`。
+
+**`BUILD.md` / `BUILD_en.md`**：中文 / English 构建文档（环境、依赖、逐行命令）。
 
 > 仓库根目录**不再提供 `make.cmd`**。工程文件生成与编译全部通过 `zscript.pms` 和构建文档中的命令行完成。
 
@@ -114,19 +120,27 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ## 更多文档
 
-| 文档 | 内容 |
-|---|---|
-| [README_en.md](README_en.md) | English README |
-| [USAGE.md](USAGE.md) / [USAGE_en.md](USAGE_en.md) | 中文 / English 使用指南总览（分层阅读地图） |
-| [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md) / [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md) | 核心：生成中间代码与最小宿主（中文 / English） |
-| [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md) / [docs/en/02_host_integration.md](docs/en/02_host_integration.md) | 宿主接入、ShimGen、多单元、线程、工具（中文 / English） |
-| [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) / [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) | 平台与 CPU 兼容、已验证矩阵、移植清单（中文 / English） |
-| [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) / [docs/en/04_scenarios.md](docs/en/04_scenarios.md) | 按使用场景引导（中文 / English） |
-| [BUILD.md](BUILD.md) | 中文构建文档：环境下载、安装、依赖、生成 `.lpi`/`.dproj` 与编译命令 |
-| [BUILD_en.md](BUILD_en.md) | English build guide |
-| [ScriptEditor/README.md](ScriptEditor/README.md) | 脚本 IDE 的界面与命令行用法 |
-| [ShimGen/README.md](ShimGen/README.md) | 宿主包装器生成器用法 |
-| [Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md) | ToolchainDemo 示例说明 |
+**[README_en.md](README_en.md)**：English README。
+
+**[USAGE.md](USAGE.md) / [USAGE_en.md](USAGE_en.md)**：中文 / English 使用指南总览（分层阅读地图）。
+
+**[docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md) / [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md)**：核心：生成中间代码与最小宿主（中文 / English）。
+
+**[docs/zh/02_host_integration.md](docs/zh/02_host_integration.md) / [docs/en/02_host_integration.md](docs/en/02_host_integration.md)**：宿主接入、ShimGen、多单元、线程、工具（中文 / English）。
+
+**[docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) / [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md)**：平台与 CPU 兼容、已验证矩阵、移植清单（中文 / English）。
+
+**[docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) / [docs/en/04_scenarios.md](docs/en/04_scenarios.md)**：按使用场景引导（中文 / English）。
+
+**[BUILD.md](BUILD.md)**：中文构建文档：环境下载、安装、依赖、生成 `.lpi`/`.dproj` 与编译命令。
+
+**[BUILD_en.md](BUILD_en.md)**：English build guide。
+
+**[ScriptEditor/README.md](ScriptEditor/README.md)**：脚本 IDE 的界面与命令行用法。
+
+**[ShimGen/README.md](ShimGen/README.md)**：宿主包装器生成器用法。
+
+**[Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md)**：ToolchainDemo 示例说明。
 
 ---
 
@@ -138,6 +152,10 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 - 引擎支持树遍历和字节码两种执行后端，两者在少量高级语义上可能存在差异（以实际运行结果为准）；
 - 脚本样例用于展示调用方式与回归用例，不是完整的生产应用框架。
 
-## 许可证
+## 版权与授权协议
 
-MIT，见 `LICENSE`。
+本仓库的脚本引擎源码、工具、脚本样例与文档由老张（PassByYou888）编写，按根目录 [`LICENSE`](LICENSE) 的 **MIT License** 发布（Copyright (c) 2026 老张）；再分发时保留版权声明与许可声明及下述第三方归属。
+
+`src/` 中包含以下第三方组件或历史来源，其版权与许可仍归各自权利人：`ZS.Delphi.JsonDataObjects.pas`（JsonDataObjects，MIT，Copyright (c) 2015-2016 Andreas Hausladen）；`ZS.MD5.pas` 及汇编（Peter Sawatzki / Maxim Masiutin 的公开工作，MPL-2.0 或 LGPL-3.0-or-later 双许可）；`ZS.AES.pas`（历史来源注释：EldoS / Alexander Ionov）与 `ZS.Int128.pas`（历史来源注释：eStreamSoftware/delphi-int128）；Blowfish 实现（mbed TLS 移植，Apache-2.0，ARM Limited）；Serpent 实现（官方参考实现移植，上游未附明确许可文本，列为残余风险）；Snappy 算法实现（Google Snappy，BSD-3-Clause）。这些组件不因根目录 MIT 声明而改变原许可；再分发前请核对并保留相应文本与归属声明。
+
+本仓库按“现状”提供，不附带专利或权利无瑕疵担保。

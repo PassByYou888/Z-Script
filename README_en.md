@@ -39,17 +39,23 @@ All scripts use the **`.zps`** suffix. The repository stores relative paths only
 
 ## Repository layout
 
-| Path | Contents |
-|---|---|
-| `src/` | Core engine units, Z base library units, `Z.Define.inc`, and required prebuilt object files |
-| `ScriptEditor/` | Script IDE for Lazarus (LCL + SynEdit) and Delphi (VCL) |
-| `ShimGen/` | Host-wrapper generator GUI for Lazarus (LCL) and Delphi (VCL) |
-| `Demo_Dev/` | `ToolchainDemo` console sample, `LanguageGuide`, `LargePrograms` scripts and demo sources |
-| `Demo_FPC/` | 18 Lazarus/FPC GUI demo projects |
-| `Demo_Delphi/` | 18 Delphi/VCL GUI demo projects |
-| `Scripts/` | 299 `.zps` sample scripts and the `cases.txt` test-case table |
-| `zscript.pms` | Z-PasMake project description that generates every `.lpi` and `.dproj` in the repository |
-| `BUILD.md` / `BUILD_en.md` | Chinese / English build guide (environment, dependencies, line-by-line commands) |
+**`src/`**: Contents: Core engine units, Z base library units, `Z.Define.inc`, and required prebuilt object files.
+
+**`ScriptEditor/`**: Contents: Script IDE for Lazarus (LCL + SynEdit) and Delphi (VCL).
+
+**`ShimGen/`**: Contents: Host-wrapper generator GUI for Lazarus (LCL) and Delphi (VCL).
+
+**`Demo_Dev/`**: Contents: `ToolchainDemo` console sample, `LanguageGuide`, `LargePrograms` scripts and demo sources.
+
+**`Demo_FPC/`**: Contents: 18 Lazarus/FPC GUI demo projects.
+
+**`Demo_Delphi/`**: Contents: 18 Delphi/VCL GUI demo projects.
+
+**`Scripts/`**: Contents: 299 `.zps` sample scripts and the `cases.txt` test-case table.
+
+**`zscript.pms`**: Contents: Z-PasMake project description that generates every `.lpi` and `.dproj` in the repository.
+
+**`BUILD.md` / `BUILD_en.md`**: Contents: Chinese / English build guide (environment, dependencies, line-by-line commands).
 
 > There is **no `make.cmd` in the repository root anymore**. Project generation and compilation are done with `zscript.pms` and the commands documented in the build guide.
 
@@ -114,19 +120,27 @@ The core job of using the script engine is **compiling `.zps` into intermediate 
 
 ## More documents
 
-| Document | Contents |
-|---|---|
-| [README.md](README.md) | Chinese README |
-| [USAGE.md](USAGE.md) / [USAGE_en.md](USAGE_en.md) | Chinese / English usage guide overview (layered reading map) |
-| [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md) / [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md) | Core: generating intermediate code and the minimal host (Chinese / English) |
-| [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md) / [docs/en/02_host_integration.md](docs/en/02_host_integration.md) | Host integration, ShimGen, multi-unit scripts, threads, tools (Chinese / English) |
-| [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) / [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) | Platform/CPU compatibility, verified matrix, porting checklist (Chinese / English) |
-| [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) / [docs/en/04_scenarios.md](docs/en/04_scenarios.md) | Scenario-based guides (Chinese / English) |
-| [BUILD_en.md](BUILD_en.md) | English build guide: environment downloads, installation, dependencies, `.lpi`/`.dproj` generation and build commands |
-| [BUILD.md](BUILD.md) | Chinese build guide |
-| [ScriptEditor/README.md](ScriptEditor/README.md) | Script IDE UI and command-line usage |
-| [ShimGen/README.md](ShimGen/README.md) | Host-wrapper generator usage |
-| [Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md) | ToolchainDemo sample notes |
+**[README.md](README.md)**: Contents: Chinese README.
+
+**[USAGE.md](USAGE.md) / [USAGE_en.md](USAGE_en.md)**: Contents: Chinese / English usage guide overview (layered reading map).
+
+**[docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md) / [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md)**: Contents: Core: generating intermediate code and the minimal host (Chinese / English).
+
+**[docs/zh/02_host_integration.md](docs/zh/02_host_integration.md) / [docs/en/02_host_integration.md](docs/en/02_host_integration.md)**: Contents: Host integration, ShimGen, multi-unit scripts, threads, tools (Chinese / English).
+
+**[docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) / [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md)**: Contents: Platform/CPU compatibility, verified matrix, porting checklist (Chinese / English).
+
+**[docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) / [docs/en/04_scenarios.md](docs/en/04_scenarios.md)**: Contents: Scenario-based guides (Chinese / English).
+
+**[BUILD_en.md](BUILD_en.md)**: Contents: English build guide: environment downloads, installation, dependencies, `.lpi`/`.dproj` generation and build commands.
+
+**[BUILD.md](BUILD.md)**: Contents: Chinese build guide.
+
+**[ScriptEditor/README.md](ScriptEditor/README.md)**: Contents: Script IDE UI and command-line usage.
+
+**[ShimGen/README.md](ShimGen/README.md)**: Contents: Host-wrapper generator usage.
+
+**[Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md)**: Contents: ToolchainDemo sample notes.
 
 ---
 
@@ -138,6 +152,10 @@ The core job of using the script engine is **compiling `.zps` into intermediate 
 - The engine supports tree-walk and bytecode execution backends; a few advanced semantics can differ between them (trust actual run results);
 - The sample scripts demonstrate usage and regression cases; they are not a complete production application framework.
 
-## License
+## Copyright and license
 
-MIT, see `LICENSE`.
+The script engine source, tools, sample scripts and documentation in this repository were written by Lao Zhang (PassByYou888) and are released under the **MIT License** in [`LICENSE`](LICENSE) (Copyright (c) 2026 Lao Zhang). Keep the copyright and license notices and the third-party attributions below when redistributing.
+
+`src/` includes the following third-party or historically attributed components, whose copyrights and licenses remain with their owners: `ZS.Delphi.JsonDataObjects.pas` (JsonDataObjects, MIT, Copyright (c) 2015-2016 Andreas Hausladen); `ZS.MD5.pas` and its assembly (public work of Peter Sawatzki / Maxim Masiutin, MPL-2.0 or LGPL-3.0-or-later dual license); `ZS.AES.pas` (historical attribution: EldoS / Alexander Ionov) and `ZS.Int128.pas` (historical attribution: eStreamSoftware/delphi-int128); the Blowfish implementation (mbed TLS port, Apache-2.0, ARM Limited); the Serpent implementation (official reference port; no explicit upstream license text attached, residual risk); and the Snappy algorithm implementation (Google Snappy, BSD-3-Clause). These components are not relicensed by the root MIT notice; verify and retain the applicable texts and notices before redistribution.
+
+This project is provided "as is", without patent or title warranties.

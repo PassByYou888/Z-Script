@@ -74,16 +74,11 @@
 
 ### 4.1 分发内容
 
-```text
-同一个版本标签（建议记录 engine commit 或版本号）
-├── 脚本：*.zps（以及被 uses 引用的库单元，例如 lib/*.pas）
-├── 宿主源码 + 要编译的包装器（wrapper .pas）
-└── 各目标平台分别构建：
-     ├── Windows x64  → host_win64.exe
-     ├── Linux x86_64 → host_linux64
-     ├── Android      → App / 动态库（由目标工具链产生）
-     └── IoT/嵌入式    → firmware（由目标工具链产生）
-```
+同一版本标签（建议记录 engine commit 或版本号）下：
+
+- 脚本：`*.zps`（以及被 `uses` 引用的库单元，例如 `lib/*.pas`）。
+- 宿主源码 + 要编译的包装器（`wrapper .pas`）。
+- 各目标平台分别构建：Windows x64 → `host_win64.exe`；Linux x86_64 → `host_linux64`；Android → App / 动态库（由目标工具链产生）；IoT/嵌入式 → firmware（由目标工具链产生）。
 
 ### 4.2 目标端运行流程
 

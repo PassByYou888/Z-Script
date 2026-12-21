@@ -8,13 +8,18 @@
 
 ## 先看懂这张图
 
-```text
-                   ┌──────────────────────── 宿主程序（按目标 OS / CPU 编译）────────────────────────┐
-.zps 源码 ──CheckSyntax──▶ Load（解析 / uses 解析）──CompileBytecode──▶ 中间代码 BytecodeProgram
-                                                                              │
-                                        输出 / LastError ◀── Run / VM 执行 ◀──┘
-                                                                              ▲
-                                                    宿主函数 / 宿主类 / 全局变量 / ShimGen 包装器
+```mermaid
+flowchart LR
+    subgraph H["宿主程序（按目标 OS / CPU 编译）"]
+        L["Load（解析 / uses 解析）"]
+        VM["Run / VM 执行"]
+        OUT["输出 / LastError"]
+    end
+    SRC[".zps 源码"] -->|CheckSyntax| L
+    L -->|CompileBytecode| BC["中间代码 BytecodeProgram"]
+    BC --> VM
+    HOST["宿主函数 / 宿主类 / 全局变量 / ShimGen 包装器"] --> VM
+    VM --> OUT
 ```
 
 - **`.zps` 脚本**：纯文本 Pascal 脚本，不包含 x86/ARM 机器码，也不绑定某个操作系统；

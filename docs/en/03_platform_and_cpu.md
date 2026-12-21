@@ -74,16 +74,11 @@ The same business script can therefore be reused across hosts on different platf
 
 ### 4.1 What to ship
 
-```text
-Same version tag (record engine commit or version)
-├── Scripts: *.zps (and library units referenced by uses, e.g. lib/*.pas)
-├── Host source + wrappers to compile (wrapper .pas)
-└── Build separately per target:
-     ├── Windows x64  → host_win64.exe
-     ├── Linux x86_64 → host_linux64
-     ├── Android      → App / shared library (produced by target toolchain)
-     └── IoT/embedded → firmware (produced by target toolchain)
-```
+Under the same version tag (record the engine commit or version):
+
+- Scripts: `*.zps` (and library units referenced by `uses`, e.g. `lib/*.pas`).
+- Host source + wrappers to compile (`wrapper .pas`).
+- Build separately per target: Windows x64 → `host_win64.exe`; Linux x86_64 → `host_linux64`; Android → App / shared library (produced by target toolchain); IoT/embedded → firmware (produced by target toolchain).
 
 ### 4.2 Runtime flow on the target
 
