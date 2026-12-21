@@ -1,7 +1,7 @@
 # PascalScript_Demo
 
-GUI demos for the Z PascalScript engine (`X:\ScriptEngine`). The layout follows the
-same conventions as `S:\ZAI_Demo`: one folder per demo, one `.dpr` + `.dproj` +
+GUI demos for the Z PascalScript engine (`<core-lib>\ScriptEngine`). The layout follows the
+same conventions as `<demos>\ZAI_Demo`: one folder per demo, one `.dpr` + `.dproj` +
 `_Frm.dfm` + `_Frm.pas` set per demo, all executables landing in `..\Binary`, all
 intermediate files landing in `..\Temp`.
 
@@ -13,7 +13,7 @@ intermediate files landing in `..\Temp`.
   lower case. The UI lives in the `.dfm` only - no control is created in code.
 - `.dproj`: `FrameworkType=VCL`, `DCC_DcuOutput=..\Temp\dcu\$(Platform)\$(Config)`,
   `DCC_ExeOutput=..\Binary`. No search paths are stored in the project file; the library
-  roots are set once in the IDE options (`X:\` and `X:\ScriptEngine` plus `X:\ObjectData`).
+  roots are set once in the IDE options (`<core-lib>` and `<core-lib>\ScriptEngine` plus `<core-lib>\ObjectData`).
 - Files read at start-up and written at exit stay next to the executable and are named
   `<exe name>_<purpose>.<ext>`, e.g. `_007_PascalScript_Library_cases.json`,
   `_008_PascalScript_Threading_run.log`, `_001_PascalScript_Hello_screen.png`. No demo
@@ -35,7 +35,7 @@ A single demo builds the same way by naming its `.dproj`. When the command line 
 IDE global search path available, add it explicitly:
 
 ```
-msbuild _00N_PascalScript_<Topic>\_00N_PascalScript_<Topic>.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_UnitSearchPath="X:\;X:\ScriptEngine;X:\ObjectData"
+msbuild _00N_PascalScript_<Topic>\_00N_PascalScript_<Topic>.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_UnitSearchPath="<core-lib>\;<core-lib>\ScriptEngine;<core-lib>\ObjectData"
 ```
 
 Run a demo unattended:
@@ -130,7 +130,7 @@ Binary\_00N_PascalScript_<Topic>.exe -autotest
 `Signature` read `Add(A:Integer;B:Integer)`. Both call sites (`AddMethodDecl`,
 `AddClassMethod`) now pass `BuildSignature(...)` alone. Call-site census before the change:
 only `Z.PascalScript.SymbolDB.pas` composes a `DeclText` for methods; every other writer
-copies raw source text, and no file outside `X:\ScriptEngine` and `X:\` reads `DeclText`.
+copies raw source text, and no file outside `<core-lib>\ScriptEngine` and `<core-lib>` reads `DeclText`.
 Regression evidence: every project rebuilt against the patched unit and every
 `-autotest` run stayed green (see demo 010 log, `signature` and `declaration text` now
 identical).

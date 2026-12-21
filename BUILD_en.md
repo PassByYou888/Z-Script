@@ -6,7 +6,7 @@ This document covers one thing only: **generate `.lpi` / `.dproj` from source, t
 
 - There is **no `make.cmd` in the repository root anymore** — do not recreate it;
 - Run every command below **line by line in Windows Command Prompt (`cmd.exe`)** (not PowerShell, not a `.bat` file);
-- All compiler intermediates and executables go to `C:\Temp\Z-Script`, keeping the source tree clean.
+- All compiler intermediates and executables go to `<temp>\Z-Script`, keeping the source tree clean.
 
 ---
 
@@ -45,16 +45,16 @@ There are two paths; **use the prebuilt package if possible**:
 
 1. Open the prebuilt release page: <https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1> (all releases: <https://github.com/PassByYou888/Z-PasMake/releases>);
 2. Download the Windows x64 archive from that page (`v1.1` provides `bin/pmmake.exe` CLI and `bin/pmmake_gui.exe` GUI builds);
-3. Extract it to a fixed directory such as `C:\Tools\Z-PasMake` and verify:
+3. Extract it to a fixed directory such as `<tools>\Z-PasMake` and verify:
 
 ```bat
-dir C:\Tools\Z-PasMake\bin\pmmake.exe
+dir <tools>\Z-PasMake\bin\pmmake.exe
 ```
 
 4. Remember the path and reference it through a `PM` variable:
 
 ```bat
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 ```
 
 ### 2.2 Optional: build Z-PasMake from source
@@ -62,14 +62,14 @@ set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
 First install Lazarus 4.8 + FPC 3.2.2 as described in section 3. The Z-PasMake repository has full `BUILD.md` / `BUILD_en.md`; the minimal flow is:
 
 ```bat
-git clone https://github.com/PassByYou888/Z-PasMake.git D:\git\Z-PasMake
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+git clone https://github.com/PassByYou888/Z-PasMake.git <repos>\Z-PasMake
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 ```
 
 > If you only need the CLI tool, omit the `gui\pmmake_gui.lpi` line. Do not create absolute paths inside Z-PasMake's source tree; its projects also use relative paths.
@@ -80,19 +80,19 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 ### 3.1 Lazarus + FPC
 
-1. Download the Windows x64 installer from <https://www.lazarus-ide.org/index.php?page=downloads> (or <https://sourceforge.net/projects/lazarus/files/>) and install it; the default directory is `C:\lazarus`;
+1. Download the Windows x64 installer from <https://www.lazarus-ide.org/index.php?page=downloads> (or <https://sourceforge.net/projects/lazarus/files/>) and install it; the default directory is `<Lazarus>`;
 2. Install FPC 3.2.2 as well (the Windows Lazarus installer normally includes it; standalone download: <https://www.freepascal.org/download.html>);
 3. **SynEdit ships with the standard Lazarus installation**; make sure it is present — the `ScriptEditor` and `ShimGen` `.lpi` projects require it;
 4. Verify the version:
 
 ```bat
-C:\lazarus\lazbuild.exe --version
+<Lazarus>\lazbuild.exe --version
 ```
 
-If Lazarus is not in `C:\lazarus`, replace `C:\lazarus\lazbuild.exe` in the commands below with your actual path, or add it to PATH first:
+If Lazarus is not in `<Lazarus>`, replace `<Lazarus>\lazbuild.exe` in the commands below with your actual path, or add it to PATH first:
 
 ```bat
-set PATH=C:\lazarus;%PATH%
+set PATH=<workspace>
 ```
 
 ### 3.2 Delphi + MSBuild
@@ -102,7 +102,7 @@ set PATH=C:\lazarus;%PATH%
 3. Enter the Delphi environment and verify:
 
 ```bat
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
 where msbuild
 msbuild -version
 ```
@@ -129,8 +129,8 @@ The `37.0` in `rsvars.bat` must match your Delphi installation directory; replac
 Open `cmd.exe` and run these lines one at a time:
 
 ```bat
-cd /d D:\git\Z-Script
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-Script
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" zscript.pms --dry-run
 "%PM%" zscript.pms
@@ -158,25 +158,25 @@ This writes **21 `.lpi` + 21 `.dproj`** files into the repository (Lazarus and D
 
 ---
 
-## 6. Prepare `C:\Temp` output directories (line by line)
+## 6. Prepare `<temp>` output directories (line by line)
 
 Clear previous output and create isolated directories so intermediates never enter the source tree:
 
 ```bat
-cd /d D:\git\Z-Script
-if exist C:\Temp\Z-Script rmdir /s /q C:\Temp\Z-Script
-mkdir C:\Temp\Z-Script\units\cli\toolchain
-mkdir C:\Temp\Z-Script\units\gui\editor
-mkdir C:\Temp\Z-Script\units\gui\shimgen
-mkdir C:\Temp\Z-Script\units\demos\laz
-mkdir C:\Temp\Z-Script\bin\laz\demos
-mkdir C:\Temp\Z-Script\delphi\dcu\toolchain
-mkdir C:\Temp\Z-Script\delphi\dcu\gui\editor
-mkdir C:\Temp\Z-Script\delphi\dcu\gui\shimgen
-mkdir C:\Temp\Z-Script\delphi\dcu\demos
-mkdir C:\Temp\Z-Script\bin\delphi\demos
-for /d %D in (Demo_FPC\_*) do if not exist C:\Temp\Z-Script\units\demos\laz\%~nD mkdir C:\Temp\Z-Script\units\demos\laz\%~nD
-for /d %D in (Demo_Delphi\_*) do if not exist C:\Temp\Z-Script\delphi\dcu\demos\%~nD mkdir C:\Temp\Z-Script\delphi\dcu\demos\%~nD
+cd /d <repos>\Z-Script
+if exist <temp>\Z-Script rmdir /s /q <temp>\Z-Script
+mkdir <temp>\Z-Script\units\cli\toolchain
+mkdir <temp>\Z-Script\units\gui\editor
+mkdir <temp>\Z-Script\units\gui\shimgen
+mkdir <temp>\Z-Script\units\demos\laz
+mkdir <temp>\Z-Script\bin\laz\demos
+mkdir <temp>\Z-Script\delphi\dcu\toolchain
+mkdir <temp>\Z-Script\delphi\dcu\gui\editor
+mkdir <temp>\Z-Script\delphi\dcu\gui\shimgen
+mkdir <temp>\Z-Script\delphi\dcu\demos
+mkdir <temp>\Z-Script\bin\delphi\demos
+for /d %D in (Demo_FPC\_*) do if not exist <temp>\Z-Script\units\demos\laz\%~nD mkdir <temp>\Z-Script\units\demos\laz\%~nD
+for /d %D in (Demo_Delphi\_*) do if not exist <temp>\Z-Script\delphi\dcu\demos\%~nD mkdir <temp>\Z-Script\delphi\dcu\demos\%~nD
 ```
 
 > The `for` lines above use interactive `cmd.exe` syntax (`%D`, `%~nD`). If you save them into a `.bat` file, change them to `%%D` and `%%~nD`.
@@ -186,56 +186,56 @@ for /d %D in (Demo_Delphi\_*) do if not exist C:\Temp\Z-Script\delphi\dcu\demos\
 ## 7. Build Lazarus/FPC projects (line by line)
 
 ```bat
-cd /d D:\git\Z-Script
-C:\lazarus\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
-C:\lazarus\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
-C:\lazarus\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
-for /d %D in (Demo_FPC\_*) do C:\lazarus\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
+cd /d <repos>\Z-Script
+<Lazarus>\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
+for /d %D in (Demo_FPC\_*) do <Lazarus>\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
 ```
 
-If `lazbuild.exe` is not under `C:\lazarus`, replace the path in each command with your actual path. Expected outputs:
+If `lazbuild.exe` is not under `<Lazarus>`, replace the path in each command with your actual path. Expected outputs:
 
-- `C:\Temp\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
-- `C:\Temp\Z-Script\bin\laz\ZSynEditDemo.exe`
-- `C:\Temp\Z-Script\bin\laz\ShimGenLaz.exe`
-- 18 demo `.exe` files under `C:\Temp\Z-Script\bin\laz\demos\`
+- `<temp>\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
+- `<temp>\Z-Script\bin\laz\ZSynEditDemo.exe`
+- `<temp>\Z-Script\bin\laz\ShimGenLaz.exe`
+- 18 demo `.exe` files under `<temp>\Z-Script\bin\laz\demos\`
 
 ---
 
 ## 8. Build Delphi projects (line by line)
 
 ```bat
-cd /d D:\git\Z-Script
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild Demo_Dev\ToolchainDemo\ToolchainDemoDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\toolchain /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-msbuild ScriptEditor\ZSynEditEditorDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\gui\editor /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-msbuild ShimGen\ShimGenDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\gui\shimgen /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-for /d %D in (Demo_Delphi\_*) do msbuild "%D\%~nD.dproj" /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\demos\%~nD /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi\demos /nologo /v:minimal
+cd /d <repos>\Z-Script
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
+msbuild Demo_Dev\ToolchainDemo\ToolchainDemoDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\toolchain /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+msbuild ScriptEditor\ZSynEditEditorDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\gui\editor /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+msbuild ShimGen\ShimGenDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\gui\shimgen /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+for /d %D in (Demo_Delphi\_*) do msbuild "%D\%~nD.dproj" /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\demos\%~nD /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi\demos /nologo /v:minimal
 ```
 
 Expected outputs:
 
-- `C:\Temp\Z-Script\bin\delphi\ToolchainDemoDelphi.exe`
-- `C:\Temp\Z-Script\bin\delphi\ZSynEditEditorDelphi.exe`
-- `C:\Temp\Z-Script\bin\delphi\ShimGenDelphi.exe`
-- 18 demo `.exe` files under `C:\Temp\Z-Script\bin\delphi\demos\`
+- `<temp>\Z-Script\bin\delphi\ToolchainDemoDelphi.exe`
+- `<temp>\Z-Script\bin\delphi\ZSynEditEditorDelphi.exe`
+- `<temp>\Z-Script\bin\delphi\ShimGenDelphi.exe`
+- 18 demo `.exe` files under `<temp>\Z-Script\bin\delphi\demos\`
 
 ---
 
 ## 9. Check outputs and clean up
 
 ```bat
-dir C:\Temp\Z-Script\bin\laz\*.exe
-dir C:\Temp\Z-Script\bin\laz\demos\*.exe
-dir C:\Temp\Z-Script\bin\delphi\*.exe
-dir C:\Temp\Z-Script\bin\delphi\demos\*.exe
+dir <temp>\Z-Script\bin\laz\*.exe
+dir <temp>\Z-Script\bin\laz\demos\*.exe
+dir <temp>\Z-Script\bin\delphi\*.exe
+dir <temp>\Z-Script\bin\delphi\demos\*.exe
 if exist build rmdir /s /q build
 git status --short
 ```
 
 - Each toolchain produces 1 `.exe` per tool and 18 demo `.exe` files in the demo output directory;
 - `lazbuild` / `msbuild` may create a `build` directory in the repository root for `.compiled` / state files. Run `if exist build rmdir /s /q build` to keep the working tree limited to sources and project files;
-- Every `.exe` and unit output stays under `C:\Temp\Z-Script` and never enters the repository.
+- Every `.exe` and unit output stays under `<temp>\Z-Script` and never enters the repository.
 
 ---
 
@@ -259,7 +259,7 @@ The current `cmd.exe` is not in the Delphi environment, or MSBuild is not instal
 
 **The `for /d` demo loop cannot find a project**
 
-Run from the repository root (`cd /d D:\git\Z-Script`) and make sure you use `Demo_FPC\_*` / `Demo_Delphi\_*`; `Demo_FPC\Common` is not a project directory.
+Run from the repository root (`cd /d <repos>\Z-Script`) and make sure you use `Demo_FPC\_*` / `Demo_Delphi\_*`; `Demo_FPC\Common` is not a project directory.
 
 **Script suffix**
 

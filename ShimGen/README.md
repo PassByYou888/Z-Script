@@ -93,7 +93,7 @@ library at once** instead of one class:
 1. `Source path(s)`: one folder or `.pas`/`.pp` file per entry, `;` separated.
    `Walk sub-folders` decides whether folders are scanned recursively.
 2. `Library roots`: the system library roots used to resolve every `uses`
-   clause, `;` separated (for this repository: `X:\;X:\ObjectData;X:\Render`).
+   clause, `;` separated (for this repository: `<core-lib>\;<core-lib>\ObjectData;<core-lib>\Render`).
    `Add root...` appends a folder.
 3. `Output folder` receives one wrapper per unit, the Markdown report, its
    `.tsv` twin and the run log.
@@ -173,8 +173,8 @@ The two windows are the product, so `ShimGenUiProbe.pas` inspects them from
 inside the process:
 
 ```
-ShimGenLaz.exe     --ui-probe=D:\Temp\ui
-ShimGenDelphi.exe  --ui-probe=D:\Temp\ui
+ShimGenLaz.exe     --ui-probe=<temp>\ui
+ShimGenDelphi.exe  --ui-probe=<temp>\ui
 ```
 
 It writes `ui-main.txt` / `ui-batch.txt` (control tree with class, path,
@@ -236,7 +236,7 @@ units in Explorer and pressing *Analyze & generate* produces a dozen wrappers in
 one pass. Headless equivalent:
 
 ```
-ShimGenLaz.exe --batch-input="A.pas;B.pas;C.inc" --batch-roots="X:\Render;X:\ScriptEngine"
+ShimGenLaz.exe --batch-input="A.pas;B.pas;C.inc" --batch-roots="<core-lib>\Render;<core-lib>\ScriptEngine"
                --batch-out=out --batch-report=out\report.md
 ```
 
@@ -316,7 +316,7 @@ msbuild ShimGenDelphi.dproj /p:Config=Release /p:Platform=Win32
 Three traps that cost real time and are worth remembering:
 
 - **`{$I}` is resolved relative to the source file and by `-Fi`, not by `-Fu`.**
-  `-Fu` only searches units. `-FiX:\` and friends do not work when `X:` is an
+  `-Fu` only searches units. `-FiX:\` and friends do not work when `<core-lib>` is an
   SMB share root, so every file under this folder includes the shared header as
   `{$I ..\..\..\Z.Define.inc}` while `Z.PascalScript.ShimGenBatch.pas` (one level
   higher) uses `{$I ..\Z.Define.inc}`. Do not move these files without fixing

@@ -6,7 +6,7 @@
 
 - 仓库根目录**不再提供 `make.cmd`**，也不要再创建它；
 - 以下命令全部在 **Windows 命令提示符 `cmd.exe`** 中逐行执行（不是 PowerShell 脚本，也不是 `.bat`）；
-- 所有编译中间文件和可执行文件统一输出到 `C:\Temp\Z-Script`，源码树保持干净。
+- 所有编译中间文件和可执行文件统一输出到 `<temp>\Z-Script`，源码树保持干净。
 
 ---
 
@@ -45,16 +45,16 @@ Z-PasMake 是 Z-Script 的工程文件生成工具（项目名 `Z-PasMake`，命
 
 1. 打开预编译发布页：<https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1>（全部版本：<https://github.com/PassByYou888/Z-PasMake/releases>）；
 2. 下载页面中的 Windows x64 压缩包（`v1.1` 说明中提供 `bin/pmmake.exe` 命令行版和 `bin/pmmake_gui.exe` GUI 版）；
-3. 解压到一个固定目录，例如 `C:\Tools\Z-PasMake`，确认文件存在：
+3. 解压到一个固定目录，例如 `<tools>\Z-PasMake`，确认文件存在：
 
 ```bat
-dir C:\Tools\Z-PasMake\bin\pmmake.exe
+dir <tools>\Z-PasMake\bin\pmmake.exe
 ```
 
 4. 记住路径，后面用 `PM` 变量引用：
 
 ```bat
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 ```
 
 ### 2.2 可选：自行从源码编译 Z-PasMake
@@ -62,14 +62,14 @@ set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
 需要先按第 3 节安装好 Lazarus 4.8 + FPC 3.2.2。Z-PasMake 源码仓库里有完整的 `BUILD.md` / `BUILD_en.md`，最简流程如下：
 
 ```bat
-git clone https://github.com/PassByYou888/Z-PasMake.git D:\git\Z-PasMake
-cd /d D:\git\Z-PasMake
-if not exist C:\Temp\Z-PasMake\cli\units mkdir C:\Temp\Z-PasMake\cli\units
-if not exist C:\Temp\Z-PasMake\gui\units mkdir C:\Temp\Z-PasMake\gui\units
-if not exist C:\Temp\Z-PasMake\bin mkdir C:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
-C:\lazarus\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
-set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
+git clone https://github.com/PassByYou888/Z-PasMake.git <repos>\Z-PasMake
+cd /d <repos>\Z-PasMake
+if not exist <temp>\Z-PasMake\cli\units mkdir <temp>\Z-PasMake\cli\units
+if not exist <temp>\Z-PasMake\gui\units mkdir <temp>\Z-PasMake\gui\units
+if not exist <temp>\Z-PasMake\bin mkdir <temp>\Z-PasMake\bin
+<Lazarus>\lazbuild.exe cli\pmmake.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\cli\units --opt=-FEC:\Temp\Z-PasMake\bin
+<Lazarus>\lazbuild.exe gui\pmmake_gui.lpi --bm=Release --opt=-FUC:\Temp\Z-PasMake\gui\units --opt=-FEC:\Temp\Z-PasMake\bin
+set PM=<temp>\Z-PasMake\bin\pmmake.exe
 ```
 
 > 只需要命令行工具时，可以省略 `gui\pmmake_gui.lpi` 那一行。不要在 Z-PasMake 源码目录里生成绝对路径的工程配置；它的工程同样使用相对路径。
@@ -80,19 +80,19 @@ set PM=C:\Temp\Z-PasMake\bin\pmmake.exe
 
 ### 3.1 Lazarus + FPC
 
-1. 从 <https://www.lazarus-ide.org/index.php?page=downloads> 下载 Windows x64 安装包（也可从 <https://sourceforge.net/projects/lazarus/files/> 下载）并安装，默认目录 `C:\lazarus`；
+1. 从 <https://www.lazarus-ide.org/index.php?page=downloads> 下载 Windows x64 安装包（也可从 <https://sourceforge.net/projects/lazarus/files/> 下载）并安装，默认目录 `<Lazarus>`；
 2. 同时安装 FPC 3.2.2（Lazarus Windows 安装包通常已包含，独立下载见 <https://www.freepascal.org/download.html>）；
 3. **SynEdit 随 Lazarus 标准安装提供**，不要缺装；`ScriptEditor` 和 `ShimGen` 的 `.lpi` 需要它；
 4. 验证版本：
 
 ```bat
-C:\lazarus\lazbuild.exe --version
+<Lazarus>\lazbuild.exe --version
 ```
 
-如果 Lazarus 不在 `C:\lazarus`，把下面命令中的 `C:\lazarus\lazbuild.exe` 换成你的实际路径，或者先加入 PATH：
+如果 Lazarus 不在 `<Lazarus>`，把下面命令中的 `<Lazarus>\lazbuild.exe` 换成你的实际路径，或者先加入 PATH：
 
 ```bat
-set PATH=C:\lazarus;%PATH%
+set PATH=<workspace>
 ```
 
 ### 3.2 Delphi + MSBuild
@@ -102,7 +102,7 @@ set PATH=C:\lazarus;%PATH%
 3. 进入 Delphi 环境并验证：
 
 ```bat
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
 where msbuild
 msbuild -version
 ```
@@ -129,8 +129,8 @@ msbuild -version
 打开 `cmd.exe`，逐行执行：
 
 ```bat
-cd /d D:\git\Z-Script
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-Script
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" zscript.pms --dry-run
 "%PM%" zscript.pms
@@ -158,25 +158,25 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ---
 
-## 6. 准备 `C:\Temp` 输出目录（逐行执行）
+## 6. 准备 `<temp>` 输出目录（逐行执行）
 
 先清空旧输出并创建独立目录，避免中间文件混入源码树：
 
 ```bat
-cd /d D:\git\Z-Script
-if exist C:\Temp\Z-Script rmdir /s /q C:\Temp\Z-Script
-mkdir C:\Temp\Z-Script\units\cli\toolchain
-mkdir C:\Temp\Z-Script\units\gui\editor
-mkdir C:\Temp\Z-Script\units\gui\shimgen
-mkdir C:\Temp\Z-Script\units\demos\laz
-mkdir C:\Temp\Z-Script\bin\laz\demos
-mkdir C:\Temp\Z-Script\delphi\dcu\toolchain
-mkdir C:\Temp\Z-Script\delphi\dcu\gui\editor
-mkdir C:\Temp\Z-Script\delphi\dcu\gui\shimgen
-mkdir C:\Temp\Z-Script\delphi\dcu\demos
-mkdir C:\Temp\Z-Script\bin\delphi\demos
-for /d %D in (Demo_FPC\_*) do if not exist C:\Temp\Z-Script\units\demos\laz\%~nD mkdir C:\Temp\Z-Script\units\demos\laz\%~nD
-for /d %D in (Demo_Delphi\_*) do if not exist C:\Temp\Z-Script\delphi\dcu\demos\%~nD mkdir C:\Temp\Z-Script\delphi\dcu\demos\%~nD
+cd /d <repos>\Z-Script
+if exist <temp>\Z-Script rmdir /s /q <temp>\Z-Script
+mkdir <temp>\Z-Script\units\cli\toolchain
+mkdir <temp>\Z-Script\units\gui\editor
+mkdir <temp>\Z-Script\units\gui\shimgen
+mkdir <temp>\Z-Script\units\demos\laz
+mkdir <temp>\Z-Script\bin\laz\demos
+mkdir <temp>\Z-Script\delphi\dcu\toolchain
+mkdir <temp>\Z-Script\delphi\dcu\gui\editor
+mkdir <temp>\Z-Script\delphi\dcu\gui\shimgen
+mkdir <temp>\Z-Script\delphi\dcu\demos
+mkdir <temp>\Z-Script\bin\delphi\demos
+for /d %D in (Demo_FPC\_*) do if not exist <temp>\Z-Script\units\demos\laz\%~nD mkdir <temp>\Z-Script\units\demos\laz\%~nD
+for /d %D in (Demo_Delphi\_*) do if not exist <temp>\Z-Script\delphi\dcu\demos\%~nD mkdir <temp>\Z-Script\delphi\dcu\demos\%~nD
 ```
 
 > 以上 `for` 行是交互式 `cmd.exe` 写法（`%D`、`%~nD`）。如果你把它保存成 `.bat` 文件，必须改成 `%%D`、`%%~nD`。
@@ -186,56 +186,56 @@ for /d %D in (Demo_Delphi\_*) do if not exist C:\Temp\Z-Script\delphi\dcu\demos\
 ## 7. 编译 Lazarus/FPC 工程（逐行执行）
 
 ```bat
-cd /d D:\git\Z-Script
-C:\lazarus\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
-C:\lazarus\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
-C:\lazarus\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
-for /d %D in (Demo_FPC\_*) do C:\lazarus\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
+cd /d <repos>\Z-Script
+<Lazarus>\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
+for /d %D in (Demo_FPC\_*) do <Lazarus>\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
 ```
 
-如果 `lazbuild.exe` 不在 `C:\lazarus`，把每条命令里的路径换成实际路径。预期产物：
+如果 `lazbuild.exe` 不在 `<Lazarus>`，把每条命令里的路径换成实际路径。预期产物：
 
-- `C:\Temp\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
-- `C:\Temp\Z-Script\bin\laz\ZSynEditDemo.exe`
-- `C:\Temp\Z-Script\bin\laz\ShimGenLaz.exe`
-- `C:\Temp\Z-Script\bin\laz\demos\` 下 18 个演示 `.exe`
+- `<temp>\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
+- `<temp>\Z-Script\bin\laz\ZSynEditDemo.exe`
+- `<temp>\Z-Script\bin\laz\ShimGenLaz.exe`
+- `<temp>\Z-Script\bin\laz\demos\` 下 18 个演示 `.exe`
 
 ---
 
 ## 8. 编译 Delphi 工程（逐行执行）
 
 ```bat
-cd /d D:\git\Z-Script
-call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
-msbuild Demo_Dev\ToolchainDemo\ToolchainDemoDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\toolchain /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-msbuild ScriptEditor\ZSynEditEditorDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\gui\editor /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-msbuild ShimGen\ShimGenDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\gui\shimgen /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi /nologo /v:minimal
-for /d %D in (Demo_Delphi\_*) do msbuild "%D\%~nD.dproj" /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=C:\Temp\Z-Script\delphi\dcu\demos\%~nD /p:DCC_ExeOutput=C:\Temp\Z-Script\bin\delphi\demos /nologo /v:minimal
+cd /d <repos>\Z-Script
+call "<ProgramFiles>\Embarcadero\Studio\37.0\bin\rsvars.bat"
+msbuild Demo_Dev\ToolchainDemo\ToolchainDemoDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\toolchain /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+msbuild ScriptEditor\ZSynEditEditorDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\gui\editor /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+msbuild ShimGen\ShimGenDelphi.dproj /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\gui\shimgen /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi /nologo /v:minimal
+for /d %D in (Demo_Delphi\_*) do msbuild "%D\%~nD.dproj" /t:Build /p:Config=Release /p:Platform=Win64 /p:DCC_DcuOutput=<temp>\Z-Script\delphi\dcu\demos\%~nD /p:DCC_ExeOutput=<temp>\Z-Script\bin\delphi\demos /nologo /v:minimal
 ```
 
 预期产物：
 
-- `C:\Temp\Z-Script\bin\delphi\ToolchainDemoDelphi.exe`
-- `C:\Temp\Z-Script\bin\delphi\ZSynEditEditorDelphi.exe`
-- `C:\Temp\Z-Script\bin\delphi\ShimGenDelphi.exe`
-- `C:\Temp\Z-Script\bin\delphi\demos\` 下 18 个演示 `.exe`
+- `<temp>\Z-Script\bin\delphi\ToolchainDemoDelphi.exe`
+- `<temp>\Z-Script\bin\delphi\ZSynEditEditorDelphi.exe`
+- `<temp>\Z-Script\bin\delphi\ShimGenDelphi.exe`
+- `<temp>\Z-Script\bin\delphi\demos\` 下 18 个演示 `.exe`
 
 ---
 
 ## 9. 检查产物与清理
 
 ```bat
-dir C:\Temp\Z-Script\bin\laz\*.exe
-dir C:\Temp\Z-Script\bin\laz\demos\*.exe
-dir C:\Temp\Z-Script\bin\delphi\*.exe
-dir C:\Temp\Z-Script\bin\delphi\demos\*.exe
+dir <temp>\Z-Script\bin\laz\*.exe
+dir <temp>\Z-Script\bin\laz\demos\*.exe
+dir <temp>\Z-Script\bin\delphi\*.exe
+dir <temp>\Z-Script\bin\delphi\demos\*.exe
 if exist build rmdir /s /q build
 git status --short
 ```
 
 - 前三个工具各 1 个 `.exe`，演示程序目录各有 18 个 `.exe`；
 - `lazbuild` / `msbuild` 可能在仓库根生成 `build` 目录保存 `.compiled` / 状态文件，执行 `if exist build rmdir /s /q build` 清理，保证工作树只留下源码与工程文件；
-- 所有 `.exe` 和单元输出都在 `C:\Temp\Z-Script`，不进入仓库。
+- 所有 `.exe` 和单元输出都在 `<temp>\Z-Script`，不进入仓库。
 
 ---
 
@@ -259,7 +259,7 @@ git status --short
 
 **`for /d` 编译演示工程时抱怨找不到工程**
 
-必须 `cd /d D:\git\Z-Script` 在仓库根目录执行，并确保使用的是 `Demo_FPC\_*` / `Demo_Delphi\_*`；`Demo_FPC\Common` 不是工程目录。
+必须 `cd /d <repos>\Z-Script` 在仓库根目录执行，并确保使用的是 `Demo_FPC\_*` / `Demo_Delphi\_*`；`Demo_FPC\Common` 不是工程目录。
 
 **脚本后缀问题**
 

@@ -68,8 +68,8 @@ The repository's `.lpi` (Lazarus/FPC) and `.dproj` (Delphi) files are generated 
 See **[BUILD_en.md](BUILD_en.md)** for full environment installation, download URLs, dependency notes and line-by-line build commands. The shortest generation flow (run line by line in `cmd.exe`) is:
 
 ```bat
-cd /d D:\git\Z-Script
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-Script
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" zscript.pms --dry-run
 "%PM%" zscript.pms

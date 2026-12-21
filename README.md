@@ -68,8 +68,8 @@ Z-Script 不是一个简单的表达式求值器，而是一套完整的 Object 
 完整环境安装、下载地址、依赖说明和逐行编译命令见 **[BUILD.md](BUILD.md)**。这里只给出最短的生成流程（在 `cmd.exe` 中逐行执行）：
 
 ```bat
-cd /d D:\git\Z-Script
-set PM=C:\Tools\Z-PasMake\bin\pmmake.exe
+cd /d <repos>\Z-Script
+set PM=<tools>\Z-PasMake\bin\pmmake.exe
 "%PM%" --doctor
 "%PM%" zscript.pms --dry-run
 "%PM%" zscript.pms
