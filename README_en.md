@@ -159,3 +159,20 @@ The script engine source, tools, sample scripts and documentation in this reposi
 `src/` includes the following third-party or historically attributed components, whose copyrights and licenses remain with their owners: `ZS.Delphi.JsonDataObjects.pas` (JsonDataObjects, MIT, Copyright (c) 2015-2016 Andreas Hausladen); `ZS.MD5.pas` and its assembly (public work of Peter Sawatzki / Maxim Masiutin, MPL-2.0 or LGPL-3.0-or-later dual license); `ZS.AES.pas` (historical attribution: EldoS / Alexander Ionov) and `ZS.Int128.pas` (historical attribution: eStreamSoftware/delphi-int128); the Blowfish implementation (mbed TLS port, Apache-2.0, ARM Limited); the Serpent implementation (official reference port; no explicit upstream license text attached, residual risk); and the Snappy algorithm implementation (Google Snappy, BSD-3-Clause). These components are not relicensed by the root MIT notice; verify and retain the applicable texts and notices before redistribution.
 
 This project is provided "as is", without patent or title warranties.
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 脚本引擎与 Pascal VM 体系（S08）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：210,864 行
+- 物理行：257,423 行
+- 代码文件：319 个
+- 语言构成：Pascal 210,685 行（99.9%）；Shell/Bat/PS 179 行（0.1%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。

@@ -159,3 +159,20 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 `src/` 中包含以下第三方组件或历史来源，其版权与许可仍归各自权利人：`ZS.Delphi.JsonDataObjects.pas`（JsonDataObjects，MIT，Copyright (c) 2015-2016 Andreas Hausladen）；`ZS.MD5.pas` 及汇编（Peter Sawatzki / Maxim Masiutin 的公开工作，MPL-2.0 或 LGPL-3.0-or-later 双许可）；`ZS.AES.pas`（历史来源注释：EldoS / Alexander Ionov）与 `ZS.Int128.pas`（历史来源注释：eStreamSoftware/delphi-int128）；Blowfish 实现（mbed TLS 移植，Apache-2.0，ARM Limited）；Serpent 实现（官方参考实现移植，上游未附明确许可文本，列为残余风险）；Snappy 算法实现（Google Snappy，BSD-3-Clause）。这些组件不因根目录 MIT 声明而改变原许可；再分发前请核对并保留相应文本与归属声明。
 
 本仓库按“现状”提供，不附带专利或权利无瑕疵担保。
+
+---
+
+## 技术体系构成
+
+按项目源码文件归类：
+
+- 脚本引擎与 Pascal VM 体系（S08）
+- 基础库体系（S01）
+
+## 代码量统计
+
+- 代码行（非空、非注释）：210,864 行
+- 物理行：257,423 行
+- 代码文件：319 个
+- 语言构成：Pascal 210,685 行（99.9%）；Shell/Bat/PS 179 行（0.1%）
+- 统计口径：代码行为非空且非注释行，不统计二进制、窗体与工程描述文件。
