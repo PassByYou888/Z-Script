@@ -89,15 +89,6 @@ At this point the repository contains **21 `.lpi` and 21 `.dproj` files**. Proje
 
 ---
 
-## Dependencies
-
-- **Self-contained `src/`**: the PascalScript engine, Z base units and `Z.Define.inc` are all inside `src/`; no separate Z library download and no global Delphi/Lazarus search path setup are required.
-- **Lazarus/FPC**: needed to generate/build `.lpi` projects; requires Lazarus 4.x + FPC 3.2.2 (tested with Lazarus 4.8 / FPC 3.2.2). SynEdit ships with the standard Lazarus installation.
-- **Delphi + MSBuild**: needed to generate/build `.dproj` projects; requires Delphi 10.3+ (tested with Delphi 13 / compiler 37.0) and a working `MSBuild.exe`.
-- **Z-PasMake (`pmmake.exe`)**: required only to generate or regenerate `.lpi` / `.dproj`; the prebuilt-package link and optional source-build steps are in [BUILD_en.md](BUILD_en.md).
-
----
-
 ## Usage Guide
 
 The core job of using the script engine is **compiling `.zps` into intermediate code (bytecode) and executing it in a host**. The full layered guide is in [USAGE_en.md](USAGE_en.md) (Chinese: [USAGE.md](USAGE.md)); topic entry points:
@@ -154,6 +145,8 @@ The core job of using the script engine is **compiling `.zps` into intermediate 
 - The engine supports tree-walk and bytecode execution backends; a few advanced semantics can differ between them (trust actual run results);
 - The sample scripts demonstrate usage and regression cases; they are not a complete production application framework.
 
+---
+
 ## Copyright and license
 
 The script engine source, tools, sample scripts and documentation in this repository were written by Lao Zhang (PassByYou888) and are released under the **MIT License** in [`LICENSE`](LICENSE) (Copyright (c) 2026 Lao Zhang). Keep the copyright and license notices and the third-party attributions below when redistributing.
@@ -164,12 +157,23 @@ This project is provided "as is", without patent or title warranties.
 
 ---
 
+## Dependencies
+
+- **Self-contained `src/`**: the PascalScript engine, Z base units and `Z.Define.inc` are all inside `src/`; no separate Z library download and no global Delphi/Lazarus search path setup are required.
+- **Lazarus/FPC**: needed to generate/build `.lpi` projects; requires Lazarus 4.x + FPC 3.2.2 (tested with Lazarus 4.8 / FPC 3.2.2). SynEdit ships with the standard Lazarus installation.
+- **Delphi + MSBuild**: needed to generate/build `.dproj` projects; requires Delphi 10.3+ (tested with Delphi 13 / compiler 37.0) and a working `MSBuild.exe`.
+- **Z-PasMake (`pmmake.exe`)**: required only to generate or regenerate `.lpi` / `.dproj`; the prebuilt-package link and optional source-build steps are in [BUILD_en.md](BUILD_en.md).
+
+---
+
 ## Technology Systems
 
 Classified by source files:
 
 - Script Engine & Pascal VM (S08)
 - Core Library (S01)
+
+---
 
 ## Code Statistics
 
@@ -192,3 +196,9 @@ Classified by source files:
 - DeepSeek (deepseek-v4-pro daytime): about ¥961 ($135)
 - Claude (Claude Sonnet 5.5/5.6): about ¥2,067 ($291)
 - GPT (GPT-6.2 Sol): about ¥2,067 ($291)
+
+---
+
+## About the author
+
+**Lao Zhang (QQ: 600585)** — independent developer (PassByYou888), maintaining the Z-family open-source projects. Projects and feedback: <https://github.com/PassByYou888>.

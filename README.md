@@ -89,15 +89,6 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ---
 
-## 依赖说明
-
-- **`src/` 自包含**：PascalScript 引擎、Z 基础库、`Z.Define.inc` 全部在 `src/` 内，不需要额外下载 Z 库，也不需要配置全局 Delphi/Lazarus 搜索路径。
-- **Lazarus/FPC**：用于生成/编译 `.lpi`；需要 Lazarus 4.x + FPC 3.2.2（实测 Lazarus 4.8 / FPC 3.2.2），SynEdit 随 Lazarus 标准安装提供。
-- **Delphi + MSBuild**：用于生成/编译 `.dproj`；需要 Delphi 10.3+（实测 Delphi 13 / 编译器 37.0）以及可用的 `MSBuild.exe`。
-- **Z-PasMake（`pmmake.exe`）**：只在生成或重新生成 `.lpi` / `.dproj` 时需要；预编译包下载地址和自行编译步骤都在 [BUILD.md](BUILD.md)。
-
----
-
 ## 使用指南
 
 使用脚本引擎的核心工作是**把 `.zps` 编译成中间代码（bytecode）再由宿主执行**。完整的分层使用文档在 [USAGE.md](USAGE.md)（英文：[USAGE_en.md](USAGE_en.md)），按主题入口：
@@ -154,6 +145,8 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 - 引擎支持树遍历和字节码两种执行后端，两者在少量高级语义上可能存在差异（以实际运行结果为准）；
 - 脚本样例用于展示调用方式与回归用例，不是完整的生产应用框架。
 
+---
+
 ## 版权与授权协议
 
 本仓库的脚本引擎源码、工具、脚本样例与文档由老张（PassByYou888）编写，按根目录 [`LICENSE`](LICENSE) 的 **MIT License** 发布（Copyright (c) 2026 老张）；再分发时保留版权声明与许可声明及下述第三方归属。
@@ -164,12 +157,23 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 
 ---
 
+## 依赖说明
+
+- **`src/` 自包含**：PascalScript 引擎、Z 基础库、`Z.Define.inc` 全部在 `src/` 内，不需要额外下载 Z 库，也不需要配置全局 Delphi/Lazarus 搜索路径。
+- **Lazarus/FPC**：用于生成/编译 `.lpi`；需要 Lazarus 4.x + FPC 3.2.2（实测 Lazarus 4.8 / FPC 3.2.2），SynEdit 随 Lazarus 标准安装提供。
+- **Delphi + MSBuild**：用于生成/编译 `.dproj`；需要 Delphi 10.3+（实测 Delphi 13 / 编译器 37.0）以及可用的 `MSBuild.exe`。
+- **Z-PasMake（`pmmake.exe`）**：只在生成或重新生成 `.lpi` / `.dproj` 时需要；预编译包下载地址和自行编译步骤都在 [BUILD.md](BUILD.md)。
+
+---
+
 ## 技术体系构成
 
 按项目源码文件归类：
 
 - 脚本引擎与 Pascal VM 体系（S08）
 - 基础库体系（S01）
+
+---
 
 ## 代码量统计
 
@@ -192,3 +196,9 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 - DeepSeek（deepseek-v4-pro 白天价）：约 ¥961（$135）
 - Claude（Claude Sonnet 5.5/5.6）：约 ¥2,067（$291）
 - GPT（GPT-6.2 Sol）：约 ¥2,067（$291）
+
+---
+
+## 关于作者
+
+**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。
