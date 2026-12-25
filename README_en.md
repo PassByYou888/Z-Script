@@ -2,7 +2,7 @@
 
 > **Development philosophy: human-centered, AI-assisted.** All of Lao Zhang's projects follow this principle: without AI, people can still competently take over and continue the existing development. For example, you can take a repository's code and carry on development completely independently of AI, relying on the source code, documentation and standard engineering workflows; AI is a force that accelerates development, not a barrier to taking over a project.
 
-> Language: [中文 README](README.md) | [中文使用指南](USAGE.md) | [English Usage Guide](USAGE_en.md) | [中文构建文档](BUILD.md) | [English Build Guide](BUILD_en.md)
+> Language: [Chinese README](README.md) | [Usage Guide (Chinese)](USAGE.md) | [English Usage Guide](USAGE_en.md) | [Build Guide (Chinese)](BUILD.md) | [English Build Guide](BUILD_en.md)
 
 **The Pascal script engine of the Z library family: a complete Pascal language implementation with lexer, parser, symbol table, bytecode backend and interpreter, plus a script IDE, a host-wrapper generator and 300+ runnable script samples. MIT.**
 
@@ -93,10 +93,10 @@ At this point the repository contains **21 `.lpi` and 21 `.dproj` files**. Proje
 
 The core job of using the script engine is **compiling `.zps` into intermediate code (bytecode) and executing it in a host**. The full layered guide is in [USAGE_en.md](USAGE_en.md) (Chinese: [USAGE.md](USAGE.md)); topic entry points:
 
-- **Core: generating intermediate code and the minimal host** → [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md) (中文: [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md))
-- **Host integration and tools** → [docs/en/02_host_integration.md](docs/en/02_host_integration.md) (中文: [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md))
-- **Platform and CPU compatibility (desktop/server/mobile/IoT)** → [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) (中文: [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md))
-- **Scenario-based guides** → [docs/en/04_scenarios.md](docs/en/04_scenarios.md) (中文: [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md))
+- **Core: generating intermediate code and the minimal host** → [docs/en/01_core_bytecode.md](docs/en/01_core_bytecode.md) (Chinese: [docs/zh/01_core_bytecode.md](docs/zh/01_core_bytecode.md))
+- **Host integration and tools** → [docs/en/02_host_integration.md](docs/en/02_host_integration.md) (Chinese: [docs/zh/02_host_integration.md](docs/zh/02_host_integration.md))
+- **Platform and CPU compatibility (desktop/server/mobile/IoT)** → [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) (Chinese: [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md))
+- **Scenario-based guides** → [docs/en/04_scenarios.md](docs/en/04_scenarios.md) (Chinese: [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md))
 
 > Important boundary: intermediate code currently lives only in host process memory and has **no on-disk bytecode format**. Cross-platform distribution ships `.zps` source + a host per platform; each target generates and executes intermediate code locally.
 
