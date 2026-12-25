@@ -53,12 +53,69 @@ object ZSynEditDemoForm: TZSynEditDemoForm
       TabOrder = 2
       OnClick = BtnRunClick
     end
-    object LblHint: TLabel
+    object BtnStepInto: TButton
       Left = 272
+      Height = 28
+      Top = 8
+      Width = 88
+      Caption = 'Step Into'
+      Enabled = False
+      Hint = 'F7'
+      TabOrder = 3
+    end
+    object BtnStepOver: TButton
+      Left = 366
+      Height = 28
+      Top = 8
+      Width = 88
+      Caption = 'Step Over'
+      Enabled = False
+      Hint = 'F8'
+      TabOrder = 4
+    end
+    object BtnStepOut: TButton
+      Left = 460
+      Height = 28
+      Top = 8
+      Width = 88
+      Caption = 'Step Out'
+      Enabled = False
+      Hint = 'Shift+F11'
+      TabOrder = 5
+    end
+    object BtnPause: TButton
+      Left = 554
+      Height = 28
+      Top = 8
+      Width = 70
+      Caption = 'Pause'
+      Enabled = False
+      TabOrder = 6
+    end
+    object BtnStop: TButton
+      Left = 630
+      Height = 28
+      Top = 8
+      Width = 70
+      Caption = 'Stop'
+      Enabled = False
+      TabOrder = 7
+    end
+    object BtnRunToCursor: TButton
+      Left = 706
+      Height = 28
+      Top = 8
+      Width = 110
+      Caption = 'Run To Caret'
+      Enabled = False
+      TabOrder = 8
+    end
+    object LblHint: TLabel
+      Left = 830
       Height = 17
       Top = 13
-      Width = 520
-      Caption = 'Edit the script, then click Run. Log is fed by Z.Status / DoStatus.'
+      Width = 240
+      Caption = 'F9 run, F7 step into, F8 step over, click the gutter for a breakpoint'
     end
   end
   inline SynEdit: TSynEdit
@@ -169,6 +226,49 @@ object ZSynEditDemoForm: TZSynEditDemoForm
     ScrollBars = ssBoth
     TabOrder = 2
     WordWrap = False
+  end
+  object PanelRight: TPanel
+    Left = 740
+    Height = 676
+    Top = 44
+    Width = 340
+    Align = alRight
+    BevelOuter = bvNone
+    Caption = ''
+    TabOrder = 3
+    object EditQuery: TEdit
+      Left = 6
+      Top = 6
+      Width = 328
+      Height = 25
+      Anchors = [akLeft, akTop, akRight]
+      TabOrder = 0
+      TextHint = 'Find function / class / prototype'
+    end
+    object ListSymbols: TListBox
+      Left = 6
+      Top = 36
+      Width = 328
+      Height = 330
+      Anchors = [akLeft, akTop, akRight, akBottom]
+      ItemHeight = 18
+      TabOrder = 1
+    end
+    object MemoDebug: TMemo
+      Left = 0
+      Top = 396
+      Width = 340
+      Height = 280
+      Align = alBottom
+      Font.Color = clWindowText
+      Font.Height = -12
+      Font.Name = 'Consolas'
+      ParentFont = False
+      ReadOnly = True
+      ScrollBars = ssBoth
+      TabOrder = 2
+      WordWrap = False
+    end
   end
   object OpenDialog: TOpenDialog
     Title = 'Open Pascal Script'

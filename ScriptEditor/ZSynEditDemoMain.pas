@@ -1,4 +1,4 @@
-﻿unit ZSynEditDemoMain;
+unit ZSynEditDemoMain;
 
 { ScriptEditor - the IDE front end of the PascalScript engine.
 
@@ -197,125 +197,23 @@ end;
 
 procedure TZSynEditDemoForm.BuildIdeControls;
 begin
-  { Toolbar: the transport buttons live next to Run so a paused session can be
-    driven without menus. }
-  BtnStepInto := TButton.Create(Self);
-  BtnStepInto.Parent := PanelTop;
-  BtnStepInto.Left := 272;
-  BtnStepInto.Top := 8;
-  BtnStepInto.Width := 88;
-  BtnStepInto.Height := 28;
-  BtnStepInto.Caption := 'Step Into';
-  BtnStepInto.Enabled := False;
-  BtnStepInto.OnClick := @BtnStepIntoClick;
-  BtnStepInto.Hint := 'F7';
-
-  BtnStepOver := TButton.Create(Self);
-  BtnStepOver.Parent := PanelTop;
-  BtnStepOver.Left := 366;
-  BtnStepOver.Top := 8;
-  BtnStepOver.Width := 88;
-  BtnStepOver.Height := 28;
-  BtnStepOver.Caption := 'Step Over';
-  BtnStepOver.Enabled := False;
-  BtnStepOver.OnClick := @BtnStepOverClick;
-  BtnStepOver.Hint := 'F8';
-
-  BtnStepOut := TButton.Create(Self);
-  BtnStepOut.Parent := PanelTop;
-  BtnStepOut.Left := 460;
-  BtnStepOut.Top := 8;
-  BtnStepOut.Width := 88;
-  BtnStepOut.Height := 28;
-  BtnStepOut.Caption := 'Step Out';
-  BtnStepOut.Enabled := False;
-  BtnStepOut.OnClick := @BtnStepOutClick;
-  BtnStepOut.Hint := 'Shift+F11';
-
-  BtnPause := TButton.Create(Self);
-  BtnPause.Parent := PanelTop;
-  BtnPause.Left := 554;
-  BtnPause.Top := 8;
-  BtnPause.Width := 70;
-  BtnPause.Height := 28;
-  BtnPause.Caption := 'Pause';
-  BtnPause.Enabled := False;
-  BtnPause.OnClick := @BtnPauseClick;
-
-  BtnStop := TButton.Create(Self);
-  BtnStop.Parent := PanelTop;
-  BtnStop.Left := 630;
-  BtnStop.Top := 8;
-  BtnStop.Width := 70;
-  BtnStop.Height := 28;
-  BtnStop.Caption := 'Stop';
-  BtnStop.Enabled := False;
-  BtnStop.OnClick := @BtnStopClick;
-
-  BtnRunToCursor := TButton.Create(Self);
-  BtnRunToCursor.Parent := PanelTop;
-  BtnRunToCursor.Left := 706;
-  BtnRunToCursor.Top := 8;
-  BtnRunToCursor.Width := 110;
-  BtnRunToCursor.Height := 28;
-  BtnRunToCursor.Caption := 'Run To Caret';
-  BtnRunToCursor.Enabled := False;
-  BtnRunToCursor.OnClick := @BtnRunToCursorClick;
-
-  LblHint.Left := 830;
-  LblHint.Width := 240;
-  LblHint.Caption := 'F9 run, F7 step into, F8 step over, click the gutter for a breakpoint';
-
-  { Right pane: declaration search on top, inspector at the bottom. }
-  PanelRight := TPanel.Create(Self);
-  PanelRight.Parent := Self;
-  PanelRight.Align := alRight;
-  PanelRight.Width := 340;
-  PanelRight.BevelOuter := bvNone;
-  PanelRight.Caption := '';
-
-  EditQuery := TEdit.Create(Self);
-  EditQuery.Parent := PanelRight;
-  EditQuery.Left := 6;
-  EditQuery.Top := 6;
-  EditQuery.Width := 328;
-  EditQuery.Height := 25;
-  EditQuery.Anchors := [akLeft, akTop, akRight];
-  EditQuery.TextHint := 'Find function / class / prototype';
-  EditQuery.OnChange := @EditQueryChange;
-
-  ListSymbols := TListBox.Create(Self);
-  ListSymbols.Parent := PanelRight;
-  ListSymbols.Left := 6;
-  ListSymbols.Top := 36;
-  ListSymbols.Width := 328;
-  ListSymbols.Height := 300;
-  ListSymbols.Anchors := [akLeft, akTop, akRight, akBottom];
-  ListSymbols.ItemHeight := 18;
-  ListSymbols.OnDblClick := @ListSymbolsDblClick;
-
-  MemoDebug := TMemo.Create(Self);
-  MemoDebug.Parent := PanelRight;
-  MemoDebug.Left := 0;
-  MemoDebug.Align := alBottom;
-  MemoDebug.Height := 280;
-  MemoDebug.ReadOnly := True;
-  MemoDebug.ScrollBars := ssBoth;
-  MemoDebug.WordWrap := False;
-  MemoDebug.Font.Name := 'Consolas';
-  MemoDebug.Font.Height := -12;
-
+  { All IDE controls are streamed from ZSynEditDemoMain.lfm. Only event
+    handlers and alignment hooks are attached here. }
   SynEdit.Align := alClient;
-  SynEdit.OnGutterClick := @GutterClick;
-  SynEdit.OnSpecialLineColors := @SpecialLineColors;
-  SynEdit.Gutter.Visible := True;
-  { Both MemoLog and its splitter are alBottom in the .lfm, but re-aligning
-    them from code reorders the bottom stack and can shrink the memo to one
-    line. Keep the splitter hidden and give the memo an explicit height: the
-    layout is then fully determined by the two numbers below. }
   SplitterLog.Visible := False;
   MemoLog.Align := alBottom;
   MemoLog.Height := 190;
+  BtnStepInto.OnClick := @BtnStepIntoClick;
+  BtnStepOver.OnClick := @BtnStepOverClick;
+  BtnStepOut.OnClick := @BtnStepOutClick;
+  BtnPause.OnClick := @BtnPauseClick;
+  BtnStop.OnClick := @BtnStopClick;
+  BtnRunToCursor.OnClick := @BtnRunToCursorClick;
+  EditQuery.OnChange := @EditQueryChange;
+  ListSymbols.OnDblClick := @ListSymbolsDblClick;
+  SynEdit.OnGutterClick := @GutterClick;
+  SynEdit.OnSpecialLineColors := @SpecialLineColors;
+  SynEdit.Gutter.Visible := True;
 end;
 
 procedure TZSynEditDemoForm.ConfigureEditorColors;
@@ -1328,5 +1226,9 @@ begin
   SynEdit.Lines.Text := ASource;
   StartDebugRun(-1);
 end;
+
+
+initialization
+  RegisterClasses([TEdit, TListBox, TMemo]);
 
 end.
