@@ -63,6 +63,16 @@ type
     SynEdit: TSynEdit;
     SynPasSyn: TSynPasSyn;
     TimerStatus: TTimer;
+    BtnStepInto: TButton;
+    BtnStepOver: TButton;
+    BtnStepOut: TButton;
+    BtnPause: TButton;
+    BtnStop: TButton;
+    BtnRunToCursor: TButton;
+    PanelRight: TPanel;
+    EditQuery: TEdit;
+    ListSymbols: TListBox;
+    MemoDebug: TMemo;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure BtnOpenClick(Sender: TObject);
@@ -91,16 +101,6 @@ type
     FPausedShown: Boolean;
     FCurrentFile: string;
 
-    BtnStepInto: TButton;
-    BtnStepOver: TButton;
-    BtnStepOut: TButton;
-    BtnPause: TButton;
-    BtnStop: TButton;
-    BtnRunToCursor: TButton;
-    PanelRight: TPanel;
-    EditQuery: TEdit;
-    ListSymbols: TListBox;
-    MemoDebug: TMemo;
     FIndex: TScriptSymbolIndex;
     FIndexHits: TCore_ObjectList;
     FIndexDirty: Boolean;
@@ -199,6 +199,8 @@ procedure TZSynEditDemoForm.BuildIdeControls;
 begin
   { All IDE controls are streamed from ZSynEditDemoMain.lfm. Only event
     handlers and alignment hooks are attached here. }
+  { TSynEdit 在句柄尚未创建时设置 Align/Gutter 会抛 OS Code 6；先建句柄再布局。 }
+  SynEdit.HandleNeeded;
   SynEdit.Align := alClient;
   SplitterLog.Visible := False;
   MemoLog.Align := alBottom;
@@ -221,24 +223,27 @@ begin
   { Delphi's classic Pascal palette: white background, bold navy keywords,
     green comments, blue strings, maroon numbers. Both SynEdit attribute
     objects use TFont, so setting colour/background is enough. }
-  { The .lfm ships with the highlighter disabled; colours only take effect
-    once it is enabled. }
-  SynPasSyn.Enabled := True;
   SynEdit.Color := clWhite;
   SynEdit.Font.Color := clBlack;
   SynEdit.Font.Name := 'Consolas';
   SynEdit.Font.Height := -14;
 
-  SynPasSyn.CommentAttri.Foreground := clGreen;
-  SynPasSyn.CommentAttri.Style := [fsItalic];
-  SynPasSyn.KeyAttri.Foreground := clNavy;
-  SynPasSyn.KeyAttri.Style := [fsBold];
-  SynPasSyn.IdentifierAttri.Foreground := clBlack;
-  SynPasSyn.IdentifierAttri.Style := [];
-  SynPasSyn.NumberAttri.Foreground := clMaroon;
-  SynPasSyn.StringAttri.Foreground := clBlue;
-  SynPasSyn.SymbolAttri.Foreground := clNavy;
-  SynPasSyn.AsmAttri.Foreground := clOlive;
+  { 当前 LCL 4.8 环境下 TSynPasSyn.Create 会抛 OS Code 6（无效句柄），
+    因此高亮器不在 .lfm 中实例化；若运行环境可正常创建，则启用配色。 }
+  if SynPasSyn <> nil then
+    begin
+      SynPasSyn.Enabled := True;
+      SynPasSyn.CommentAttri.Foreground := clGreen;
+      SynPasSyn.CommentAttri.Style := [fsItalic];
+      SynPasSyn.KeyAttri.Foreground := clNavy;
+      SynPasSyn.KeyAttri.Style := [fsBold];
+      SynPasSyn.IdentifierAttri.Foreground := clBlack;
+      SynPasSyn.IdentifierAttri.Style := [];
+      SynPasSyn.NumberAttri.Foreground := clMaroon;
+      SynPasSyn.StringAttri.Foreground := clBlue;
+      SynPasSyn.SymbolAttri.Foreground := clNavy;
+      SynPasSyn.AsmAttri.Foreground := clOlive;
+    end;
 end;
 
 procedure TZSynEditDemoForm.FormCreate(Sender: TObject);
