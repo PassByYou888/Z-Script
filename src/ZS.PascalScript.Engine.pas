@@ -19,7 +19,8 @@ interface
 uses SysUtils, Variants, Classes, ZS.Core, ZS.PascalStrings, ZS.UPascalStrings,
   ZS.MemoryStream, ZS.ListEngine, ZS.PascalScript.Native, ZS.PascalScript.Parsing,
   ZS.PascalScript.SymbolDB, ZS.PascalScript.Runtime, ZS.PascalScript.Debugger,
-  ZS.PascalScript.Bytecode, ZS.PascalScript.SyntaxCheck;
+  ZS.PascalScript.Bytecode, ZS.PascalScript.SyntaxCheck,
+  ZS.PascalScript.IntelliSense;
 
 type
   TZPSExecutionBackend = (ebTreeWalk, ebBytecode);
@@ -174,6 +175,24 @@ type
     procedure AttachRecordMethod(const ARecordName, AMethodName: string;
       const AParamKinds: array of TZPSValueKind; AReturnKind: TZPSValueKind;
       AHandler: TZPSHostCall; AReplace: Boolean = True);
+
+    { --- Editor code intelligence -------------------------------------------
+      These queries analyze ASource with a private tolerant parser and never
+      touch the currently loaded script or interpreter.
+      CreateIntelliSense returns an analyzer bound to this engine's host
+      registry, unit resolver and registered host functions; the caller owns
+      the result. The one-shot Get* helpers create and release one internally.
+      Position is 1-based line/column (engine conventions) or 1-based offset.
+      ---------------------------------------------------------------------- }
+    function CreateIntelliSense(const ASource: string): TZPSIntelliSense;
+    function GetMemberCompletion(const ASource: string; ALine,
+      AColumn: Integer): TZPSMemberCompletion;
+    function GetMemberCompletionAtPos(const ASource: string;
+      APos: Integer): TZPSMemberCompletion;
+    function GetSignatureHelp(const ASource: string; ALine,
+      AColumn: Integer): TZPSSignatureHelp;
+    function GetSignatureHelpAtPos(const ASource: string;
+      APos: Integer): TZPSSignatureHelp;
   end;
 
 implementation
@@ -1238,6 +1257,74 @@ begin
   meth.Name := AMethodName;
   PrepareMethod(nil, meth, AParamKinds, AReturnKind, AHandler, False, False, False);
   rd.AddMethod(meth);
+end;
+
+{ ---------------------------------------------------------------------------
+  Editor code intelligence facade
+  --------------------------------------------------------------------------- }
+
+function TZPascalScriptEngine.CreateIntelliSense(
+  const ASource: string): TZPSIntelliSense;
+begin
+  if FParser <> nil then
+    Result := TZPSIntelliSense.Create(ASource, FParser.NativeHostRegistry)
+  else
+    Result := TZPSIntelliSense.Create(ASource, nil);
+  Result.HostFunctions := FFunctions;
+  Result.OnGetFile := HandleGetFile;
+  Result.TolerantUnitResolution := not FStrictUnitResolution;
+end;
+
+function TZPascalScriptEngine.GetMemberCompletion(const ASource: string;
+  ALine, AColumn: Integer): TZPSMemberCompletion;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.GetMemberCompletion(ALine, AColumn);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.GetMemberCompletionAtPos(const ASource: string;
+  APos: Integer): TZPSMemberCompletion;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.GetMemberCompletionAtPos(APos);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.GetSignatureHelp(const ASource: string;
+  ALine, AColumn: Integer): TZPSSignatureHelp;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.GetSignatureHelp(ALine, AColumn);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.GetSignatureHelpAtPos(const ASource: string;
+  APos: Integer): TZPSSignatureHelp;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.GetSignatureHelpAtPos(APos);
+  finally
+    a.Free;
+  end;
 end;
 
 end.
