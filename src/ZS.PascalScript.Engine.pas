@@ -1148,6 +1148,8 @@ begin
     the bytecode backend. }
   if FInterpreter.LastError.Text <> '' then
       FLastError := FInterpreter.LastError.Text;
+  if (FLastError <> '') and (FLastErrorMessage = '') then
+      FLastErrorMessage := FLastError;
   if (FLastError <> '') and (FInterpreter <> nil) and
     (FInterpreter.LastErrorPos > 0) then
       SetErrorLocation(0, 0, FInterpreter.LastErrorPos);

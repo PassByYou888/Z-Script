@@ -29,6 +29,9 @@ type
     { Cached copy of the parser source. ParsingData.Text returns a fresh string
       on every read, so hot scan loops must use this field instead. }
     SourceText: USystemString;
+    { Most recent declaration/token start offset, used as the fallback location
+      for diagnostics raised by helper routines that have no local offset. }
+    LastPos: Integer;
   end;
 
   { Pascal-specific parser layered on TTextParsing. The class keeps the
@@ -1050,39 +1053,39 @@ begin
 end;
 
 procedure TPascalParsing.PostError(const s: TP_String);
-{ Declaration-level failure without a usable offset. PostError always aborts
-  parsing, so the diagnostic is recorded as fatal. }
+{ Declaration-level failure raised from helpers without a local offset. Use
+  the current declaration/token position so hosts always receive a real
+  1-based line and column instead of a 0/0 diagnostic. }
+var
+  pos: Integer;
 begin
-  if s = '' then
-      DoStatus('Error %s.pas', [PascalData.Engine.CodeStruct.Name.Text])
-  else
-      DoStatus('Error %s.pas - info:%s', [PascalData.Engine.CodeStruct.Name.Text, s.Text]);
-
-  { Checker mode: keep the message so the report is never empty. }
-  if (PascalData.Engine <> nil) and PascalData.Engine.SyntaxCheckMode then
-      PascalData.Engine.AddSyntaxIssueRaw(s.Text, True);
-
-  if (PascalData.Engine.Global <> nil) and
-    (PascalData.Engine.Global.MainUnit <> nil) then
-    begin
-      if PascalData.Engine.Global.MainUnit.LastErrorText = '' then
-          PascalData.Engine.Global.MainUnit.LastErrorText := s
-      else
-          PascalData.Engine.Global.MainUnit.LastErrorText :=
-            PascalData.Engine.Global.MainUnit.LastErrorText + #13#10 + s;
-    end;
-
-  PascalData.Engine.Global.Aborted := True;
+  pos := PascalData.LastPos;
+  if pos < 1 then
+      pos := 1;
+  PostError(s, pos);
 end;
 
 procedure TPascalParsing.PostError(const s: TP_String; const cOffset: Integer);
 var
   pt: TPoint;
   msg: TP_String;
+  line, col, pos: Integer;
 begin
-  pt := GetPoint(cOffset);
+  pos := cOffset;
+  if pos < 1 then
+    begin
+      if PascalData.LastPos > 0 then
+          pos := PascalData.LastPos
+      else
+          pos := 1;
+    end;
+  { ZPS_Text_Pos_To_Line_Col is the single source of truth for 1-based line
+    and column values; GetPoint resets its column to 0 after a newline, which
+    made every non-first-line error one column early. }
+  ZPS_Text_Pos_To_Line_Col(ParsingData.Text, pos, line, col);
+  pt := Point(col, line);
   if s = '' then
-      msg := TP_String(Format('line %d, col %d: %s', [pt.y, pt.x, GetWord(cOffset).Text]))
+      msg := TP_String(Format('line %d, col %d: %s', [pt.y, pt.x, GetWord(pos).Text]))
   else
       msg := TP_String(Format('line %d, col %d: %s', [pt.y, pt.x, s.Text]));
   DoStatus('Error %s.pas - line:%d col:%d %s',
@@ -1094,7 +1097,7 @@ begin
   if (PascalData.Engine <> nil) and
     (PascalData.Engine.LastErrorLine <= 0) and (pt.y > 0) then
     begin
-      PascalData.Engine.LastErrorPos := cOffset;
+      PascalData.Engine.LastErrorPos := pos;
       PascalData.Engine.LastErrorLine := pt.y;
       PascalData.Engine.LastErrorColumn := pt.x;
     end;
@@ -1105,9 +1108,9 @@ begin
   if (PascalData.Engine <> nil) and PascalData.Engine.SyntaxCheckMode then
     begin
       if s = '' then
-          PascalData.Engine.AddSyntaxIssue(GetWord(cOffset).Text, cOffset, True)
+          PascalData.Engine.AddSyntaxIssue(GetWord(pos).Text, pos, True)
       else
-          PascalData.Engine.AddSyntaxIssue(s.Text, cOffset, True);
+          PascalData.Engine.AddSyntaxIssue(s.Text, pos, True);
     end;
 
   if (PascalData.Engine.Global <> nil) and
@@ -1189,6 +1192,7 @@ begin
     bPos := GetWordBeginPos(ePos, ',;');
     ePos := GetWordEndPos(bPos, ',;');
     PascalData.LastKeyword := GetStr(bPos, ePos);
+    PascalData.LastPos := bPos;
 
     if False then
       begin
@@ -2708,6 +2712,7 @@ begin
       bPos := GetWordBeginPos(ePos, ',:=;');
       ePos := GetWordEndPos(bPos, ',:=;');
       Decl := GetStr(bPos, ePos);
+      PascalData.LastPos := bPos;
 
       { A type declaration can carry a trailing directive after its
         terminating semicolon ("TFoo = class ... end deprecated;").  The next
@@ -3286,6 +3291,7 @@ begin
       bPos := GetWordBeginPos(ePos, ':=;');
       ePos := GetWordEndPos(bPos, ':=;');
       PascalData.LastKeyword := GetStr(bPos, ePos);
+      PascalData.LastPos := bPos;
 
       kid := Pascal_Keyword(PascalData.LastKeyword);
       if kid = kEmpty then
@@ -3342,6 +3348,7 @@ begin
               constDecl.bPos := constTextPos;
               constDecl.ePos := tmpPos;
 
+              PascalData.LastPos := constTextPos;
               constDecl.Value := EvaluateConst(constDecl);
 
               if VarIsNull(constDecl.Value) then
@@ -3753,6 +3760,7 @@ begin
       bPos := GetWordBeginPos(ePos, ',:=;');
       ePos := GetWordEndPos(bPos, ',:=;');
       PascalData.LastKeyword := GetStr(bPos, ePos);
+      PascalData.LastPos := bPos;
       VarAbsolute := '';
 
       kid := Pascal_Keyword(PascalData.LastKeyword);
@@ -4490,6 +4498,15 @@ var
   resumeFrom: Integer;
 begin
   pe := PascalData.Engine;
+  if AErrPos < 1 then
+    begin
+      { Some syntax exceptions (for example "method body expected") carry no
+        offset. Fall back to the parser cursor instead of reporting 1:1. }
+      if sp <> nil then
+          AErrPos := sp.CurrentPos
+      else
+          AErrPos := ParsePos;
+    end;
   if pe = nil then
     begin
       PostError(AMsg, AErrPos);
@@ -4506,15 +4523,6 @@ begin
     end;
   { Checker mode: keep every recovered statement error, then this fatal one. }
   FlushBodyIssues(sp);
-  if AErrPos < 1 then
-    begin
-      { No usable offset (typical at end of file). Falling back to the body start
-        would rescan the same method forever, so use the parser cursor. }
-      if sp <> nil then
-          AErrPos := sp.CurrentPos
-      else
-          AErrPos := ParsePos;
-    end;
   pe.AddSyntaxIssue(AMsg, AErrPos, True);
   { Panic-mode resume so the following method bodies are still checked. The
     search is strictly forward from the furthest known offset and must beat the
@@ -5058,6 +5066,7 @@ begin
         bPos := GetWordBeginPos(ePos, ':=;');
         ePos := GetWordEndPos(bPos, ':=;');
         PascalData.LastKeyword := GetStr(bPos, ePos);
+        PascalData.LastPos := bPos;
 
         if False then
             WriteLn('DBGPRIMARY unit=', PascalData.Engine.CodeStruct.Name.Text,
@@ -5218,6 +5227,7 @@ begin
   inherited Create(AText, tsPascal);
   PascalData.Engine := nil;
   PascalData.ParamParseFailed := False;
+  PascalData.LastPos := 1;
   InitSearchConstVar;
 end;
 

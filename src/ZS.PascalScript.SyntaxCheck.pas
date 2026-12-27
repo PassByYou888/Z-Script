@@ -109,7 +109,13 @@ begin
   if (not FClean) and (FParser.SyntaxIssues.Count = 0) then
     begin
       if FParser.LastErrorText.Text <> '' then
-          FParser.AddSyntaxIssueRaw(FParser.LastErrorText.Text, True)
+        begin
+          if FParser.LastErrorPos > 0 then
+              FParser.AddSyntaxIssue(FParser.LastErrorText.Text,
+                FParser.LastErrorPos, True)
+          else
+              FParser.AddSyntaxIssue(FParser.LastErrorText.Text, 1, True);
+        end
       else
           FParser.AddSyntaxIssueRaw('parse failed without a recorded diagnostic', True);
     end;
