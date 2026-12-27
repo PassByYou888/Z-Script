@@ -8,11 +8,12 @@
 // generated .lpi / .dproj, so the repository stays relocatable.
 //
 // Covered projects:
-//   ScriptEditor   Lazarus (LCL + SynEdit) and Delphi (VCL) builds
-//   ShimGen        Lazarus (LCL + SynEdit) and Delphi (VCL) builds
-//   ToolchainDemo  Lazarus and Delphi console builds
-//   Demo_FPC       18 Lazarus/FPC demo projects
-//   Demo_Delphi    18 Delphi/VCL demo projects
+//   ScriptEditor        Lazarus (LCL + SynEdit) and Delphi (VCL) builds
+//   ScriptCompiler      ZScript Editor Tool, Lazarus (LCL + SynEdit) only
+//   ShimGen             Lazarus (LCL + SynEdit) and Delphi (VCL) builds
+//   ToolchainDemo       Lazarus and Delphi console builds
+//   Demo_FPC            18 Lazarus/FPC demo projects
+//   Demo_Delphi         18 Delphi/VCL demo projects
 //
 // "src" is the folder holding Z.Define.inc. In the published repository all
 // library units are merged there, so every project finds the engine and its Z
@@ -60,6 +61,34 @@ project ScriptEditorDelphi begin
   unitpath = 'src', 'ScriptEditor';
   output   = '${out}\delphi';
   intdir   = '..\build\units\editor_delphi';
+end
+
+// --- GUI tool: ScriptCompiler (ZScript Editor Tool), Lazarus / LCL ---------
+// Embeddable script editor/compiler tool. Lazarus + FPC (LCL + SynEdit) only.
+project ScriptCompilerLaz begin
+  kind     = lcl;
+  apptype  = gui;
+  source   = 'ScriptCompiler\ZScriptCompiler.lpr';
+  units    = 'ScriptCompiler\ZScriptCompiler.Main.pas',
+             'ScriptCompiler\ZScriptCompiler.Theme.pas',
+             'ScriptCompiler\ZScriptCompiler.Host.pas',
+             'ScriptCompiler\ZScriptCompiler.HostWrapper.pas',
+             'ScriptCompiler\ZScriptCompiler.Embed.pas',
+             'ScriptCompiler\ScriptSymbolIndex.pas';
+  unitpath = 'src', 'ScriptCompiler';
+  requires = SynEdit;
+  intdir   = '..\build\units\scriptcompiler_laz';
+end
+
+// --- GUI example: ScriptCompiler embed host, Lazarus / LCL ------------------
+project ScriptCompilerEmbedHostLaz begin
+  kind     = lcl;
+  apptype  = gui;
+  source   = 'ScriptCompiler\examples\EmbedHost\EmbedHost.lpr';
+  units    = 'ScriptCompiler\examples\EmbedHost\EmbedHost.Main.pas';
+  unitpath = 'src', 'ScriptCompiler', 'ScriptCompiler\examples\EmbedHost';
+  requires = SynEdit;
+  intdir   = '..\..\..\build\units\embedhost_laz';
 end
 
 // --- GUI tool: ShimGen, Lazarus / LCL --------------------------------------

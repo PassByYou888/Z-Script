@@ -1,0 +1,83 @@
+object EmbedHostForm: TEmbedHostForm
+  Left = 0
+  Top = 0
+  Caption = 'ZScript Editor Tool · 嵌入宿主示例'
+  ClientHeight = 760
+  ClientWidth = 1200
+  Color = clBtnFace
+  Font.Height = -13
+  Font.Name = 'Microsoft YaHei UI'
+  OnCreate = FormCreate
+  OnShow = FormShow
+  OnDestroy = FormDestroy
+  Position = poScreenCenter
+  object PanelTop: TPanel
+    Left = 0
+    Top = 0
+    Width = 1200
+    Height = 42
+    Align = alTop
+    BevelOuter = bvNone
+    TabOrder = 0
+    object LabelHostTitle: TLabel
+      Left = 12
+      Top = 11
+      Width = 430
+      Height = 20
+      AutoSize = False
+      Caption = '宿主应用（Lazarus + FPC） · 下方为嵌入的 ZScript Editor Tool'
+      Font.Height = -13
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+    end
+    object BtnSyntax: TButton
+      Left = 452
+      Top = 6
+      Width = 92
+      Height = 29
+      Caption = '语法检查'
+      Font.Height = -12
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      TabOrder = 0
+      OnClick = BtnSyntaxClick
+    end
+    object BtnRun: TButton
+      Left = 552
+      Top = 6
+      Width = 92
+      Height = 29
+      Caption = '运行脚本'
+      Font.Height = -12
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      TabOrder = 1
+      OnClick = BtnRunClick
+    end
+    object LabelRunResult: TLabel
+      Left = 660
+      Top = 11
+      Width = 520
+      Height = 20
+      Anchors = [akTop, akRight]
+      AutoSize = False
+      Caption = '就绪：ZScript Editor Tool 已嵌入宿主面板'
+      Font.Height = -12
+      Font.Name = 'Microsoft YaHei UI'
+      Font.Color = clGray
+      ParentColor = False
+      ParentFont = False
+    end
+  end
+  object PanelHost: TPanel
+    Left = 0
+    Top = 42
+    Width = 1200
+    Height = 718
+    Align = alClient
+    BevelOuter = bvNone
+    TabOrder = 1
+  end
+end
