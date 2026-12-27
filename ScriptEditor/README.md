@@ -27,6 +27,14 @@ Bin\ZSynEditEditorDelphi.exe   Delphi / VCL, plain monospace memo (no colouring)
   pane; the current execution line is marked in the gutter;
 - Symbol search: type a substring, get matching functions, procedures,
   methods, types and properties with their line numbers, double-click to jump.
+- IntelliSense popups driven by the engine data API
+  (`GetMemberCompletion` / `GetSignatureHelp`): typing `.` lists fields,
+  properties and methods of the receiver with `static` / `inherited` markers
+  (records, classes and chains such as `A.GetB().C.` are resolved by the
+  engine); typing `(` shows the active overload and parameter prototype and
+  tracks the argument under the caret. Up/Down moves the member list,
+  Enter/Tab inserts the selected member, Esc or clicking the editor dismisses
+  either popup. The list filters on the identifier typed after the dot.
 - Multi-unit and generic scripts: opening a driver under `Demos\LargePrograms`
   automatically adds the script directory, its `lib` subdirectory and the
   parent `lib` to the unit search path, expands generic declarations in units
@@ -118,11 +126,16 @@ temporary breakpoint on that editor line and exercises the pause path:
 Reports land in `log` next to `Bin`:
 
 ```text
-editor-selftest-<time>.txt          Lazarus run: pauses, stack, locals, symbols
+editor-selftest-<time>.txt          Lazarus run: pauses, stack, locals, symbols,
+                                    intellisense_members / _accept / _signature
 editor-delphi-selftest-<time>.txt   Delphi run: same content
 editor-delphi-ide.png               screenshot taken by the program itself
 editor-delphi-layout.txt            control geometry behind that screenshot
 ```
+
+The `intellisense_*` lines are produced by driving the real popup controls:
+completing `C.` on a class variable, accepting `Add`, then checking signature
+help for `C.Add(` and the second active parameter in `C.Add(1, `.
 
 The selftest arms a breakpoint on the line that contains
 `Total := Total + C.Value`, so inserting lines into the demo buffer does not

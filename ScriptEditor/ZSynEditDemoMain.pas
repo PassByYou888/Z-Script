@@ -29,8 +29,8 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   Types, LCLType, SynEdit, SynEditMarks, SynHighlighterPas, SynEditTypes, SyncObjs,
   ZS.Core, ZS.PascalStrings, ZS.Status, ZS.ListEngine,
-  ZS.PascalScript.Native, ZS.PascalScript.Engine, ZS.PascalScript.Debugger,
-  ZS.PascalScript.Generics,
+  ZS.PascalScript.Native, ZS.PascalScript.Engine, ZS.PascalScript.IntelliSense,
+  ZS.PascalScript.Debugger, ZS.PascalScript.Generics,
   Z.PascalScript.ZSynEditDemoHostWrapper,
   ScriptSymbolIndex;
 
@@ -73,6 +73,9 @@ type
     EditQuery: TEdit;
     ListSymbols: TListBox;
     MemoDebug: TMemo;
+    LstCompletion: TListBox;
+    PnlSignature: TPanel;
+    LblSignature: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure BtnOpenClick(Sender: TObject);
@@ -104,6 +107,30 @@ type
     FIndex: TScriptSymbolIndex;
     FIndexHits: TCore_ObjectList;
     FIndexDirty: Boolean;
+
+    { IntelliSense popup state. The completion object owns the member info
+      referenced by the list box items, so it lives until the popup closes. }
+    FCompletion: TZPSMemberCompletion;
+    FSignatureOpen: Boolean;
+    FSuppressKeyUp: Boolean;
+    procedure SynEditKeyDown(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure SynEditKeyUp(Sender: TObject; var Key: Word;
+      Shift: TShiftState);
+    procedure SynEditMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure LstCompletionMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure LstCompletionDblClick(Sender: TObject);
+    function CaretLineColumn(out ALine, AColumn: Integer): Boolean;
+    function EditorCharBeforeCaret(out ACh: Char): Boolean;
+    procedure CloseMemberCompletion;
+    procedure CloseSignatureHelp;
+    procedure UpdateMemberCompletionAtCaret;
+    procedure UpdateSignatureAtCaret;
+    procedure MoveCompletionSelection(ADelta: Integer);
+    procedure AcceptCompletion;
+    procedure RunIntelliSenseSelfTest;
 
     function ReadUnitText(const AUnitName, AFileName: string;
       AText: TPascalStringList): Boolean;
@@ -215,6 +242,11 @@ begin
   ListSymbols.OnDblClick := @ListSymbolsDblClick;
   SynEdit.OnGutterClick := @GutterClick;
   SynEdit.OnSpecialLineColors := @SpecialLineColors;
+  SynEdit.OnKeyDown := @SynEditKeyDown;
+  SynEdit.OnKeyUp := @SynEditKeyUp;
+  SynEdit.OnMouseDown := @SynEditMouseDown;
+  LstCompletion.OnMouseDown := @LstCompletionMouseDown;
+  LstCompletion.OnDblClick := @LstCompletionDblClick;
   SynEdit.Gutter.Visible := True;
 end;
 
@@ -329,6 +361,8 @@ begin
   UninstallStatusHook;
   StatusThreadID := FOldStatusThreadID;
 
+  CloseMemberCompletion;
+  CloseSignatureHelp;
   FDebugger := nil;
   DisposeObject(FEngine);
   FEngine := nil;
@@ -1039,6 +1073,521 @@ begin
   AppendDebug(Format('prototype (line %d): %s', [sym.Line, sym.Prototype]));
 end;
 
+{ -----------------------------------------------------------------------------
+  IntelliSense: dot member completion and paren signature help
+  ----------------------------------------------------------------------------- }
+
+function IntelliSenseIsIdentChar(C: Char): Boolean;
+begin
+  Result := C in ['A'..'Z', 'a'..'z', '0'..'9', '_'];
+end;
+
+function IntelliSenseIsModifierKey(Key: Word): Boolean;
+begin
+  Result := Key in [16, 17, 18, 160, 161, 162, 163, 164, 165];
+end;
+
+function IntelliSenseMatchesPrefix(const AName, APrefix: string): Boolean;
+begin
+  Result := (APrefix = '') or
+    ((Length(AName) >= Length(APrefix)) and
+     SameText(Copy(AName, 1, Length(APrefix)), APrefix));
+end;
+
+function IntelliSenseKindText(AKind: TZPSMemberKind): string;
+begin
+  case AKind of
+    zmkField: Result := 'field';
+    zmkProperty: Result := 'property';
+    zmkMethod: Result := 'method';
+    zmkConstructor: Result := 'constructor';
+    zmkDestructor: Result := 'destructor';
+    zmkType: Result := 'type';
+    zmkConst: Result := 'const';
+  else
+    Result := 'member';
+  end;
+end;
+
+function IntelliSenseMemberText(AMember: TZPSMemberInfo): string;
+var
+  prefix, detail: string;
+begin
+  prefix := '[' + IntelliSenseKindText(AMember.Kind) + '] ';
+  if AMember.IsInherited then
+      prefix := prefix + 'inherited ';
+  if AMember.IsClassMember or AMember.IsStatic then
+      prefix := prefix + 'static ';
+  detail := AMember.Signature;
+  if detail = '' then
+    case AMember.Kind of
+      zmkField, zmkProperty:
+        detail := AMember.Name + ': ' + AMember.TypeName;
+      zmkConst:
+        detail := AMember.Name + (': ' + AMember.TypeName);
+      zmkType:
+        detail := AMember.Name;
+    else
+      detail := AMember.Name;
+    end;
+  Result := prefix + detail;
+end;
+
+function IntelliSenseSignatureCaption(ASig: TZPSSignatureHelp): string;
+var
+  i, activeSig, activeParam, lineNo: Integer;
+  info: TZPSSignatureInfo;
+  lineText: string;
+begin
+  Result := '';
+  if (ASig = nil) or (ASig.Signatures = nil) or
+    (ASig.Signatures.Count = 0) then
+      Exit;
+  activeSig := ASig.ActiveSignature;
+  if (activeSig < 0) or (activeSig >= ASig.Signatures.Count) then
+      activeSig := 0;
+  activeParam := ASig.ActiveParameter;
+  lineNo := 0;
+  for i := 0 to ASig.Signatures.Count - 1 do
+    begin
+      info := ASig.Signatures[i];
+      if i = activeSig then
+          lineText := '> '
+      else
+          lineText := '  ';
+      if info.SignatureText <> '' then
+          lineText := lineText + info.SignatureText
+      else
+          lineText := lineText + info.QualifiedName;
+      if ASig.Signatures.Count > 1 then
+          lineText := lineText + Format('  (%d/%d)', [i + 1,
+            ASig.Signatures.Count]);
+      if (i = activeSig) and (activeParam >= 0) and
+        (info.Params <> nil) and (activeParam < info.Params.Count) then
+          lineText := lineText + Format('   <-- param %d: %s',
+            [activeParam + 1, info.Params[activeParam].DisplayText]);
+      if lineNo > 0 then
+          Result := Result + LineEnding + lineText
+      else
+          Result := lineText;
+      Inc(lineNo);
+    end;
+end;
+
+function TZSynEditDemoForm.CaretLineColumn(out ALine,
+  AColumn: Integer): Boolean;
+begin
+  ALine := SynEdit.CaretY;
+  AColumn := SynEdit.CaretX;
+  Result := (ALine >= 1) and (ALine <= SynEdit.Lines.Count) and (AColumn >= 1);
+end;
+
+function TZSynEditDemoForm.EditorCharBeforeCaret(out ACh: Char): Boolean;
+var
+  lineText: string;
+  col: Integer;
+begin
+  ACh := #0;
+  Result := False;
+  if (SynEdit.CaretY < 1) or (SynEdit.CaretY > SynEdit.Lines.Count) then
+      Exit;
+  lineText := SynEdit.Lines[SynEdit.CaretY - 1];
+  col := SynEdit.CaretX - 1;
+  if (col >= 1) and (col <= Length(lineText)) then
+    begin
+      ACh := lineText[col];
+      Result := True;
+    end;
+end;
+
+procedure TZSynEditDemoForm.CloseMemberCompletion;
+begin
+  if FCompletion <> nil then
+      FreeAndNil(FCompletion);
+  if LstCompletion <> nil then
+    begin
+      LstCompletion.Items.Clear;
+      LstCompletion.Visible := False;
+    end;
+end;
+
+procedure TZSynEditDemoForm.CloseSignatureHelp;
+begin
+  FSignatureOpen := False;
+  if PnlSignature <> nil then
+    begin
+      PnlSignature.Visible := False;
+      if LblSignature <> nil then
+          LblSignature.Caption := '';
+    end;
+end;
+
+procedure TZSynEditDemoForm.UpdateMemberCompletionAtCaret;
+var
+  comp: TZPSMemberCompletion;
+  member: TZPSMemberInfo;
+  i, visibleRows: Integer;
+  screenPt, clientPt: TPoint;
+begin
+  if (FEngine = nil) or (SynEdit = nil) then
+    begin
+      CloseMemberCompletion;
+      Exit;
+    end;
+  comp := FEngine.GetMemberCompletion(SynEdit.Lines.Text, SynEdit.CaretY,
+    SynEdit.CaretX);
+  if comp = nil then
+    begin
+      CloseMemberCompletion;
+      Exit;
+    end;
+  CloseMemberCompletion;
+  FCompletion := comp;
+  LstCompletion.Items.BeginUpdate;
+  try
+    LstCompletion.Items.Clear;
+    for i := 0 to comp.Members.Count - 1 do
+      begin
+        member := comp.Members[i];
+        if IntelliSenseMatchesPrefix(member.Name, comp.Prefix) then
+            LstCompletion.Items.AddObject(IntelliSenseMemberText(member),
+              member);
+      end;
+  finally
+    LstCompletion.Items.EndUpdate;
+  end;
+  if LstCompletion.Items.Count = 0 then
+    begin
+      CloseMemberCompletion;
+      Exit;
+    end;
+  LstCompletion.ItemIndex := 0;
+  LstCompletion.Width := 470;
+  visibleRows := LstCompletion.Items.Count;
+  if visibleRows > 10 then
+      visibleRows := 10;
+  LstCompletion.Height := visibleRows * LstCompletion.ItemHeight + 6;
+  screenPt := SynEdit.ClientToScreen(Point(SynEdit.CaretXPix,
+    SynEdit.CaretYPix + SynEdit.LineHeight + 2));
+  clientPt := ScreenToClient(screenPt);
+  if clientPt.X + LstCompletion.Width > ClientWidth then
+      clientPt.X := ClientWidth - LstCompletion.Width - 4;
+  if clientPt.X < 0 then
+      clientPt.X := 0;
+  if clientPt.Y + LstCompletion.Height > ClientHeight then
+      clientPt.Y := clientPt.Y - SynEdit.LineHeight - LstCompletion.Height - 4;
+  if clientPt.Y < 0 then
+      clientPt.Y := 0;
+  LstCompletion.Left := clientPt.X;
+  LstCompletion.Top := clientPt.Y;
+  LstCompletion.Visible := True;
+  LstCompletion.BringToFront;
+end;
+
+procedure TZSynEditDemoForm.UpdateSignatureAtCaret;
+var
+  sig: TZPSSignatureHelp;
+  captionText: string;
+  lineCount, i, popupWidth, popupHeight: Integer;
+  screenPt, clientPt: TPoint;
+begin
+  if (FEngine = nil) or (SynEdit = nil) then
+    begin
+      CloseSignatureHelp;
+      Exit;
+    end;
+  sig := FEngine.GetSignatureHelp(SynEdit.Lines.Text, SynEdit.CaretY,
+    SynEdit.CaretX);
+  try
+    if (sig = nil) or (sig.Signatures.Count = 0) then
+      begin
+        CloseSignatureHelp;
+        Exit;
+      end;
+    captionText := IntelliSenseSignatureCaption(sig);
+    lineCount := 1;
+    for i := 1 to Length(captionText) do
+      if captionText[i] = #10 then
+          Inc(lineCount);
+    popupWidth := 640;
+    popupHeight := lineCount * 18 + 12;
+    if popupHeight < 34 then
+        popupHeight := 34;
+    LblSignature.Caption := captionText;
+    LblSignature.Left := 6;
+    LblSignature.Top := 6;
+    LblSignature.Width := popupWidth - 12;
+    LblSignature.Height := popupHeight - 12;
+    LblSignature.WordWrap := False;
+    PnlSignature.Width := popupWidth;
+    PnlSignature.Height := popupHeight;
+    PnlSignature.ClientWidth := popupWidth;
+    PnlSignature.ClientHeight := popupHeight;
+    screenPt := SynEdit.ClientToScreen(Point(SynEdit.CaretXPix,
+      SynEdit.CaretYPix + SynEdit.LineHeight + 2));
+    clientPt := ScreenToClient(screenPt);
+    if clientPt.X + popupWidth > ClientWidth then
+        clientPt.X := ClientWidth - popupWidth - 4;
+    if clientPt.X < 0 then
+        clientPt.X := 0;
+    if clientPt.Y + popupHeight > ClientHeight then
+        clientPt.Y := clientPt.Y - SynEdit.LineHeight - popupHeight - 4;
+    if clientPt.Y < 0 then
+        clientPt.Y := 0;
+    PnlSignature.Left := clientPt.X;
+    PnlSignature.Top := clientPt.Y;
+    PnlSignature.Visible := True;
+    PnlSignature.BringToFront;
+    FSignatureOpen := True;
+  finally
+    sig.Free;
+  end;
+end;
+
+procedure TZSynEditDemoForm.MoveCompletionSelection(ADelta: Integer);
+var
+  idx: Integer;
+begin
+  if (LstCompletion = nil) or (not LstCompletion.Visible) or
+    (LstCompletion.Items.Count = 0) then
+      Exit;
+  idx := LstCompletion.ItemIndex;
+  if idx < 0 then
+      idx := 0;
+  idx := (idx + ADelta) mod LstCompletion.Items.Count;
+  if idx < 0 then
+      idx := idx + LstCompletion.Items.Count;
+  LstCompletion.ItemIndex := idx;
+  LstCompletion.TopIndex := idx;
+end;
+
+procedure TZSynEditDemoForm.AcceptCompletion;
+var
+  member: TZPSMemberInfo;
+  prefixLen: Integer;
+begin
+  if (FCompletion = nil) or (LstCompletion = nil) or
+    (LstCompletion.ItemIndex < 0) then
+      Exit;
+  member := TZPSMemberInfo(LstCompletion.Items.Objects[
+    LstCompletion.ItemIndex]);
+  if member = nil then
+      Exit;
+  prefixLen := Length(FCompletion.Prefix);
+  if prefixLen > 0 then
+    begin
+      SynEdit.BlockBegin := Point(SynEdit.CaretX - prefixLen,
+        SynEdit.CaretY);
+      SynEdit.BlockEnd := Point(SynEdit.CaretX, SynEdit.CaretY);
+    end;
+  SynEdit.SelText := member.Name;
+  CloseMemberCompletion;
+  SynEdit.SetFocus;
+end;
+
+procedure TZSynEditDemoForm.LstCompletionMouseDown(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  idx: Integer;
+begin
+  if Button <> mbLeft then
+      Exit;
+  idx := LstCompletion.ItemAtPos(Point(X, Y), True);
+  if idx >= 0 then
+    begin
+      LstCompletion.ItemIndex := idx;
+      AcceptCompletion;
+    end;
+end;
+
+procedure TZSynEditDemoForm.LstCompletionDblClick(Sender: TObject);
+begin
+  AcceptCompletion;
+end;
+
+procedure TZSynEditDemoForm.SynEditMouseDown(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  CloseMemberCompletion;
+  CloseSignatureHelp;
+end;
+
+procedure TZSynEditDemoForm.SynEditKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+begin
+  FSuppressKeyUp := False;
+  if (FCompletion <> nil) and LstCompletion.Visible then
+    begin
+      case Key of
+        VK_ESCAPE:
+          begin
+            CloseMemberCompletion;
+            FSuppressKeyUp := True;
+            Key := 0;
+            Exit;
+          end;
+        VK_RETURN, VK_TAB:
+          begin
+            AcceptCompletion;
+            FSuppressKeyUp := True;
+            Key := 0;
+            Exit;
+          end;
+        VK_UP:
+          begin
+            MoveCompletionSelection(-1);
+            FSuppressKeyUp := True;
+            Key := 0;
+            Exit;
+          end;
+        VK_DOWN:
+          begin
+            MoveCompletionSelection(1);
+            FSuppressKeyUp := True;
+            Key := 0;
+            Exit;
+          end;
+        VK_LEFT, VK_RIGHT, VK_HOME, VK_END, VK_PRIOR, VK_NEXT:
+          begin
+            CloseMemberCompletion;
+            CloseSignatureHelp;
+          end;
+      end;
+    end;
+  if (Key = VK_ESCAPE) and FSignatureOpen then
+    begin
+      CloseSignatureHelp;
+      FSuppressKeyUp := True;
+      Key := 0;
+    end;
+end;
+
+procedure TZSynEditDemoForm.SynEditKeyUp(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+var
+  ch: Char;
+  hasCh: Boolean;
+begin
+  if FSuppressKeyUp then
+    begin
+      FSuppressKeyUp := False;
+      Exit;
+    end;
+  if IntelliSenseIsModifierKey(Key) then
+      Exit;
+  if (ssCtrl in Shift) or (ssAlt in Shift) then
+      Exit;
+  hasCh := EditorCharBeforeCaret(ch);
+  if hasCh and (ch = '.') then
+    begin
+      CloseSignatureHelp;
+      UpdateMemberCompletionAtCaret;
+      Exit;
+    end;
+  if hasCh and (ch = '(') then
+    begin
+      CloseMemberCompletion;
+      UpdateSignatureAtCaret;
+      Exit;
+    end;
+  if (FCompletion <> nil) and LstCompletion.Visible then
+    begin
+      if (Key = VK_BACK) or (Key = VK_DELETE) or
+        (hasCh and IntelliSenseIsIdentChar(ch)) then
+          UpdateMemberCompletionAtCaret
+      else
+          CloseMemberCompletion;
+      Exit;
+    end;
+  if FSignatureOpen then
+      UpdateSignatureAtCaret;
+end;
+
+procedure TZSynEditDemoForm.RunIntelliSenseSelfTest;
+const
+  Sample =
+    'unit SelfTest;' + #10 +
+    'interface' + #10 +
+    'type' + #10 +
+    '  TCounter = class' + #10 +
+    '  public' + #10 +
+    '    Value: Integer;' + #10 +
+    '    procedure Bump(ADelta: Integer);' + #10 +
+    '    function Add(A, B: Integer): Integer;' + #10 +
+    '  end;' + #10 +
+    'var' + #10 +
+    '  C: TCounter;' + #10 +
+    'implementation' + #10 +
+    'procedure Run;' + #10 +
+    'begin' + #10 +
+    '  C.' + #10 +
+    'end;';
+var
+  oldText: string;
+  oldX, oldY, i, addIndex, memberCount: Integer;
+  hasAdd, accepted, sigOK, sigParam2: Boolean;
+  member: TZPSMemberInfo;
+begin
+  if (FSelfTestReport = nil) or (FEngine = nil) then
+      Exit;
+  oldText := SynEdit.Lines.Text;
+  oldX := SynEdit.CaretX;
+  oldY := SynEdit.CaretY;
+  try
+    SynEdit.Lines.Text := Sample;
+    SynEdit.CaretY := 15;
+    SynEdit.CaretX := 5; { caret right after "  C." }
+    UpdateMemberCompletionAtCaret;
+    memberCount := LstCompletion.Items.Count;
+    hasAdd := False;
+    addIndex := -1;
+    for i := 0 to LstCompletion.Items.Count - 1 do
+      begin
+        member := TZPSMemberInfo(LstCompletion.Items.Objects[i]);
+        if (member <> nil) and SameText(member.Name, 'Add') then
+          begin
+            hasAdd := True;
+            addIndex := i;
+            Break;
+          end;
+      end;
+    accepted := False;
+    if hasAdd then
+      begin
+        LstCompletion.ItemIndex := addIndex;
+        AcceptCompletion;
+        accepted := Trim(SynEdit.Lines[14]) = 'C.Add';
+      end
+    else
+        CloseMemberCompletion;
+    SynEdit.Lines[14] := '  C.Add(';
+    SynEdit.CaretY := 15;
+    SynEdit.CaretX := Length('  C.Add(') + 1;
+    UpdateSignatureAtCaret;
+    sigOK := PnlSignature.Visible and
+      (Pos('Add', LblSignature.Caption) > 0);
+    SynEdit.Lines[14] := '  C.Add(1, ';
+    SynEdit.CaretY := 15;
+    SynEdit.CaretX := Length('  C.Add(1, ') + 1;
+    UpdateSignatureAtCaret;
+    sigParam2 := PnlSignature.Visible and
+      (Pos('param 2', LblSignature.Caption) > 0);
+    FSelfTestReport.Add(Format('intellisense_members=%d has_Add=%s', [
+      memberCount, BoolToStr(hasAdd, True)]));
+    FSelfTestReport.Add('intellisense_accept=' + BoolToStr(accepted, True));
+    FSelfTestReport.Add('intellisense_signature=' + BoolToStr(sigOK, True));
+    FSelfTestReport.Add('intellisense_active_param2=' +
+      BoolToStr(sigParam2, True));
+  finally
+    CloseMemberCompletion;
+    CloseSignatureHelp;
+    SynEdit.Lines.Text := oldText;
+    SynEdit.CaretY := oldY;
+    SynEdit.CaretX := oldX;
+    FIndexDirty := True;
+  end;
+end;
+
 procedure TZSynEditDemoForm.TimerStatusTimer(Sender: TObject);
 var
   drained: TPascalStringList;
@@ -1200,6 +1749,14 @@ begin
       end;
   finally
     DisposeObject(symFound);
+  end;
+
+  try
+    RunIntelliSenseSelfTest;
+  except
+    on E: Exception do
+      FSelfTestReport.Add('intellisense_error=' + E.ClassName + ': ' +
+        E.Message);
   end;
 
   FSelfTestReport.AddStrings(MemoDebug.Lines);

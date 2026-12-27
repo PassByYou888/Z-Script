@@ -192,6 +192,40 @@ object ZSynEditDemoForm: TZSynEditDemoForm
       WordWrap = False
     end
   end
+  object LstCompletion: TListBox
+    Left = 80
+    Height = 180
+    Top = 90
+    Width = 430
+    Font.Height = -13
+    Font.Name = 'Consolas'
+    ItemHeight = 18
+    ParentFont = False
+    TabOrder = 10
+    Visible = False
+  end
+  object PnlSignature: TPanel
+    Left = 80
+    Height = 46
+    Top = 290
+    Width = 620
+    ClientHeight = 46
+    ClientWidth = 620
+    ParentBackground = False
+    TabOrder = 11
+    Visible = False
+    object LblSignature: TLabel
+      Left = 6
+      Height = 34
+      Top = 6
+      Width = 608
+      AutoSize = False
+      Font.Height = -13
+      Font.Name = 'Consolas'
+      ParentFont = False
+      WordWrap = False
+    end
+  end
   object OpenDialog: TOpenDialog
     Title = 'Open Pascal Script'
     Filter = 'Pascal Script (*.zps)|*.zps|All files (*.*)|*.*'
