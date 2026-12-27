@@ -88,6 +88,9 @@ type
   private
     FCodes: TCore_ObjectList;
     FLastError: TP_String;
+    FLastErrorPos: Integer;
+    FLastErrorLine: Integer;
+    FLastErrorColumn: Integer;
     function GetCount: Integer;
     function GetCode(AIndex: Integer): TZPSVMCode;
   public
@@ -102,6 +105,9 @@ type
     property Count: Integer read GetCount;
     property Items[AIndex: Integer]: TZPSVMCode read GetCode;
     property LastError: TP_String read FLastError;
+    property LastErrorPos: Integer read FLastErrorPos;
+    property LastErrorLine: Integer read FLastErrorLine;
+    property LastErrorColumn: Integer read FLastErrorColumn;
     function InstructionCount: Integer;
     function Dump: string;
   end;
@@ -323,6 +329,9 @@ begin
   inherited Create;
   FCodes := TCore_ObjectList.Create(True);
   FLastError := '';
+  FLastErrorPos := 0;
+  FLastErrorLine := 0;
+  FLastErrorColumn := 0;
 end;
 
 destructor TZPSBytecodeProgram.Destroy;
@@ -335,6 +344,9 @@ procedure TZPSBytecodeProgram.Clear;
 begin
   FCodes.Clear;
   FLastError := '';
+  FLastErrorPos := 0;
+  FLastErrorLine := 0;
+  FLastErrorColumn := 0;
 end;
 
 function TZPSBytecodeProgram.GetCount: Integer;
@@ -439,6 +451,8 @@ type
     FLoops: TCore_ObjectList;
     FTempIndex: Integer;
     FLastError: TP_String;
+    FLastErrorPos: Integer;
+    FCurrentStmtPos: Integer;
     procedure CheckArgRefParam(const Name_: PSystemString; Obj_: TCore_Object);
     function MethodNeedsArgRefs(const AName: TP_String): Boolean;
     function NewTemp(const APrefix: string): TP_String;
@@ -471,6 +485,7 @@ type
     destructor Destroy; override;
     function Compile(AParser: TParsingEngine): Boolean;
     property LastError: TP_String read FLastError;
+    property LastErrorPos: Integer read FLastErrorPos;
   end;
 
 constructor TZPSVMLoopContext.Create;
@@ -504,6 +519,8 @@ begin
   FLoops := TCore_ObjectList.Create(True);
   FTempIndex := 0;
   FLastError := '';
+  FLastErrorPos := 0;
+  FCurrentStmtPos := 0;
 end;
 
 destructor TZPSVMCompiler.Destroy;
@@ -987,6 +1004,8 @@ begin
   if ctx = nil then
     begin
       FLastError := 'break outside loop';
+      if FLastErrorPos <= 0 then
+          FLastErrorPos := FCurrentStmtPos;
       Emit(vopNop);
       Exit;
     end;
@@ -1001,6 +1020,8 @@ begin
   if ctx = nil then
     begin
       FLastError := 'continue outside loop';
+      if FLastErrorPos <= 0 then
+          FLastErrorPos := FCurrentStmtPos;
       Emit(vopNop);
       Exit;
     end;
@@ -1053,6 +1074,8 @@ var
 begin
   if AStmt = nil then
       Exit;
+  if AStmt.bPos > 0 then
+      FCurrentStmtPos := AStmt.bPos;
   start := FCode.Count;
   if AStmt is TCompoundStatement then
     begin
@@ -1219,6 +1242,8 @@ var
 begin
   Result := True;
   FLastError := '';
+  FLastErrorPos := 0;
+  FCurrentStmtPos := 0;
   try
     if AParser = nil then
       begin
@@ -1235,9 +1260,13 @@ begin
     on E: Exception do
       begin
         FLastError := TP_String(E.ClassName + ': ' + E.Message);
+        if FLastErrorPos <= 0 then
+            FLastErrorPos := FCurrentStmtPos;
         Result := False;
       end;
   end;
+  if Result and (FLastError <> '') then
+      Result := False;
 end;
 
 function TZPSBytecodeProgram.Compile(AParser: TParsingEngine): Boolean;
@@ -1249,7 +1278,13 @@ begin
   try
     Result := compiler.Compile(AParser);
     if not Result then
+      begin
         FLastError := compiler.LastError;
+        FLastErrorPos := compiler.LastErrorPos;
+        if (FLastErrorPos > 0) and (AParser <> nil) then
+            ZPS_Text_Pos_To_Line_Col(AParser.SourceText, FLastErrorPos,
+              FLastErrorLine, FLastErrorColumn);
+      end;
   finally
     DisposeObject(compiler);
   end;

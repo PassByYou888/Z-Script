@@ -227,6 +227,7 @@ type
     FStaticStores: TCore_ObjectList;
     FFrames: TCore_ObjectList;
     FLastError: TP_String;
+    FLastErrorPos: Integer;
     FErrorFlag: Boolean;
     FRngState: UInt64;
     FOnDebug: TZPSDebugHook;
@@ -437,6 +438,7 @@ type
       ADimIndex: Integer);
 
     property LastError: TP_String read FLastError;
+    property LastErrorPos: Integer read FLastErrorPos;
   end;
 
 implementation
@@ -1053,6 +1055,7 @@ begin
   MaxCallDepth := 200;
   StepCount := 0;
   FLastError := '';
+  FLastErrorPos := 0;
   FCollect := TCore_ObjectList.Create(False);
   FStaticStores := TCore_ObjectList.Create(True);
   FFrames := TCore_ObjectList.Create(True);
@@ -1132,6 +1135,7 @@ procedure TRTInterpreter.BeginExecution;
 begin
   StepCount := 0;
   FLastError := '';
+  FLastErrorPos := 0;
   FErrorFlag := False;
   AbortRequested := False;
   ControlFlow := cfNone;
@@ -2802,6 +2806,8 @@ procedure TRTInterpreter.FailUncatchable(const AMsg: string);
 { Soft error path. Kept byte-for-byte compatible with the historical Fail. }
 begin
   FLastError := TP_String(AMsg);
+  if FStatementPos > 0 then
+      FLastErrorPos := FStatementPos;
   FErrorFlag := True;
   ControlFlow := cfExit;
 end;
@@ -6523,7 +6529,11 @@ begin
       begin
         DisposeObject(r);
         if E.Payload <> nil then
-            FLastError := E.Payload.MessageText
+          begin
+            FLastError := E.Payload.MessageText;
+            if E.Payload.Position > 0 then
+                FLastErrorPos := E.Payload.Position;
+          end
         else
             FLastError := TP_String(E.Message);
         ControlFlow := cfExit;
@@ -6537,6 +6547,8 @@ begin
       begin
         DisposeObject(r);
         FLastError := TP_String('call stack overflow');
+        if FStatementPos > 0 then
+            FLastErrorPos := FStatementPos;
         ControlFlow := cfExit;
         Result := False;
       end;
@@ -6544,6 +6556,8 @@ begin
       begin
         DisposeObject(r);
         FLastError := TP_String(E.ClassName + ': ' + E.Message);
+        if FStatementPos > 0 then
+            FLastErrorPos := FStatementPos;
         ControlFlow := cfExit;
         Result := False;
       end;

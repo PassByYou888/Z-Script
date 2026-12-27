@@ -69,6 +69,11 @@ type
     FFinalized: Boolean;
     FOutputText: string;
     FLastError: string;
+    FLastErrorMessage: string;
+    FLastErrorLine: Integer;
+    FLastErrorColumn: Integer;
+    FLastErrorPosition: Integer;
+    FLastErrorFile: string;
     FPendingGlobals: TCore_ObjectList;
     FFunctions: TCore_ObjectList;
     FAppliedModules: TCore_ObjectList;
@@ -96,6 +101,10 @@ type
     procedure ExecuteScriptFinal;
     function RunMethod(AMethod: TMethodDecl): Boolean;
     procedure SetError(const AMsg: string);
+    procedure ResetErrorState;
+    procedure SetErrorLocation(ALine, AColumn, APosition: Integer;
+      const AFile: string = '');
+    function GetHasErrorLocation: Boolean;
     function GetDebugger: TZPSDebugger;
     function FindClassType(const AName: string): TTypeClassDecl;
     function FindRecordType(const AName: string): TTypeRecordDecl;
@@ -130,6 +139,17 @@ type
     property HostRegistry: TZPSHostRegistry read GetHostRegistry;
     property OutputText: string read FOutputText;
     property LastError: string read FLastError;
+    { Structured location of the first syntax/compile/runtime error. Line,
+      Column and Position are 1-based; 0 means the current error has no usable
+      source location (for example "script is not loaded"). LastErrorMessage
+      is the same text as LastError without any client-side decoration.
+      LastErrorFile is filled when the engine knows the failing unit file. }
+    property LastErrorMessage: string read FLastErrorMessage;
+    property LastErrorLine: Integer read FLastErrorLine;
+    property LastErrorColumn: Integer read FLastErrorColumn;
+    property LastErrorPosition: Integer read FLastErrorPosition;
+    property LastErrorFile: string read FLastErrorFile;
+    property HasErrorLocation: Boolean read GetHasErrorLocation;
     property OnOutput: TZPSOutputProc read FOnOutput write FOnOutput;
 
     { Unit reference system. Search order for a uses clause is:
@@ -164,6 +184,10 @@ type
       Returns True when clean; AReport lists every diagnostic with line/column.
       Use it before Load to show all problems at once instead of the first one. }
     function CheckSyntax(const ASource: string; out AReport: string): Boolean;
+    { Returns an owned TZPSSyntaxCheck for callers that need structured
+      diagnostics (TZPSSyntaxIssue.Line/Column/Position/Fatal) instead of the
+      formatted report string. Dispose it with DisposeObject. }
+    function CreateSyntaxCheck(const ASource: string): TZPSSyntaxCheck;
     procedure Unload;
     function Run(const AMethod: string = 'Run'): Boolean;
     function Execute(const ASource: string; const AMethod: string = 'Run'): Boolean;
@@ -245,6 +269,11 @@ begin
   FFinalized := False;
   FOutputText := '';
   FLastError := '';
+  FLastErrorMessage := '';
+  FLastErrorLine := 0;
+  FLastErrorColumn := 0;
+  FLastErrorPosition := 0;
+  FLastErrorFile := '';
   FOnOutput := nil;
   FUnitSearchPaths := TStringList.Create;
   FUnitExtensions := TStringList.Create;
@@ -485,6 +514,41 @@ end;
 procedure TZPascalScriptEngine.SetError(const AMsg: string);
 begin
   FLastError := AMsg;
+  FLastErrorMessage := AMsg;
+end;
+
+procedure TZPascalScriptEngine.ResetErrorState;
+begin
+  FLastError := '';
+  FLastErrorMessage := '';
+  FLastErrorLine := 0;
+  FLastErrorColumn := 0;
+  FLastErrorPosition := 0;
+  FLastErrorFile := '';
+end;
+
+procedure TZPascalScriptEngine.SetErrorLocation(ALine, AColumn, APosition: Integer;
+  const AFile: string);
+var
+  line, col: Integer;
+begin
+  if AFile <> '' then
+      FLastErrorFile := AFile;
+  if (ALine <= 0) and (APosition > 0) and (FParser <> nil) then
+      ZPS_Text_Pos_To_Line_Col(FParser.SourceText, APosition, line, col)
+  else
+    begin
+      line := ALine;
+      col := AColumn;
+    end;
+  FLastErrorPosition := APosition;
+  FLastErrorLine := line;
+  FLastErrorColumn := col;
+end;
+
+function TZPascalScriptEngine.GetHasErrorLocation: Boolean;
+begin
+  Result := (FLastErrorLine > 0) or (FLastErrorPosition > 0);
 end;
 
 function TZPascalScriptEngine.GetDebugger: TZPSDebugger;
@@ -814,7 +878,7 @@ end;
 function TZPascalScriptEngine.CompileBytecode: Boolean;
 begin
   Result := False;
-  FLastError := '';
+  ResetErrorState();
   if FParser = nil then
     begin
       SetError('parser is not available');
@@ -832,6 +896,8 @@ begin
   if not FBytecodeProgram.Compile(FParser) then
     begin
       SetError('bytecode compile failed: ' + string(FBytecodeProgram.LastError));
+      SetErrorLocation(FBytecodeProgram.LastErrorLine,
+        FBytecodeProgram.LastErrorColumn, FBytecodeProgram.LastErrorPos);
       Exit;
     end;
   if FVM <> nil then
@@ -883,6 +949,12 @@ begin
   FPendingGlobals.Clear;
 end;
 
+function TZPascalScriptEngine.CreateSyntaxCheck(
+  const ASource: string): TZPSSyntaxCheck;
+begin
+  Result := TZPSSyntaxCheck.Create(ToU(ASource));
+end;
+
 function TZPascalScriptEngine.CheckSyntax(const ASource: string;
   out AReport: string): Boolean;
 { Static only: a private parser is used so the currently loaded script, its
@@ -890,7 +962,7 @@ function TZPascalScriptEngine.CheckSyntax(const ASource: string;
 var
   checker: TZPSSyntaxCheck;
 begin
-  checker := TZPSSyntaxCheck.Create(ToU(ASource));
+  checker := CreateSyntaxCheck(ASource);
   try
     Result := checker.Check;
     AReport := checker.Report;
@@ -907,7 +979,7 @@ begin
   { Load is destructive: finalize the old script, drop the interpreter, then
     rebuild host globals and wiring for the new parse tree. }
   Result := False;
-  FLastError := '';
+  ResetErrorState();
   FLastUnitError := '';
   FLastResolvedUnitFile := '';
   if FSymbolDatabase <> nil then
@@ -950,11 +1022,15 @@ begin
   if not FParser.Parsing(ToU(ASource)) then
     begin
       SetError('parse failed: ' + string(FParser.LastErrorText));
+      SetErrorLocation(FParser.LastErrorLine, FParser.LastErrorColumn,
+        FParser.LastErrorPos);
       Exit;
     end;
   if FStrictUnitResolution and (FLastUnitError <> '') then
     begin
       SetError('unit resolution failed: ' + FLastUnitError);
+      if FLastResolvedUnitFile <> '' then
+          FLastErrorFile := FLastResolvedUnitFile;
       Exit;
     end;
   FSymbolDatabase.BuildFromParser(FParser, FUnitFiles);
@@ -1014,7 +1090,7 @@ begin
   { "Run" is a compatibility alias: a script may define Run, the synthetic
     $main block, or only initialization/finalization blocks. }
   Result := False;
-  FLastError := '';
+  ResetErrorState();
   if FInterpreter = nil then
     begin
       SetError('script is not loaded');
@@ -1060,6 +1136,9 @@ begin
     the bytecode backend. }
   if FInterpreter.LastError.Text <> '' then
       FLastError := FInterpreter.LastError.Text;
+  if (FLastError <> '') and (FInterpreter <> nil) and
+    (FInterpreter.LastErrorPos > 0) then
+      SetErrorLocation(0, 0, FInterpreter.LastErrorPos);
   Result := executed and (FLastError = '');
 end;
 

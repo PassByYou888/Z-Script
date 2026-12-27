@@ -1082,10 +1082,22 @@ var
 begin
   pt := GetPoint(cOffset);
   if s = '' then
-      msg := TP_String(Format('line %d: %s', [pt.y, GetWord(cOffset).Text]))
+      msg := TP_String(Format('line %d, col %d: %s', [pt.y, pt.x, GetWord(cOffset).Text]))
   else
-      msg := TP_String(Format('line %d: %s', [pt.y, s.Text]));
-  DoStatus('Error %s.pas - line:%d %s', [PascalData.Engine.CodeStruct.Name.Text, pt.y, s.Text]);
+      msg := TP_String(Format('line %d, col %d: %s', [pt.y, pt.x, s.Text]));
+  DoStatus('Error %s.pas - line:%d col:%d %s',
+    [PascalData.Engine.CodeStruct.Name.Text, pt.y, pt.x, s.Text]);
+
+  { Keep the first diagnostic's exact location as structured parser state.
+    Engine exposes it through LastErrorLine/Column/Position so host editors
+    can jump directly to the token that rejected the script. }
+  if (PascalData.Engine <> nil) and
+    (PascalData.Engine.LastErrorLine <= 0) and (pt.y > 0) then
+    begin
+      PascalData.Engine.LastErrorPos := cOffset;
+      PascalData.Engine.LastErrorLine := pt.y;
+      PascalData.Engine.LastErrorColumn := pt.x;
+    end;
 
   { Checker mode: record the same diagnostic with its exact line and column,
     so callers get a structured issue instead of parsing status text. The raw

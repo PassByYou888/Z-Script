@@ -740,6 +740,13 @@ type
     NativeHostRegistry: TZPSHostRegistry;
     OwnsNativeHostRegistry: Boolean;
     LastErrorText: TP_String;
+    { Structured location of the first parser diagnostic. All values are
+      1-based; 0 means the parser had no usable source offset. Engine copies
+      these into LastErrorLine/Column/Position so host editors can jump to the
+      exact token without parsing LastErrorText. }
+    LastErrorPos: Integer;
+    LastErrorLine: Integer;
+    LastErrorColumn: Integer;
     SourceText: TP_String;
     { Owns every parser created for a uses clause while this parse tree is
       alive. TParsingGlobal is only a name cache; it must not free children. }
@@ -2606,6 +2613,9 @@ begin
   CaptureTopLevelDecls := False;
   SyntaxCheckMode := False;
   SyntaxIssues := TCore_ObjectList.Create(True);
+  LastErrorPos := 0;
+  LastErrorLine := 0;
+  LastErrorColumn := 0;
   RegisterBuiltinHost(NativeHostRegistry);
 end;
 
@@ -2749,6 +2759,9 @@ begin
     this call; SysUnitRef escapes so later lookups can still see system types. }
   Result := False;
   LastErrorText := '';
+  LastErrorPos := 0;
+  LastErrorLine := 0;
+  LastErrorColumn := 0;
   SourceText := Code;
   if SyntaxIssues <> nil then
       SyntaxIssues.Clear;
