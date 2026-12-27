@@ -1,4 +1,4 @@
-unit ZSynEditDemoMain;
+﻿unit ZSynEditDemoMain;
 
 { ScriptEditor - the IDE front end of the PascalScript engine.
 

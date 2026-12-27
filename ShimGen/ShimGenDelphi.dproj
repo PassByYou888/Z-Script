@@ -32,7 +32,7 @@
     <PropertyGroup Condition="'$(Base)'!=''">
         <DCC_DcuOutput>..\build\units\shimgen_delphi</DCC_DcuOutput>
         <DCC_ExeOutput>..\build\bin\delphi</DCC_ExeOutput>
-        <DCC_UnitSearchPath>..\src;..\src;.;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\src;.;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_Namespace>System;System.Win;Xml;Data;Datasnap;Web;Soap;Winapi;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Std;Vcl.Edge;$(DCC_Namespace)</DCC_Namespace>
         <DCC_E>false</DCC_E>
         <DCC_F>false</DCC_F>

@@ -20,7 +20,7 @@
                     </Target>
                     <SearchPaths>
                         <IncludeFiles Value="$(ProjOutDir)"/>
-                        <OtherUnitFiles Value="..\..\src;..\..\src;."/>
+                        <OtherUnitFiles Value="..\..\src;."/>
                         <UnitOutputDirectory Value="..\..\build\units\toolchain_laz"/>
                     </SearchPaths>
                     <CodeGeneration>
@@ -50,7 +50,7 @@
                     </Target>
                     <SearchPaths>
                         <IncludeFiles Value="$(ProjOutDir)"/>
-                        <OtherUnitFiles Value="..\..\src;..\..\src;."/>
+                        <OtherUnitFiles Value="..\..\src;."/>
                         <UnitOutputDirectory Value="..\..\build\units\toolchain_laz"/>
                     </SearchPaths>
                     <CodeGeneration>
@@ -94,7 +94,7 @@
         </Target>
         <SearchPaths>
             <IncludeFiles Value="$(ProjOutDir)"/>
-            <OtherUnitFiles Value="..\..\src;..\..\src;."/>
+            <OtherUnitFiles Value="..\..\src;."/>
             <UnitOutputDirectory Value="..\..\build\units\toolchain_laz"/>
         </SearchPaths>
         <CodeGeneration>
