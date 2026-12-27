@@ -3,13 +3,14 @@ object ZScriptCompilerForm: TZScriptCompilerForm
   Top = 30
   Width = 1380
   Height = 880
-  Caption = 'ZScript Editor Tool · Lazarus + FPC 嵌入式脚本编辑器工具'
+  Caption = 'ZScript Editor Tool · Lazarus + FPC Script Editor'
   ClientHeight = 880
   ClientWidth = 1380
   Color = clAppWorkSpace
   Constraints.MinHeight = 760
   Constraints.MinWidth = 1180
   Font.Height = -15
+  Font.Quality = fqCleartypeNatural
   Font.Name = 'Microsoft YaHei UI'
   KeyPreview = True
   OnCreate = FormCreate
@@ -35,6 +36,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
       AutoSize = False
       Caption = 'ZScript Editor Tool'
       Font.Height = -17
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Style = [fsBold]
       Font.Color = clNavy
@@ -47,140 +49,152 @@ object ZScriptCompilerForm: TZScriptCompilerForm
       Width = 170
       Height = 16
       AutoSize = False
-      Caption = 'Lazarus · FPC 编辑器工具'
+      Caption = 'Lazarus · FPC Editor Tool'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Color = clGray
       ParentColor = False
       ParentFont = False
     end
     object BtnOpen: TButton
-      Left = 196
+      Left = 186
       Top = 9
-      Width = 66
+      Width = 60
       Height = 30
-      Caption = '打开'
+      Caption = 'Open'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 0
       OnClick = BtnOpenClick
     end
     object BtnSave: TButton
-      Left = 266
+      Left = 250
       Top = 9
-      Width = 66
+      Width = 60
       Height = 30
-      Caption = '保存'
+      Caption = 'Save'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 1
       OnClick = BtnSaveClick
     end
     object BtnRun: TButton
-      Left = 344
+      Left = 314
       Top = 9
-      Width = 88
+      Width = 84
       Height = 30
-      Caption = '▶ 运行 F9'
+      Caption = '▶ Run F9'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 2
       OnClick = BtnRunClick
     end
     object BtnPause: TButton
-      Left = 436
+      Left = 402
       Top = 9
-      Width = 62
+      Width = 80
       Height = 30
-      Caption = '暂停 F4'
+      Caption = 'Pause F4'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 3
       OnClick = BtnPauseClick
     end
     object BtnStop: TButton
-      Left = 502
+      Left = 486
       Top = 9
-      Width = 62
+      Width = 56
       Height = 30
-      Caption = '停止'
+      Caption = 'Stop'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 4
       OnClick = BtnStopClick
     end
     object BtnStepInto: TButton
-      Left = 576
+      Left = 546
       Top = 9
-      Width = 82
+      Width = 90
       Height = 30
-      Caption = '步入 F7'
+      Caption = 'Step Into F7'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 5
       OnClick = BtnStepIntoClick
     end
     object BtnStepOver: TButton
-      Left = 660
+      Left = 640
       Top = 9
-      Width = 82
+      Width = 96
       Height = 30
-      Caption = '步过 F8'
+      Caption = 'Step Over F8'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 6
       OnClick = BtnStepOverClick
     end
     object BtnStepOut: TButton
-      Left = 744
+      Left = 740
       Top = 9
-      Width = 82
+      Width = 110
       Height = 30
-      Caption = '步出 ⇧F11'
+      Caption = 'Step Out ⇧F11'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 7
       OnClick = BtnStepOutClick
     end
     object BtnRunToCursor: TButton
-      Left = 830
+      Left = 854
       Top = 9
-      Width = 98
+      Width = 108
       Height = 30
-      Caption = '运行到光标'
+      Caption = 'Run to Cursor'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 8
       OnClick = BtnRunToCursorClick
     end
     object BtnSyntaxCheck: TButton
-      Left = 940
+      Left = 966
       Top = 9
-      Width = 92
+      Width = 122
       Height = 30
-      Caption = '语法检查 F6'
+      Caption = 'Syntax Check F6'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 9
       OnClick = BtnSyntaxCheckClick
     end
     object BtnBack: TButton
-      Left = 1036
+      Left = 1092
       Top = 9
       Width = 72
       Height = 30
-      Caption = '← 返回'
+      Caption = '← Back'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 10
@@ -200,90 +214,125 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object LabelShortcutHint: TLabel
       Left = 16
       Top = 9
-      Width = 840
+      Width = 720
       Height = 18
       Anchors = [akLeft, akTop, akRight]
       AutoSize = False
-      Caption = 'F9 运行 · F5 继续 · F7 步入 · F8 步过 · ⇧F11 步出 · F6 语法检查 · Ctrl+F9 断点 · Ctrl+Click 跳转 · Alt+Left 返回'
+      Caption = 'F9 Run · F6 Syntax · F7/F8 Step · Ctrl+F9 Breakpoint · Ctrl+Click Declaration'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Color = clGray
       ParentColor = False
       ParentFont = False
     end
-    object LabelTheme: TLabel
-      Left = 872
+    object LabelLanguage: TLabel
+      Left = 772
       Top = 9
-      Width = 38
+      Width = 62
       Height = 18
       Anchors = [akTop, akRight]
       AutoSize = False
-      Caption = '主题'
+      Caption = 'Language'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentColor = False
+      ParentFont = False
+    end
+    object ComboLanguage: TComboBox
+      Left = 838
+      Top = 5
+      Width = 88
+      Height = 24
+      Anchors = [akTop, akRight]
+      Style = csDropDownList
+      Font.Height = -13
+      Font.Quality = fqCleartypeNatural
+      Font.Name = 'Microsoft YaHei UI'
+      ParentFont = False
+      TabOrder = 3
+      OnChange = ComboLanguageChange
+    end
+    object LabelTheme: TLabel
+      Left = 940
+      Top = 9
+      Width = 42
+      Height = 18
+      Anchors = [akTop, akRight]
+      AutoSize = False
+      Caption = 'Theme'
+      Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentColor = False
       ParentFont = False
     end
     object ComboTheme: TComboBox
-      Left = 916
+      Left = 986
       Top = 5
-      Width = 78
+      Width = 70
       Height = 24
       Anchors = [akTop, akRight]
       Style = csDropDownList
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 0
       OnChange = ComboThemeChange
     end
     object LabelFont: TLabel
-      Left = 1010
+      Left = 1068
       Top = 9
-      Width = 38
+      Width = 34
       Height = 18
       Anchors = [akTop, akRight]
       AutoSize = False
-      Caption = '字体'
+      Caption = 'Font'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentColor = False
       ParentFont = False
     end
     object ComboFont: TComboBox
-      Left = 1054
+      Left = 1106
       Top = 5
-      Width = 154
+      Width = 140
       Height = 24
       Anchors = [akTop, akRight]
       Style = csDropDownList
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 1
       OnChange = ComboFontChange
     end
     object LabelFontSize: TLabel
-      Left = 1218
+      Left = 1258
       Top = 9
-      Width = 38
+      Width = 32
       Height = 18
       Anchors = [akTop, akRight]
       AutoSize = False
-      Caption = '字号'
+      Caption = 'Size'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentColor = False
       ParentFont = False
     end
     object ComboFontSize: TComboBox
-      Left = 1262
+      Left = 1294
       Top = 5
-      Width = 62
+      Width = 54
       Height = 24
       Anchors = [akTop, akRight]
       Style = csDropDownList
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       TabOrder = 2
@@ -344,7 +393,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
         Align = alClient
         TabOrder = 0
         object TabOutput: TTabSheet
-          Caption = '输出'
+          Caption = 'Output'
           object PanelOutputBg: TPanel
             Left = 0
             Top = 0
@@ -363,6 +412,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Align = alClient
               BorderStyle = bsNone
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Consolas'
               ParentFont = False
               ReadOnly = True
@@ -373,7 +423,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
           end
         end
         object TabDiagnostics: TTabSheet
-          Caption = '语法诊断'
+          Caption = 'Diagnostics'
           object PanelDiagBg: TPanel
             Left = 0
             Top = 0
@@ -401,8 +451,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
                 Height = 18
                 Anchors = [akLeft, akTop, akRight]
                 AutoSize = False
-                Caption = '尚未检查'
+                Caption = 'Not checked'
                 Font.Height = -13
+                Font.Quality = fqCleartypeNatural
                 Font.Name = 'Microsoft YaHei UI'
                 ParentColor = False
                 ParentFont = False
@@ -416,6 +467,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Align = alClient
               BorderStyle = bsNone
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ItemHeight = 24
               ParentFont = False
@@ -459,7 +511,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
         TabOrder = 0
         OnChange = PageRightChange
         object TabSearch: TTabSheet
-          Caption = '全局搜索'
+          Caption = 'Global Search'
           object PanelSearchBg: TPanel
             Left = 0
             Top = 0
@@ -477,8 +529,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Height = 20
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '搜索当前脚本与脚本环境'
+              Caption = 'Search script and environment'
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Style = [fsBold]
               ParentColor = False
@@ -491,6 +544,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Height = 26
               Anchors = [akLeft, akTop, akRight]
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ParentFont = False
               TabOrder = 0
@@ -502,8 +556,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Width = 52
               Height = 26
               Anchors = [akTop, akRight]
-              Caption = '清空'
+              Caption = 'Clear'
               Font.Height = -12
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ParentFont = False
               TabOrder = 1
@@ -513,11 +568,12 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Left = 12
               Top = 74
               Width = 328
-              Height = 32
+              Height = 36
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '范围：脚本声明、已加载单元、引擎内置函数、宿主函数与类。'
+              Caption = 'Scope: script, loaded units, built-in and host symbols.'
               Font.Height = -12
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Color = clGray
               ParentColor = False
@@ -526,13 +582,14 @@ object ZScriptCompilerForm: TZScriptCompilerForm
             end
             object LabelSearchSummary: TLabel
               Left = 12
-              Top = 108
+              Top = 112
               Width = 328
-              Height = 30
+              Height = 36
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '输入关键字开始搜索'
+              Caption = 'Type a keyword to search'
               Font.Height = -12
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Color = clGray
               ParentColor = False
@@ -541,12 +598,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
             end
             object ListSearch: TListBox
               Left = 6
-              Top = 142
+              Top = 152
               Width = 340
-              Height = 386
+              Height = 376
               Anchors = [akLeft, akTop, akRight, akBottom]
               BorderStyle = bsNone
               Font.Height = -13
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ItemHeight = 46
               ParentFont = False
@@ -558,7 +616,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
           end
         end
         object TabOutline: TTabSheet
-          Caption = '结构'
+          Caption = 'Outline'
           object PanelOutlineBg: TPanel
             Left = 0
             Top = 0
@@ -576,8 +634,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Height = 20
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '当前脚本结构（双击跳转到声明）'
+              Caption = 'Script outline (double-click to jump)'
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Style = [fsBold]
               ParentColor = False
@@ -591,6 +650,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Anchors = [akLeft, akTop, akRight, akBottom]
               BorderStyle = bsNone
               Font.Height = -13
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ItemHeight = 24
               ParentFont = False
@@ -600,7 +660,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
           end
         end
         object TabDebug: TTabSheet
-          Caption = '调试'
+          Caption = 'Debug'
           object PanelDebugBg: TPanel
             Left = 0
             Top = 0
@@ -618,8 +678,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Height = 20
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '调试与跟踪'
+              Caption = 'Debug and Trace'
               Font.Height = -14
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Style = [fsBold]
               ParentColor = False
@@ -632,8 +693,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Height = 20
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = '状态：未运行'
+              Caption = 'Status: idle'
               Font.Height = -13
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               ParentColor = False
               ParentFont = False
@@ -642,11 +704,12 @@ object ZScriptCompilerForm: TZScriptCompilerForm
               Left = 12
               Top = 62
               Width = 328
-              Height = 52
+              Height = 64
               Anchors = [akLeft, akTop, akRight]
               AutoSize = False
-              Caption = 'F9 运行并在断点/异常处暂停；暂停后可用 F7 步入、F8 步过、⇧F11 步出、F5 继续。点击行号槽或 Ctrl+F9 切换断点。'
+              Caption = 'F9 runs and pauses on breakpoints or errors. While paused: F7 Step Into, F8 Step Over, Shift+F11 Step Out, F5 Continue. Click the gutter or press Ctrl+F9 to toggle a breakpoint.'
               Font.Height = -12
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Microsoft YaHei UI'
               Font.Color = clGray
               ParentColor = False
@@ -655,12 +718,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
             end
             object MemoDebug: TMemo
               Left = 8
-              Top = 122
+              Top = 136
               Width = 336
-              Height = 406
+              Height = 392
               Anchors = [akLeft, akTop, akRight, akBottom]
               BorderStyle = bsNone
               Font.Height = -13
+              Font.Quality = fqCleartypeNatural
               Font.Name = 'Consolas'
               ParentFont = False
               ReadOnly = True
@@ -715,6 +779,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
           AutoSize = False
           Caption = 'ZScriptEditorSample.zps'
           Font.Height = -13
+          Font.Quality = fqCleartypeNatural
           Font.Name = 'Microsoft YaHei UI'
           Font.Style = [fsBold]
           ParentColor = False
@@ -728,8 +793,9 @@ object ZScriptCompilerForm: TZScriptCompilerForm
           Anchors = [akTop, akRight]
           AutoSize = False
           Alignment = taRightJustify
-          Caption = 'PascalScript · UTF-8 · 悬停看声明 · Ctrl+Click 跳转'
+          Caption = 'PascalScript · UTF-8 · Hover declaration · Ctrl+Click jump'
           Font.Height = -12
+          Font.Quality = fqCleartypeNatural
           Font.Name = 'Microsoft YaHei UI'
           Font.Color = clGray
           ParentColor = False
@@ -743,6 +809,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
         Height = 536
         Align = alClient
         Font.Height = -16
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Consolas'
         ParentFont = False
         TabOrder = 1
@@ -1182,7 +1249,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
   object PanelCompletion: TPanel
     Left = 280
     Top = 230
-    Width = 540
+    Width = 600
     Height = 300
     BevelOuter = bvNone
     BorderStyle = bsSingle
@@ -1193,7 +1260,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object PanelCompHeader: TPanel
       Left = 1
       Top = 1
-      Width = 536
+      Width = 596
       Height = 34
       Align = alTop
       BevelOuter = bvNone
@@ -1203,26 +1270,28 @@ object ZScriptCompilerForm: TZScriptCompilerForm
       object LabelCompTitle: TLabel
         Left = 12
         Top = 7
-        Width = 360
+        Width = 410
         Height = 20
         AutoSize = False
-        Caption = '成员补全'
+        Caption = 'Members'
         Font.Height = -13
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Microsoft YaHei UI'
         Font.Style = [fsBold]
         ParentColor = False
         ParentFont = False
       end
       object LabelCompCount: TLabel
-        Left = 376
+        Left = 436
         Top = 8
         Width = 148
         Height = 18
         Anchors = [akTop, akRight]
         AutoSize = False
         Alignment = taRightJustify
-        Caption = '0 项'
+        Caption = '0 items'
         Font.Height = -12
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Microsoft YaHei UI'
         Font.Color = clGray
         ParentColor = False
@@ -1232,12 +1301,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object ListBoxComp: TListBox
       Left = 1
       Top = 35
-      Width = 536
+      Width = 596
       Height = 232
       Align = alClient
       BorderStyle = bsNone
       ItemHeight = 28
       Font.Height = -14
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       ParentFont = False
       Style = lbOwnerDrawFixed
@@ -1248,7 +1318,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object PanelCompFooter: TPanel
       Left = 1
       Top = 267
-      Width = 536
+      Width = 596
       Height = 30
       Align = alBottom
       BevelOuter = bvNone
@@ -1258,11 +1328,12 @@ object ZScriptCompilerForm: TZScriptCompilerForm
       object LabelCompFooter: TLabel
         Left = 12
         Top = 6
-        Width = 512
+        Width = 572
         Height = 18
         AutoSize = False
-        Caption = 'Enter / Tab 插入 · ↑↓ 选择 · Esc 关闭 · 继续输入过滤'
+        Caption = 'Enter / Tab insert · ↑↓ select · Esc close · type to filter'
         Font.Height = -12
+        Font.Quality = fqCleartypeNatural
         Font.Name = 'Microsoft YaHei UI'
         Font.Color = clGray
         ParentColor = False
@@ -1273,7 +1344,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
   object PanelSignature: TPanel
     Left = 280
     Top = 330
-    Width = 620
+    Width = 660
     Height = 104
     BevelOuter = bvNone
     BorderStyle = bsSingle
@@ -1284,12 +1355,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object LabelSigTitle: TLabel
       Left = 12
       Top = 8
-      Width = 592
+      Width = 632
       Height = 20
       Anchors = [akLeft, akTop, akRight]
       AutoSize = False
-      Caption = '签名提示'
+      Caption = 'Signature Help'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Style = [fsBold]
       ParentColor = False
@@ -1298,7 +1370,7 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object PaintBoxSig: TPaintBox
       Left = 8
       Top = 30
-      Width = 602
+      Width = 642
       Height = 42
       Anchors = [akLeft, akTop, akRight]
       OnPaint = PaintBoxSigPaint
@@ -1306,12 +1378,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object LabelSigDetail: TLabel
       Left = 12
       Top = 76
-      Width = 592
+      Width = 632
       Height = 18
       Anchors = [akLeft, akTop, akRight]
       AutoSize = False
-      Caption = '参数'
+      Caption = 'Parameters'
       Font.Height = -12
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Color = clGray
       ParentColor = False
@@ -1321,8 +1394,8 @@ object ZScriptCompilerForm: TZScriptCompilerForm
   object PanelHover: TPanel
     Left = 400
     Top = 280
-    Width = 440
-    Height = 112
+    Width = 500
+    Height = 124
     BevelOuter = bvNone
     BorderStyle = bsSingle
     Color = clWhite
@@ -1332,12 +1405,13 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object LabelHoverTitle: TLabel
       Left = 10
       Top = 8
-      Width = 418
+      Width = 478
       Height = 20
       Anchors = [akLeft, akTop, akRight]
       AutoSize = False
-      Caption = '声明提示'
+      Caption = 'Declaration'
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Microsoft YaHei UI'
       Font.Style = [fsBold]
       ParentColor = False
@@ -1346,11 +1420,12 @@ object ZScriptCompilerForm: TZScriptCompilerForm
     object MemoHover: TMemo
       Left = 8
       Top = 32
-      Width = 422
-      Height = 70
+      Width = 482
+      Height = 82
       Anchors = [akLeft, akTop, akRight, akBottom]
       BorderStyle = bsNone
       Font.Height = -13
+      Font.Quality = fqCleartypeNatural
       Font.Name = 'Consolas'
       ParentFont = False
       ReadOnly = True
@@ -1361,14 +1436,14 @@ object ZScriptCompilerForm: TZScriptCompilerForm
   end
   object OpenDialog: TOpenDialog
     Filter = 'Pascal Script (*.zps;*.pas)|*.zps;*.pas|All files (*.*)|*.*'
-    Title = '打开脚本'
+    Title = 'Open Script'
     Left = 1100
     Top = 10
   end
   object SaveDialog: TSaveDialog
     DefaultExt = '.zps'
     Filter = 'Pascal Script (*.zps)|*.zps|All files (*.*)|*.*'
-    Title = '保存脚本'
+    Title = 'Save Script'
     Left = 1150
     Top = 10
   end

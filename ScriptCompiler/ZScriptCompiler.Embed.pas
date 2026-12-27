@@ -46,6 +46,8 @@ type
     function GetIsRunning: Boolean;
     function GetDarkTheme: Boolean;
     procedure SetDarkTheme(AValue: Boolean);
+    function GetEnglish: Boolean;
+    procedure SetEnglish(AValue: Boolean);
     function GetEditorFontName: string;
     procedure SetEditorFontName(const AValue: string);
     function GetEditorFontSizePt: Integer;
@@ -81,6 +83,8 @@ type
     property CurrentFileName: string read GetCurrentFileName;
     property IsRunning: Boolean read GetIsRunning;
     property DarkTheme: Boolean read GetDarkTheme write SetDarkTheme;
+    { Interface language: True = English (default), False = Chinese. }
+    property English: Boolean read GetEnglish write SetEnglish;
     property EditorFontName: string read GetEditorFontName write SetEditorFontName;
     property EditorFontSizePt: Integer read GetEditorFontSizePt
       write SetEditorFontSizePt;
@@ -340,6 +344,18 @@ procedure TZScriptEditorTool.SetDarkTheme(AValue: Boolean);
 begin
   EnsureForm;
   FForm.SetDarkTheme(AValue);
+end;
+
+function TZScriptEditorTool.GetEnglish: Boolean;
+begin
+  EnsureForm;
+  Result := FForm.GetEnglish;
+end;
+
+procedure TZScriptEditorTool.SetEnglish(AValue: Boolean);
+begin
+  EnsureForm;
+  FForm.SetEnglish(AValue);
 end;
 
 function TZScriptEditorTool.GetEditorFontName: string;

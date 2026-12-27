@@ -89,6 +89,8 @@ type
     BtnBack: TButton;
     PanelFormat: TPanel;
     LabelShortcutHint: TLabel;
+    LabelLanguage: TLabel;
+    ComboLanguage: TComboBox;
     LabelTheme: TLabel;
     ComboTheme: TComboBox;
     LabelFont: TLabel;
@@ -170,6 +172,7 @@ type
     procedure BtnRunToCursorClick(Sender: TObject);
     procedure BtnSyntaxCheckClick(Sender: TObject);
     procedure BtnBackClick(Sender: TObject);
+    procedure ComboLanguageChange(Sender: TObject);
     procedure ComboThemeChange(Sender: TObject);
     procedure ComboFontChange(Sender: TObject);
     procedure ComboFontSizeChange(Sender: TObject);
@@ -229,6 +232,7 @@ type
     { 主题 / 字体 / 文件状态 }
     FPalette: TCompilerPalette;
     FDarkTheme: Boolean;
+    FEnglish: Boolean;
     FFontName: string;
     FFontSizePt: Integer;
     FLoadingUI: Boolean;
@@ -285,6 +289,7 @@ type
     procedure ApplyTheme(const P: TCompilerPalette);
     procedure ApplyFont(const AFontName: string; AFontPt: Integer);
     procedure SetStatus(const AText: string; AError: Boolean = False);
+    procedure ApplyLanguage;
     procedure UpdateCursorStatus;
     procedure UpdateWindowTitle;
     procedure LoadDefaultScript;
@@ -389,8 +394,10 @@ type
     procedure RunScript;
     procedure FocusEditor;
     procedure SetDarkTheme(AValue: Boolean);
+    procedure SetEnglish(AValue: Boolean);
     procedure SetEditorFont(const AFontName: string; AFontSizePt: Integer);
     function GetDarkTheme: Boolean;
+    function GetEnglish: Boolean;
     function GetEditorFontName: string;
     function GetEditorFontSizePt: Integer;
     function DiagnosticCount: Integer;
@@ -543,6 +550,21 @@ const
     'end.';
 
 { -----------------------------------------------------------------------------
+  界面语言（默认英文，可切换中文）
+  ----------------------------------------------------------------------------- }
+
+var
+  GEditorEnglish: Boolean = True;
+
+function UiT(const AZh, AEn: string): string; inline;
+begin
+  if GEditorEnglish then
+      Result := AEn
+  else
+      Result := AZh;
+end;
+
+{ -----------------------------------------------------------------------------
   基础类型
   ----------------------------------------------------------------------------- }
 
@@ -688,15 +710,15 @@ end;
 function MemberKindName(AKind: TZPSMemberKind): string;
 begin
   case AKind of
-    zmkField: Result := '字段';
-    zmkProperty: Result := '属性';
-    zmkMethod: Result := '方法';
-    zmkConstructor: Result := '构造';
-    zmkDestructor: Result := '析构';
-    zmkType: Result := '类型';
-    zmkConst: Result := '常量';
+    zmkField: Result := UiT('字段', 'field');
+    zmkProperty: Result := UiT('属性', 'property');
+    zmkMethod: Result := UiT('方法', 'method');
+    zmkConstructor: Result := UiT('构造', 'constructor');
+    zmkDestructor: Result := UiT('析构', 'destructor');
+    zmkType: Result := UiT('类型', 'type');
+    zmkConst: Result := UiT('常量', 'const');
   else
-    Result := '成员';
+    Result := UiT('成员', 'member');
   end;
 end;
 
@@ -718,24 +740,24 @@ end;
 function SymbolKindBadge(AKind: TZPSSymbolKind): string;
 begin
   case AKind of
-    zskProcedure: Result := '过程';
-    zskFunction: Result := '函数';
-    zskMethod: Result := '方法';
-    zskConstructor: Result := '构造';
-    zskDestructor: Result := '析构';
-    zskProperty: Result := '属性';
-    zskField: Result := '字段';
-    zskVariable: Result := '变量';
-    zskParameter: Result := '参数';
-    zskLocal: Result := '局部';
-    zskConstant: Result := '常量';
-    zskType: Result := '类型';
-    zskClass: Result := '类';
-    zskRecord: Result := '记录';
-    zskEnum: Result := '枚举';
-    zskUnit: Result := '单元';
+    zskProcedure: Result := UiT('过程', 'Proc');
+    zskFunction: Result := UiT('函数', 'Func');
+    zskMethod: Result := UiT('方法', 'Method');
+    zskConstructor: Result := UiT('构造', 'Ctor');
+    zskDestructor: Result := UiT('析构', 'Dtor');
+    zskProperty: Result := UiT('属性', 'Prop');
+    zskField: Result := UiT('字段', 'Field');
+    zskVariable: Result := UiT('变量', 'Var');
+    zskParameter: Result := UiT('参数', 'Param');
+    zskLocal: Result := UiT('局部', 'Local');
+    zskConstant: Result := UiT('常量', 'Const');
+    zskType: Result := UiT('类型', 'Type');
+    zskClass: Result := UiT('类', 'Class');
+    zskRecord: Result := UiT('记录', 'Record');
+    zskEnum: Result := UiT('枚举', 'Enum');
+    zskUnit: Result := UiT('单元', 'Unit');
   else
-    Result := '符号';
+    Result := UiT('符号', 'Symbol');
   end;
 end;
 
@@ -757,14 +779,19 @@ end;
 function BadgeColorFor(const P: TCompilerPalette; const ABadge: string): TColor;
 begin
   if (ABadge = '类') or (ABadge = '类型') or (ABadge = '记录') or
-     (ABadge = '枚举') or (ABadge = 'T') then
+     (ABadge = '枚举') or (ABadge = 'Class') or (ABadge = 'Type') or
+     (ABadge = 'Record') or (ABadge = 'Enum') or (ABadge = 'T') then
     Result := P.Info
-  else if (ABadge = '函数') or (ABadge = '过程') or (ABadge = 'M') then
+  else if (ABadge = '函数') or (ABadge = '过程') or (ABadge = '方法') or
+          (ABadge = 'Func') or (ABadge = 'Proc') or (ABadge = 'Method') or
+          (ABadge = 'M') then
     Result := P.Accent
-  else if (ABadge = '构造') or (ABadge = 'C') or (ABadge = '宿主类') then
+  else if (ABadge = '构造') or (ABadge = 'C') or (ABadge = '宿主类') or
+          (ABadge = 'Ctor') or (ABadge = 'Host') then
     Result := P.Success
   else if (ABadge = '属性') or (ABadge = 'P') or (ABadge = '字段') or
-          (ABadge = 'F') then
+          (ABadge = 'F') or (ABadge = 'Prop') or (ABadge = 'Field') or
+          (ABadge = 'Property') then
     Result := P.Warning
   else
     Result := P.Muted;
@@ -908,8 +935,10 @@ end;
 procedure TZScriptCompilerForm.LoadSettings;
 var
   ini: TIniFile;
+  lang: string;
 begin
   FDarkTheme := False;
+  FEnglish := True;
   FFontName := 'Consolas';
   FFontSizePt := 12;
   try
@@ -919,6 +948,8 @@ begin
       FDarkTheme := ini.ReadBool('Editor', 'DarkTheme', False);
       FFontName := ini.ReadString('Editor', 'FontName', 'Consolas');
       FFontSizePt := ini.ReadInteger('Editor', 'FontSizePt', 12);
+      lang := ini.ReadString('Editor', 'Language', 'en');
+      FEnglish := not SameText(lang, 'zh');
     finally
       ini.Free;
     end;
@@ -942,12 +973,109 @@ begin
       ini.WriteBool('Editor', 'DarkTheme', FDarkTheme);
       ini.WriteString('Editor', 'FontName', FFontName);
       ini.WriteInteger('Editor', 'FontSizePt', FFontSizePt);
+      if FEnglish then
+          ini.WriteString('Editor', 'Language', 'en')
+      else
+          ini.WriteString('Editor', 'Language', 'zh');
     finally
       ini.Free;
     end;
   except
     { 持久化失败不影响当前会话。 }
   end;
+end;
+
+procedure TZScriptCompilerForm.ApplyLanguage;
+var
+  oldLoadingUI: Boolean;
+begin
+  GEditorEnglish := FEnglish;
+  if ComboLanguage <> nil then
+  begin
+    if FEnglish then
+        ComboLanguage.ItemIndex := 0
+    else
+        ComboLanguage.ItemIndex := 1;
+  end;
+  if ComboTheme <> nil then
+  begin
+    oldLoadingUI := FLoadingUI;
+    FLoadingUI := True;
+    try
+      ComboTheme.Items.BeginUpdate;
+      try
+        ComboTheme.Items.Clear;
+        ComboTheme.Items.Add(UiT('浅色', 'Light'));
+        ComboTheme.Items.Add(UiT('深色', 'Dark'));
+        ComboTheme.ItemIndex := Ord(FDarkTheme);
+      finally
+        ComboTheme.Items.EndUpdate;
+      end;
+    finally
+      FLoadingUI := oldLoadingUI;
+    end;
+  end;
+
+  LabelBrand.Caption := 'ZScript Editor Tool';
+  LabelBrandSub.Caption := UiT('Lazarus · FPC 编辑器工具',
+    'Lazarus · FPC Editor Tool');
+  BtnOpen.Caption := UiT('打开', 'Open');
+  BtnSave.Caption := UiT('保存', 'Save');
+  BtnRun.Caption := UiT('▶ 运行 F9', '▶ Run F9');
+  BtnPause.Caption := UiT('暂停 F4', 'Pause F4');
+  BtnStop.Caption := UiT('停止', 'Stop');
+  BtnStepInto.Caption := UiT('步入 F7', 'Step Into F7');
+  BtnStepOver.Caption := UiT('步过 F8', 'Step Over F8');
+  BtnStepOut.Caption := UiT('步出 ⇧F11', 'Step Out ⇧F11');
+  BtnRunToCursor.Caption := UiT('运行到光标', 'Run to Cursor');
+  BtnSyntaxCheck.Caption := UiT('语法检查 F6', 'Syntax Check F6');
+  BtnBack.Caption := UiT('← 返回', '← Back');
+  LabelShortcutHint.Caption := UiT(
+    'F9 运行 · F6 语法检查 · F7/F8 单步 · Ctrl+F9 断点 · Ctrl+Click 跳转声明',
+    'F9 Run · F6 Syntax · F7/F8 Step · Ctrl+F9 Breakpoint · Ctrl+Click Declaration');
+  LabelLanguage.Caption := UiT('语言', 'Language');
+  LabelTheme.Caption := UiT('主题', 'Theme');
+  LabelFont.Caption := UiT('字体', 'Font');
+  LabelFontSize.Caption := UiT('字号', 'Size');
+
+  TabOutput.Caption := UiT('输出', 'Output');
+  TabDiagnostics.Caption := UiT('语法诊断', 'Diagnostics');
+  TabSearch.Caption := UiT('全局搜索', 'Global Search');
+  TabOutline.Caption := UiT('结构', 'Outline');
+  TabDebug.Caption := UiT('调试', 'Debug');
+
+  if FDiagEntries.Count = 0 then
+      LabelDiagSummary.Caption := UiT('尚未检查', 'Not checked');
+  LabelSearchCaption.Caption := UiT('搜索当前脚本与脚本环境',
+    'Search script and environment');
+  BtnClearSearch.Caption := UiT('清空', 'Clear');
+  LabelSearchScope.Caption := UiT(
+    '范围：脚本声明、已加载单元、引擎内置函数、宿主函数与类。',
+    'Scope: script, loaded units, built-in and host symbols.');
+  LabelSearchSummary.Caption := UiT('输入关键字开始搜索',
+    'Type a keyword to search');
+  LabelOutlineCaption.Caption := UiT('当前脚本结构（双击跳转到声明）',
+    'Script outline (double-click to jump)');
+  LabelDebugTitle.Caption := UiT('调试与跟踪', 'Debug and Trace');
+  LabelDebugState.Caption := UiT('状态：未运行', 'Status: idle');
+  LabelDebugHelp.Caption := UiT(
+    'F9 运行并在断点/异常处暂停；暂停后可用 F7 步入、F8 步过、⇧F11 步出、F5 继续。点击行号槽或 Ctrl+F9 切换断点。',
+    'F9 runs and pauses on breakpoints or errors. While paused: F7 Step Into, F8 Step Over, Shift+F11 Step Out, F5 Continue. Click the gutter or press Ctrl+F9 to toggle a breakpoint.');
+  LabelEditorMeta.Caption := UiT(
+    'PascalScript · UTF-8 · 悬停看声明 · Ctrl+Click 跳转',
+    'PascalScript · UTF-8 · Hover declaration · Ctrl+Click jump');
+
+  LabelCompTitle.Caption := UiT('成员补全', 'Members');
+  LabelCompCount.Caption := UiT('0 项', '0 items');
+  LabelCompFooter.Caption := UiT(
+    'Enter / Tab 插入 · ↑↓ 选择 · Esc 关闭 · 继续输入过滤',
+    'Enter / Tab insert · ↑↓ select · Esc close · type to filter');
+  LabelSigTitle.Caption := UiT('签名提示', 'Signature Help');
+  LabelSigDetail.Caption := UiT('参数', 'Parameters');
+  LabelHoverTitle.Caption := UiT('声明提示', 'Declaration');
+
+  OpenDialog.Title := UiT('打开脚本', 'Open Script');
+  SaveDialog.Title := UiT('保存脚本', 'Save Script');
 end;
 
 procedure TZScriptCompilerForm.ApplyVisualSettings(ADark: Boolean;
@@ -1021,6 +1149,7 @@ begin
   LabelCompCount.Font.Color := P.Muted;
   LabelSigDetail.Font.Color := P.Muted;
   LabelDebugHelp.Font.Color := P.Muted;
+  LabelLanguage.Font.Color := P.Text2;
   LabelTheme.Font.Color := P.Text2;
   LabelFont.Font.Color := P.Text2;
   LabelFontSize.Font.Color := P.Text2;
@@ -1059,6 +1188,8 @@ begin
   StyleEditControl(MemoDebug, P);
   StyleEditControl(MemoHover, P);
 
+  ComboLanguage.Color := P.Surface;
+  ComboLanguage.Font.Color := P.Text;
   ComboTheme.Color := P.Surface;
   ComboTheme.Font.Color := P.Text;
   ComboFont.Color := P.Surface;
@@ -1189,7 +1320,7 @@ begin
   begin
     StatusBar.Panels[0].Text := AText;
     if AError then
-        StatusBar.Panels[0].Text := '错误：' + AText;
+        StatusBar.Panels[0].Text := UiT('错误：', 'Error: ') + AText;
   end;
 end;
 
@@ -1213,7 +1344,8 @@ begin
       mark := ' *'
   else
       mark := '';
-  Caption := fname + mark + ' · ZScript Editor Tool（Lazarus + FPC）';
+  Caption := fname + mark + UiT(' · ZScript Editor Tool（Lazarus + FPC）',
+    ' · ZScript Editor Tool (Lazarus + FPC)');
   LabelEditorTitle.Caption := fname + mark;
 end;
 
@@ -1285,6 +1417,9 @@ begin
   SynEdit.RightEdge := 100;
   ListBoxComp.OnClick := @ListBoxCompClick;
 
+  ComboLanguage.Items.Clear;
+  ComboLanguage.Items.Add('English');
+  ComboLanguage.Items.Add('中文');
   ComboTheme.Items.Clear;
   ComboTheme.Items.Add('浅色');
   ComboTheme.Items.Add('深色');
@@ -1305,6 +1440,8 @@ begin
   ComboFontSize.Items.Add('16');
   ComboFontSize.Items.Add('18');
   FPalette := GetCompilerPalette(FDarkTheme);
+  GEditorEnglish := FEnglish;
+  ApplyLanguage;
   FLoadingUI := False;
 
   ApplyClearTypeRecursive(Self);
@@ -1315,10 +1452,11 @@ begin
   RefreshSearch;
   UpdateCursorStatus;
   UpdateWindowTitle;
-  SetStatus('就绪 · 示例脚本已加载，按 F9 运行或输入点号体验补全');
-  StatusBar.Panels[2].Text := 'UTF-8 · LCL + FPC';
-  TimerStatus.Enabled := True;
   UpdateRunState;
+  UpdateBreakpointStatus;
+  SetStatus(UiT('就绪 · 示例脚本已加载，按 F9 运行或输入点号体验补全',
+    'Ready · sample script loaded. Press F9 to run or type a dot for completion.'));
+  TimerStatus.Enabled := True;
 end;
 
 procedure TZScriptCompilerForm.FormDestroy(Sender: TObject);
@@ -1692,11 +1830,11 @@ begin
     RunSyntaxCheck(False);
     RefreshOutline;
     RefreshSearch;
-    SetStatus('已打开 ' + FCurrentFile);
+    SetStatus(UiT('已打开 ', 'Opened ') + FCurrentFile);
     Result := True;
   except
     on E: Exception do
-        SetStatus('打开失败：' + E.Message, True);
+        SetStatus(UiT('打开失败：', 'Open failed: ') + E.Message, True);
   end;
 end;
 
@@ -1711,11 +1849,11 @@ begin
     FFileDirty := False;
     ConfigureUnitPaths(FCurrentFile);
     UpdateWindowTitle;
-    SetStatus('已保存 ' + FCurrentFile);
+    SetStatus(UiT('已保存 ', 'Saved ') + FCurrentFile);
     Result := True;
   except
     on E: Exception do
-        SetStatus('保存失败：' + E.Message, True);
+        SetStatus(UiT('保存失败：', 'Save failed: ') + E.Message, True);
   end;
 end;
 
@@ -1752,7 +1890,7 @@ begin
   RunSyntaxCheck(False);
   RefreshOutline;
   RefreshSearch;
-  SetStatus('已由宿主设置脚本内容');
+  SetStatus(UiT('已由宿主设置脚本内容', 'Script content set by host'));
   Result := True;
 end;
 
@@ -1775,6 +1913,31 @@ begin
   if AValue = FDarkTheme then
       Exit;
   ApplyVisualSettings(AValue, FFontName, FFontSizePt, True);
+end;
+
+procedure TZScriptCompilerForm.SetEnglish(AValue: Boolean);
+begin
+  if FEnglish = AValue then
+  begin
+    GEditorEnglish := AValue;
+    Exit;
+  end;
+  FEnglish := AValue;
+  GEditorEnglish := AValue;
+  SaveSettings;
+  ApplyLanguage;
+  RunSyntaxCheck(False);
+  RefreshOutline;
+  RefreshSearch;
+  UpdateRunState;
+  UpdateBreakpointStatus;
+  UpdateWindowTitle;
+  SetStatus(UiT('界面语言已切换为英文', 'UI language switched to English'));
+end;
+
+function TZScriptCompilerForm.GetEnglish: Boolean;
+begin
+  Result := FEnglish;
 end;
 
 procedure TZScriptCompilerForm.SetEditorFont(const AFontName: string;
@@ -1995,7 +2158,7 @@ begin
   n := Length(FBackLines);
   if n = 0 then
   begin
-    SetStatus('没有更早的跳转位置');
+    SetStatus(UiT('没有更早的跳转位置', 'No earlier jump position'));
     Exit;
   end;
   line := FBackLines[n - 1];
@@ -2004,7 +2167,8 @@ begin
   if Length(FBackCols) >= n then
       SetLength(FBackCols, n - 1);
   JumpToLineColumn(line, col, False);
-  SetStatus(Format('已返回第 %d 行第 %d 列', [line, col]));
+  SetStatus(Format(UiT('已返回第 %d 行第 %d 列', 'Returned to line %d, column %d'),
+    [line, col]));
 end;
 
 procedure TZScriptCompilerForm.BtnBackClick(Sender: TObject);
@@ -2069,11 +2233,13 @@ begin
     begin
       ATargetLine := sym.Line;
       ATargetCol := sym.Column;
-      AInfo := Format('%s · 声明位于单元 %s 第 %d 行（当前为单缓冲区，未自动切换单元）',
+      AInfo := Format(UiT('%s · 声明位于单元 %s 第 %d 行（当前为单缓冲区，未自动切换单元）',
+        '%s · declaration in unit %s line %d (single buffer; unit not switched)'),
         [AInfo, srcUnit, sym.Line]);
     end
     else
-        AInfo := AInfo + ' · 宿主 / 内置符号（无脚本源码位置）';
+        AInfo := AInfo + UiT(' · 宿主 / 内置符号（无脚本源码位置）',
+          ' · host / built-in symbol (no script source location)');
   finally
     res.Free;
   end;
@@ -2094,13 +2260,13 @@ begin
         PushBackHistory;
     FPendingJumpLine := targetLine;
     FPendingJumpCol := targetCol;
-    FPendingJumpStatus := '已跳转到声明：' + info;
+    FPendingJumpStatus := UiT('已跳转到声明：', 'Jumped to declaration: ') + info;
     FPendingJumpIsError := False;
     TimerJump.Enabled := False;
     TimerJump.Enabled := True;
   end
   else
-      SetStatus('未跳转：' + info, False);
+      SetStatus(UiT('未跳转：', 'Not jumped: ') + info, False);
 end;
 
 { -----------------------------------------------------------------------------
@@ -2208,19 +2374,20 @@ begin
     Exit;
   end;
 
-  title := '成员补全';
+  title := UiT('成员补全', 'Members');
   if comp.ReceiverExpr <> '' then
-      title := '成员补全 · ' + comp.ReceiverExpr;
+      title := UiT('成员补全 · ', 'Members · ') + comp.ReceiverExpr;
   if comp.ReceiverType <> '' then
       title := title + ' : ' + comp.ReceiverType;
   LabelCompTitle.Caption := title;
-  LabelCompCount.Caption := Format('%d / %d 项', [foundCount, comp.Members.Count]);
+  LabelCompCount.Caption := Format(UiT('%d / %d 项', '%d / %d items'),
+    [foundCount, comp.Members.Count]);
 
   ListBoxComp.ItemIndex := 0;
   visibleRows := ListBoxComp.Items.Count;
   if visibleRows > 9 then
       visibleRows := 9;
-  popupWidth := 560;
+  popupWidth := 600;
   popupHeight := 34 + visibleRows * ListBoxComp.ItemHeight + 30 + 2;
   PanelCompletion.Width := popupWidth;
   PanelCompletion.Height := popupHeight;
@@ -2278,8 +2445,8 @@ begin
         FSigSignature := info.SignatureText
     else
         FSigSignature := info.QualifiedName;
-    FSigTitle := Format('签名提示 · %s  (%d/%d)', [callName, activeSig + 1,
-      sig.Signatures.Count]);
+    FSigTitle := Format(UiT('签名提示 · %s  (%d/%d)', 'Signature · %s  (%d/%d)'),
+      [callName, activeSig + 1, sig.Signatures.Count]);
     FSigActiveParam := activeParam;
 
     kindText := MemberKindName(info.Kind);
@@ -2289,7 +2456,7 @@ begin
     else
         declText := '';
     if info.Line > 0 then
-        declText := declText + Format(' · 第 %d 行', [info.Line]);
+        declText := declText + Format(UiT(' · 第 %d 行', ' · line %d'), [info.Line]);
 
     FSigParamText := '';
     if (info.Params <> nil) and (info.Params.Count > 0) then
@@ -2297,19 +2464,20 @@ begin
       if (activeParam >= 0) and (activeParam < info.Params.Count) then
       begin
         FSigParamText := info.Params[activeParam].DisplayText;
-        FSigDetail := Format('参数 %d/%d：%s · %s%s', [activeParam + 1,
+        FSigDetail := Format(UiT('参数 %d/%d：%s · %s%s',
+          'Param %d/%d: %s · %s%s'), [activeParam + 1,
           info.Params.Count, FSigParamText, kindText, declText]);
       end
       else
-          FSigDetail := Format('共 %d 个参数 · %s%s', [info.Params.Count,
-            kindText, declText]);
+          FSigDetail := Format(UiT('共 %d 个参数 · %s%s', '%d parameters · %s%s'),
+            [info.Params.Count, kindText, declText]);
     end
     else
-        FSigDetail := '无参数 · ' + kindText + declText;
+        FSigDetail := UiT('无参数 · ', 'No parameters · ') + kindText + declText;
 
     LabelSigTitle.Caption := FSigTitle;
     LabelSigDetail.Caption := FSigDetail;
-    popupWidth := 620;
+    popupWidth := 660;
     popupHeight := 104;
     PanelSignature.Width := popupWidth;
     PanelSignature.Height := popupHeight;
@@ -2629,28 +2797,30 @@ begin
           line1 := sym.Name;
       loc := '';
       if sym.UnitName <> '' then
-          loc := '单元 ' + sym.UnitName;
+          loc := UiT('单元 ', 'Unit ') + sym.UnitName;
       if sym.Line > 0 then
       begin
         if loc <> '' then
             loc := loc + ' · ';
-        loc := loc + Format('第 %d 行第 %d 列', [sym.Line, sym.Column]);
+        loc := loc + Format(UiT('第 %d 行第 %d 列', 'line %d, col %d'),
+          [sym.Line, sym.Column]);
       end
       else if loc = '' then
-          loc := '宿主 / 引擎内置符号';
+          loc := UiT('宿主 / 引擎内置符号', 'Host / engine built-in symbol');
       flags := '';
       if sym.IsInherited then
-          flags := flags + '继承成员  ';
+          flags := flags + UiT('继承成员  ', 'inherited  ');
       if sym.IsClassMember or sym.IsStatic then
-          flags := flags + '静态 / 类成员  ';
+          flags := flags + UiT('静态 / 类成员  ', 'static / class member  ');
       if sym.IsLocal then
-          flags := flags + '局部声明  ';
+          flags := flags + UiT('局部声明  ', 'local declaration  ');
       if sym.IsOverload then
-          flags := flags + '重载  ';
+          flags := flags + UiT('重载  ', 'overload  ');
       if flags <> '' then
           loc := loc + ' · ' + Trim(flags);
       line2 := loc;
-      line3 := 'Ctrl+Click 跳转到声明；提示由 FindDeclaration 生成。';
+      line3 := UiT('Ctrl+Click 跳转到声明；提示由 FindDeclaration 生成。',
+        'Ctrl+Click to go to declaration; generated by FindDeclaration.');
 
       MemoHover.Lines.BeginUpdate;
       try
@@ -2661,13 +2831,13 @@ begin
       finally
         MemoHover.Lines.EndUpdate;
       end;
-      hoverWidth := 470;
-      hoverHeight := 116;
+      hoverWidth := 500;
+      hoverHeight := 124;
       PanelHover.Width := hoverWidth;
       PanelHover.Height := hoverHeight;
       PanelHover.ClientWidth := hoverWidth;
       PanelHover.ClientHeight := hoverHeight;
-      MemoHover.Height := 72;
+      MemoHover.Height := 82;
       screenPt := SynEdit.ClientToScreen(Point(AX, AY));
       clientPt := ScreenToClient(screenPt);
       Inc(clientPt.X, 16);
@@ -2817,12 +2987,14 @@ begin
       Result := clean;
       if clean then
       begin
-        summary := '语法检查：通过 · 0 处问题';
+        summary := UiT('语法检查：通过 · 0 处问题',
+          'Syntax check: passed · 0 issues');
         LabelDiagSummary.Caption := summary;
         LabelDiagSummary.Font.Color := FPalette.Success;
         if AJumpToFirst then
         begin
-          SetStatus('语法检查通过，没有发现语法错误');
+          SetStatus(UiT('语法检查通过，没有发现语法错误',
+            'Syntax check passed; no syntax errors found'));
           if ASwitchOnClean then
               PageBottom.ActivePage := TabDiagnostics;
         end;
@@ -2864,14 +3036,16 @@ begin
           end;
           displayCol := CharColAt(lineNo, colNo);
           if issue.Fatal then
-              msg := '致命 · ' + msg;
-          ListDiagnostics.Items.AddObject(Format('第 %d 行，第 %d 列  ·  %s',
+              msg := UiT('致命 · ', 'Fatal · ') + msg;
+          ListDiagnostics.Items.AddObject(Format(UiT('第 %d 行，第 %d 列  ·  %s',
+            'Line %d, Col %d  ·  %s'),
             [lineNo, displayCol, msg]), entry);
         end;
       finally
         ListDiagnostics.Items.EndUpdate;
       end;
-      summary := Format('语法检查：%d 处问题 · 双击定位', [check.IssueCount]);
+      summary := Format(UiT('语法检查：%d 处问题 · 双击定位',
+        'Syntax check: %d issue(s) · double-click to locate'), [check.IssueCount]);
       LabelDiagSummary.Caption := summary;
       LabelDiagSummary.Font.Color := FPalette.Danger;
       if AJumpToFirst then
@@ -2881,11 +3055,13 @@ begin
         begin
           displayCol := CharColAt(firstLine, firstCol);
           JumpToLineColumn(firstLine, displayCol);
-          SetStatus(Format('语法检查发现 %d 处问题，已定位到第 %d 行第 %d 列',
+          SetStatus(Format(UiT('语法检查发现 %d 处问题，已定位到第 %d 行第 %d 列',
+            'Syntax check found %d issue(s); located at line %d, column %d'),
             [check.IssueCount, firstLine, displayCol]), True);
         end
         else
-            SetStatus(Format('语法检查发现 %d 处问题', [check.IssueCount]), True);
+            SetStatus(Format(UiT('语法检查发现 %d 处问题',
+              'Syntax check found %d issue(s)'), [check.IssueCount]), True);
       end;
     finally
       DisposeObject(check);
@@ -2894,7 +3070,7 @@ begin
     on E: Exception do
     begin
       Result := False;
-      summary := '语法检查异常：' + E.Message;
+      summary := UiT('语法检查异常：', 'Syntax check error: ') + E.Message;
       LabelDiagSummary.Caption := summary;
       LabelDiagSummary.Font.Color := FPalette.Danger;
       SetStatus(summary, True);
@@ -2934,7 +3110,8 @@ begin
         ScriptSymbolKindName(sym.Kind), sym.FullName]), sym);
     end;
     if ListOutline.Items.Count = 0 then
-        ListOutline.Items.Add('当前脚本没有可索引的声明');
+        ListOutline.Items.Add(UiT('当前脚本没有可索引的声明',
+          'No indexable declarations in this script'));
   finally
     ListOutline.Items.EndUpdate;
   end;
@@ -2950,7 +3127,8 @@ begin
   if sym = nil then
       Exit;
   JumpToLineColumn(sym.Line, 1);
-  SetStatus(Format('已跳转到第 %d 行：%s', [sym.Line, sym.FullName]));
+  SetStatus(Format(UiT('已跳转到第 %d 行：%s', 'Jumped to line %d: %s'),
+    [sym.Line, sym.FullName]));
 end;
 
 procedure TZScriptCompilerForm.ClearSearchEntries;
@@ -3011,8 +3189,9 @@ begin
     if ContainsTextLoose(CBuiltinNames[i], AQuery) or
        ContainsTextLoose(CBuiltinSigs[i], AQuery) then
     begin
-      AddSearchEntry(CBuiltinNames[i], CBuiltinSigs[i] + ' · 引擎内置',
-        '内置', 0, 0, '', ASeen);
+      AddSearchEntry(CBuiltinNames[i], CBuiltinSigs[i] +
+        UiT(' · 引擎内置', ' · engine built-in'),
+        UiT('内置', 'Built-in'), 0, 0, '', ASeen);
       Inc(AEnvCount);
     end;
   end;
@@ -3074,8 +3253,8 @@ begin
       detail := 'class ' + cls.Name;
       if cls.BaseName <> '' then
           detail := detail + '(' + cls.BaseName + ')';
-      detail := detail + ' · 宿主类';
-      AddSearchEntry(cls.Name, detail, '宿主类', 0, 0, '', ASeen);
+      detail := detail + UiT(' · 宿主类', ' · host class');
+      AddSearchEntry(cls.Name, detail, UiT('宿主类', 'Host'), 0, 0, '', ASeen);
       Inc(AHostCount);
     end;
     for j := 0 to cls.Methods.Count - 1 do
@@ -3084,8 +3263,9 @@ begin
       title := cls.Name + '.' + meth.Name;
       if ContainsTextLoose(title, AQuery) or ContainsTextLoose(meth.Name, AQuery) then
       begin
-        AddSearchEntry(title, BuildHostMethodSignature(meth) + ' · 宿主方法',
-          '方法', 0, 0, '', ASeen);
+        AddSearchEntry(title, BuildHostMethodSignature(meth) +
+          UiT(' · 宿主方法', ' · host method'),
+          UiT('方法', 'Method'), 0, 0, '', ASeen);
         Inc(AHostCount);
       end;
     end;
@@ -3096,8 +3276,8 @@ begin
       if ContainsTextLoose(title, AQuery) or ContainsTextLoose(prop.Name, AQuery) then
       begin
         detail := 'property ' + prop.Name + ': ' + ValueKindName(prop.ValueKind) +
-          ' · 宿主属性';
-        AddSearchEntry(title, detail, '属性', 0, 0, '', ASeen);
+          UiT(' · 宿主属性', ' · host property');
+        AddSearchEntry(title, detail, UiT('属性', 'Property'), 0, 0, '', ASeen);
         Inc(AHostCount);
       end;
     end;
@@ -3108,8 +3288,9 @@ begin
     meth := TZPSHostMethodInfo(reg.Functions[i]);
     if ContainsTextLoose(meth.Name, AQuery) then
     begin
-      AddSearchEntry(meth.Name, BuildHostMethodSignature(meth) + ' · 宿主函数',
-        '函数', 0, 0, '', ASeen);
+      AddSearchEntry(meth.Name, BuildHostMethodSignature(meth) +
+        UiT(' · 宿主函数', ' · host function'),
+        UiT('函数', 'Func'), 0, 0, '', ASeen);
       Inc(AHostCount);
     end;
   end;
@@ -3121,10 +3302,10 @@ begin
     begin
       detail := 'global ' + glob.Name;
       if glob.IsConstant then
-          detail := detail + ' · 宿主常量'
+          detail := detail + UiT(' · 宿主常量', ' · host constant')
       else
-          detail := detail + ' · 宿主变量';
-      AddSearchEntry(glob.Name, detail, '变量', 0, 0, '', ASeen);
+          detail := detail + UiT(' · 宿主变量', ' · host variable');
+      AddSearchEntry(glob.Name, detail, UiT('变量', 'Var'), 0, 0, '', ASeen);
       Inc(AHostCount);
     end;
   end;
@@ -3134,8 +3315,8 @@ begin
     en := TZPSHostEnumInfo(reg.Enums[i]);
     if ContainsTextLoose(en.Name, AQuery) then
     begin
-      AddSearchEntry(en.Name, 'type ' + en.Name + ' = (...) · 宿主枚举',
-        '枚举', 0, 0, '', ASeen);
+      AddSearchEntry(en.Name, 'type ' + en.Name + ' = (...) · ' +
+        UiT('宿主枚举', 'host enum'), UiT('枚举', 'Enum'), 0, 0, '', ASeen);
       Inc(AHostCount);
     end;
     for j := 0 to en.Members.Count - 1 do
@@ -3144,9 +3325,9 @@ begin
       title := en.Name + '.' + member.Name;
       if ContainsTextLoose(title, AQuery) or ContainsTextLoose(member.Name, AQuery) then
       begin
-        detail := Format('%s.%s = %d · 宿主枚举项', [en.Name, member.Name,
-          member.Value]);
-        AddSearchEntry(title, detail, '枚举', 0, 0, '', ASeen);
+        detail := Format(UiT('%s.%s = %d · 宿主枚举项',
+          '%s.%s = %d · host enum member'), [en.Name, member.Name, member.Value]);
+        AddSearchEntry(title, detail, UiT('枚举', 'Enum'), 0, 0, '', ASeen);
         Inc(AHostCount);
       end;
     end;
@@ -3172,8 +3353,12 @@ begin
   query := Trim(EditSymbolSearch.Text);
   if query = '' then
   begin
-    LabelSearchSummary.Caption := '输入关键字搜索，如 Add、TCounter、TDemoHost';
-    AddSearchPlaceholder('输入函数、类或成员名开始搜索；范围包括当前脚本、已加载单元、引擎内置函数与宿主函数/类。');
+    LabelSearchSummary.Caption := UiT(
+      '输入关键字搜索，如 Add、TCounter、TDemoHost',
+      'Type a keyword, e.g. Add, TCounter, TDemoHost');
+    AddSearchPlaceholder(UiT(
+      '输入函数、类或成员名开始搜索；范围包括当前脚本、已加载单元、引擎内置函数与宿主函数/类。',
+      'Start typing to search script, units, built-ins, and host symbols.'));
     ListSearch.Invalidate;
     Exit;
   end;
@@ -3205,16 +3390,16 @@ begin
           if sym.UnitName <> '' then
               loc := loc + sym.UnitName + ' · ';
           if sym.Line > 0 then
-              loc := loc + Format('第 %d 行', [sym.Line])
+              loc := loc + Format(UiT('第 %d 行', 'line %d'), [sym.Line])
           else
-              loc := loc + '脚本符号';
+              loc := loc + UiT('脚本符号', 'script symbol');
           flags := '';
           if sym.IsInherited then
-              flags := flags + '继承 ';
+              flags := flags + UiT('继承 ', 'inherited ');
           if sym.IsClassMember or sym.IsStatic then
-              flags := flags + '静态 ';
+              flags := flags + UiT('静态 ', 'static ');
           if sym.IsLocal then
-              flags := flags + '局部 ';
+              flags := flags + UiT('局部 ', 'local ');
           if flags <> '' then
               loc := loc + ' · ' + Trim(flags);
           detail := detail + ' · ' + loc;
@@ -3224,7 +3409,8 @@ begin
         end;
         summary := '';
         if truncated then
-            summary := '（结果较多，仅显示前 300 条）';
+            summary := UiT('（结果较多，仅显示前 300 条）',
+              '(many results; showing first 300)');
       finally
         res.Free;
       end;
@@ -3236,18 +3422,24 @@ begin
     total := FSearchEntries.Count;
     if total = 0 then
     begin
-      LabelSearchSummary.Caption := Format('未找到“%s”相关符号 · 可放宽关键字或检查拼写',
+      LabelSearchSummary.Caption := Format(UiT(
+        '未找到“%s”相关符号 · 可放宽关键字或检查拼写',
+        'No symbols found for "%s" · try a broader keyword or check spelling'),
         [query]);
-      AddSearchPlaceholder(Format('没有找到与“%s”匹配的声明。请换一个函数名、类名或成员名。',
+      AddSearchPlaceholder(Format(UiT(
+        '没有找到与“%s”匹配的声明。请换一个函数名、类名或成员名。',
+        'No declarations matched "%s". Try another name.'),
         [query]));
     end
     else
     begin
-      summary := Format('共 %d 条 · 脚本/单元 %d · 内置 %d · 宿主 %d',
+      summary := Format(UiT('共 %d 条 · 脚本/单元 %d · 内置 %d · 宿主 %d',
+        '%d result(s) · script/unit %d · built-in %d · host %d'),
         [total, scriptCount, envCount, hostCount]);
       if truncated then
-          summary := summary + '（已截断）';
-      LabelSearchSummary.Caption := summary + ' · 双击跳转';
+          summary := summary + UiT('（已截断）', ' (truncated)');
+      LabelSearchSummary.Caption := summary + UiT(' · 双击跳转',
+        ' · double-click to jump');
     end;
     ListSearch.Invalidate;
   finally
@@ -3291,13 +3483,16 @@ begin
      ((entry.OwnerUnit = '') or SameText(entry.OwnerUnit, CurrentUnitName)) then
   begin
     JumpToLineColumn(entry.Line, CharColAt(entry.Line, entry.Col), True);
-    SetStatus(Format('已跳转：%s · 第 %d 行', [entry.Title, entry.Line]));
+    SetStatus(Format(UiT('已跳转：%s · 第 %d 行', 'Jumped to %s · line %d'),
+      [entry.Title, entry.Line]));
   end
   else if entry.Line > 0 then
-      SetStatus(Format('%s 位于单元 %s 第 %d 行（当前为单缓冲区）',
+      SetStatus(Format(UiT('%s 位于单元 %s 第 %d 行（当前为单缓冲区）',
+        '%s is in unit %s line %d (single buffer)'),
         [entry.Title, entry.OwnerUnit, entry.Line]))
   else
-      SetStatus(Format('环境符号：%s · %s', [entry.Title, entry.Detail]));
+      SetStatus(Format(UiT('环境符号：%s · %s', 'Environment symbol: %s · %s'),
+        [entry.Title, entry.Detail]));
 end;
 
 procedure TZScriptCompilerForm.ListSearchDrawItem(Control: TWinControl;
@@ -3348,8 +3543,8 @@ begin
   bw := cv.TextWidth(badgeText) + 14;
   if bw < 36 then
       bw := 36;
-  if bw > 64 then
-      bw := 64;
+  if bw > 72 then
+      bw := 72;
   if rightEdge - bw < ARect.Left + 36 then
       bw := rightEdge - ARect.Left - 36;
   rBadge := Rect(rightEdge - bw, ARect.Top + 12, rightEdge,
@@ -3445,12 +3640,12 @@ begin
   if detailText <> '' then
   begin
     if (Length(detailText) > 0) and (detailText[1] = '(') then
-        detailText := '参数' + detailText;
+        detailText := UiT('参数', 'Params ') + detailText;
   end;
   if member.IsInherited then
-      detailText := '继承 · ' + detailText;
+      detailText := UiT('继承 · ', 'Inherited · ') + detailText;
   if member.IsClassMember or member.IsStatic then
-      detailText := '静态 · ' + detailText;
+      detailText := UiT('静态 · ', 'Static · ') + detailText;
 
   nameLeft := ARect.Left + 38;
   SetCanvasFont(cv, 'Microsoft YaHei UI', -14, [fsBold], FPalette.Text);
@@ -3514,12 +3709,12 @@ begin
   if LabelDebugState <> nil then
   begin
     if (FDebugger <> nil) and FDebugger.Paused then
-        LabelDebugState.Caption := Format('状态：已暂停 · 第 %d 行',
-          [FDebugger.CurrentLine])
+        LabelDebugState.Caption := Format(UiT('状态：已暂停 · 第 %d 行',
+          'Status: paused · line %d'), [FDebugger.CurrentLine])
     else if IsRunning then
-        LabelDebugState.Caption := '状态：运行中'
+        LabelDebugState.Caption := UiT('状态：运行中', 'Status: running')
     else
-        LabelDebugState.Caption := '状态：未运行';
+        LabelDebugState.Caption := UiT('状态：未运行', 'Status: idle');
   end;
 end;
 
@@ -3559,14 +3754,16 @@ begin
     与 Delphi/Lazarus 的“运行前编译并定位错误”一致。 }
   if not RunSyntaxCheck(True, False) then
   begin
-    AppendRawLog('--- 开始运行 ---');
-    AppendLog('运行前语法检查未通过，已定位到错误位置', 1);
+    AppendRawLog(UiT('--- 开始运行 ---', '--- Run started ---'));
+    AppendLog(UiT('运行前语法检查未通过，已定位到错误位置',
+      'Pre-run syntax check failed; cursor moved to the error'), 1);
     AppendDebug('pre-run syntax check failed');
-    SetStatus('语法检查未通过，已定位到错误位置', True);
+    SetStatus(UiT('语法检查未通过，已定位到错误位置',
+      'Syntax check failed; cursor moved to the error'), True);
     Exit;
   end;
 
-  AppendRawLog('--- 开始运行 ---');
+  AppendRawLog(UiT('--- 开始运行 ---', '--- Run started ---'));
 
   ConfigureUnitPaths(FCurrentFile);
   PreloadGenericUnits(src);
@@ -3576,7 +3773,7 @@ begin
 
   if not FEngine.Load(expandedSrc) then
   begin
-    AppendLog('加载失败：' + FEngine.LastErrorMessage, 1);
+    AppendLog(UiT('加载失败：', 'Load failed: ') + FEngine.LastErrorMessage, 1);
     ClearDiagEntries;
     mappedLine := FEngine.LastErrorLine;
     mappedCol := FEngine.LastErrorColumn;
@@ -3594,10 +3791,12 @@ begin
     begin
       FDiagEntries.Add(TDiagEntry.Create(mappedLine, mappedCol,
         FEngine.LastErrorMessage, True));
-      ListDiagnostics.Items.AddObject(Format('第 %d 行，第 %d 列  ·  加载失败：%s',
+      ListDiagnostics.Items.AddObject(Format(UiT('第 %d 行，第 %d 列  ·  加载失败：%s',
+        'Line %d, Col %d  ·  Load failed: %s'),
         [mappedLine, CharColAt(mappedLine, mappedCol),
         FEngine.LastErrorMessage]), TObject(FDiagEntries[0]));
-      LabelDiagSummary.Caption := Format('加载失败：第 %d 行第 %d 列 · %s',
+      LabelDiagSummary.Caption := Format(UiT('加载失败：第 %d 行第 %d 列 · %s',
+        'Load failed: line %d, col %d · %s'),
         [mappedLine, CharColAt(mappedLine, mappedCol),
         FEngine.LastErrorMessage]);
       LabelDiagSummary.Font.Color := FPalette.Danger;
@@ -3607,11 +3806,12 @@ begin
     end
     else
     begin
-      LabelDiagSummary.Caption := '加载失败：' + FEngine.LastErrorMessage;
+      LabelDiagSummary.Caption := UiT('加载失败：', 'Load failed: ') +
+        FEngine.LastErrorMessage;
       LabelDiagSummary.Font.Color := FPalette.Danger;
       PageBottom.ActivePage := TabDiagnostics;
     end;
-    SetStatus('加载失败：' + FEngine.LastErrorMessage, True);
+    SetStatus(UiT('加载失败：', 'Load failed: ') + FEngine.LastErrorMessage, True);
     AppendDebug('load failed: ' + FEngine.LastErrorMessage);
     Exit;
   end;
@@ -3637,16 +3837,21 @@ begin
 
   FPausedShown := False;
   MemoDebug.Clear;
-  AppendDebug('=== 开始新会话 ===');
-  AppendDebug(Format('断点数：%d · 运行到光标：%d', [Length(FBreakLines), ARunToLine]));
+  AppendDebug(UiT('=== 开始新会话 ===', '=== New debug session ==='));
+  AppendDebug(Format(UiT('断点数：%d · 运行到光标：%d',
+    'Breakpoints: %d · Run-to-cursor: %d'),
+    [Length(FBreakLines), ARunToLine]));
 
   FRunner := TScriptRunner.Create(Self);
   FRunner.Start;
   UpdateRunState;
-  LabelDebugState.Caption := '状态：运行中';
-  SetStatus('脚本已启动（F4 暂停 · F7 步入 · F8 步过 · ⇧F11 步出 · F5 继续）');
+  LabelDebugState.Caption := UiT('状态：运行中', 'Status: running');
+  SetStatus(UiT(
+    '脚本已启动（F4 暂停 · F7 步入 · F8 步过 · ⇧F11 步出 · F5 继续）',
+    'Script started (F4 Pause · F7 Step Into · F8 Step Over · Shift+F11 Step Out · F5 Continue)'));
   if ARunToLine > 0 then
-      AppendLog(Format('已在第 %d 行设置临时断点', [ARunToLine]), 0);
+      AppendLog(Format(UiT('已在第 %d 行设置临时断点',
+        'Temporary breakpoint set at line %d'), [ARunToLine]), 0);
 end;
 
 procedure TZScriptCompilerForm.NoteRunFinished(ASucceeded: Boolean;
@@ -3656,9 +3861,10 @@ begin
   FLastRunSucceeded := ASucceeded;
   FLastRunElapsedMs := AElapsedMs;
   if ASucceeded then
-      AppendLog(Format('运行完成，用时 %d ms', [AElapsedMs]), 0)
+      AppendLog(Format(UiT('运行完成，用时 %d ms', 'Run finished in %d ms'),
+        [AElapsedMs]), 0)
   else
-      AppendLog('运行失败：' + FEngine.LastErrorMessage, 1);
+      AppendLog(UiT('运行失败：', 'Run failed: ') + FEngine.LastErrorMessage, 1);
 end;
 
 procedure TZScriptCompilerForm.FinishRun;
@@ -3678,7 +3884,7 @@ begin
   if FEngine <> nil then
     if FEngine.LastErrorMessage <> '' then
     begin
-      SetStatus('运行结束：' + FEngine.LastErrorMessage, True);
+      SetStatus(UiT('运行结束：', 'Run ended: ') + FEngine.LastErrorMessage, True);
       { 运行时错误若带位置，映射回编辑器原始行号并跳到出错语句。 }
       errLine := FEngine.LastErrorLine;
       errCol := FEngine.LastErrorColumn;
@@ -3696,9 +3902,11 @@ begin
           FEngine.LastErrorMessage, True);
         FDiagEntries.Add(diag);
         displayCol := CharColAt(errLine, errCol);
-        ListDiagnostics.Items.AddObject(Format('第 %d 行，第 %d 列  ·  运行失败：%s',
+        ListDiagnostics.Items.AddObject(Format(UiT('第 %d 行，第 %d 列  ·  运行失败：%s',
+          'Line %d, Col %d  ·  Runtime failed: %s'),
           [errLine, displayCol, FEngine.LastErrorMessage]), diag);
-        LabelDiagSummary.Caption := Format('运行失败：第 %d 行第 %d 列 · %s',
+        LabelDiagSummary.Caption := Format(UiT('运行失败：第 %d 行第 %d 列 · %s',
+          'Runtime failed: line %d, col %d · %s'),
           [errLine, displayCol, FEngine.LastErrorMessage]);
         LabelDiagSummary.Font.Color := FPalette.Danger;
         PageBottom.ActivePage := TabDiagnostics;
@@ -3708,7 +3916,7 @@ begin
           AppendDebug('runtime error has no line/column location');
     end
     else
-        SetStatus('运行完成');
+        SetStatus(UiT('运行完成', 'Run completed'));
   if FEngine <> nil then
       FLastRunErrorMessage := FEngine.LastErrorMessage
   else
@@ -3728,7 +3936,8 @@ begin
   Inc(FSelfTestPauses);
   if FDebugger <> nil then
   begin
-    AppendLog(Format('自测暂停 #%d · 第 %d 行 · 原因 %d', [FSelfTestPauses,
+    AppendLog(Format(UiT('自测暂停 #%d · 第 %d 行 · 原因 %d',
+      'Self-test pause #%d · line %d · reason %d'), [FSelfTestPauses,
       FDebugger.CurrentLine, Ord(AReason)]), 0);
     if FSelfTestPauses = 1 then
     begin
@@ -3758,13 +3967,14 @@ begin
     SynEdit.EnsureCursorPosVisible;
   end;
   case FDebugger.PauseReason of
-    dprBreakpoint: reasonText := '断点';
-    dprStep: reasonText := '单步';
-    dprPauseRequest: reasonText := '手动暂停';
+    dprBreakpoint: reasonText := UiT('断点', 'breakpoint');
+    dprStep: reasonText := UiT('单步', 'step');
+    dprPauseRequest: reasonText := UiT('手动暂停', 'pause requested');
   else
-    reasonText := '暂停';
+    reasonText := UiT('暂停', 'pause');
   end;
-  AppendDebug(Format('=== 暂停于第 %d 行（%s）===', [line, reasonText]));
+  AppendDebug(Format(UiT('=== 暂停于第 %d 行（%s）===',
+    '=== Paused at line %d (%s) ==='), [line, reasonText]));
   if (FTempBpLine > 0) and (FTempBpLine = line) then
   begin
     FDebugger.RemoveBreakpointLine(FTempBpLine);
@@ -3774,7 +3984,8 @@ begin
   SynEdit.Invalidate;
   UpdateRunState;
   UpdateCursorStatus;
-  SetStatus(Format('已暂停于第 %d 行（%s）· F7 步入 / F8 步过 / F5 继续',
+  SetStatus(Format(UiT('已暂停于第 %d 行（%s）· F7 步入 / F8 步过 / F5 继续',
+    'Paused at line %d (%s) · F7 Step Into / F8 Step Over / F5 Continue'),
     [line, reasonText]));
 end;
 
@@ -3791,16 +4002,17 @@ begin
   if frames = nil then
       Exit;
   try
-    AppendDebug('调用栈：');
+    AppendDebug(UiT('调用栈：', 'Call stack:'));
     if frames.Count = 0 then
-        AppendDebug('  <空>');
+        AppendDebug(UiT('  <空>', '  <empty>'));
     for i := 0 to frames.Count - 1 do
     begin
       f := frames[i] as TZPSDebugFrameInfo;
       frameUnit := f.UnitName;
       frameMethod := f.MethodName;
       selfText := f.SelfText;
-      AppendDebug(Format('  #%d %s.%s  第 %d 行  Self=%s',
+      AppendDebug(Format(UiT('  #%d %s.%s  第 %d 行  Self=%s',
+        '  #%d %s.%s  line %d  Self=%s'),
         [f.Depth, frameUnit, frameMethod, f.Line, selfText]));
     end;
   finally
@@ -3818,9 +4030,9 @@ begin
   if AVars = nil then
       Exit;
   try
-    AppendDebug(ATitle + '：');
+    AppendDebug(ATitle + ':');
     if AVars.Count = 0 then
-        AppendDebug('  <无>');
+        AppendDebug(UiT('  <无>', '  <none>'));
     for i := 0 to AVars.Count - 1 do
     begin
       v := AVars[i] as TZPSDebugVariable;
@@ -3842,9 +4054,9 @@ end;
 procedure TZScriptCompilerForm.DumpInspector;
 begin
   DumpStack;
-  DumpVariables('局部变量', FDebugger.GetLocals);
-  DumpVariables('全局变量', FDebugger.GetGlobals);
-  DumpVariables('对象字段', FDebugger.GetFields);
+  DumpVariables(UiT('局部变量', 'Locals'), FDebugger.GetLocals);
+  DumpVariables(UiT('全局变量', 'Globals'), FDebugger.GetGlobals);
+  DumpVariables(UiT('对象字段', 'Object fields'), FDebugger.GetFields);
 end;
 
 procedure TZScriptCompilerForm.BtnStepIntoClick(Sender: TObject);
@@ -3852,7 +4064,7 @@ begin
   if (FDebugger <> nil) and FDebugger.Paused then
   begin
     FPausedShown := False;
-    AppendDebug('--- 步入 F7 ---');
+    AppendDebug(UiT('--- 步入 F7 ---', '--- Step Into F7 ---'));
     FDebugger.StepInto;
     UpdateRunState;
   end;
@@ -3863,7 +4075,7 @@ begin
   if (FDebugger <> nil) and FDebugger.Paused then
   begin
     FPausedShown := False;
-    AppendDebug('--- 步过 F8 ---');
+    AppendDebug(UiT('--- 步过 F8 ---', '--- Step Over F8 ---'));
     FDebugger.StepOver;
     UpdateRunState;
   end;
@@ -3874,7 +4086,7 @@ begin
   if (FDebugger <> nil) and FDebugger.Paused then
   begin
     FPausedShown := False;
-    AppendDebug('--- 步出 ⇧F11 ---');
+    AppendDebug(UiT('--- 步出 ⇧F11 ---', '--- Step Out Shift+F11 ---'));
     FDebugger.StepOut;
     UpdateRunState;
   end;
@@ -3885,7 +4097,7 @@ begin
   if (FDebugger <> nil) and not FDebugger.Paused then
   begin
     FDebugger.RequestPause;
-    SetStatus('已请求暂停');
+    SetStatus(UiT('已请求暂停', 'Pause requested'));
   end;
 end;
 
@@ -3894,7 +4106,7 @@ begin
   if FDebugger = nil then
       Exit;
   FDebugger.Stop;
-  SetStatus('已请求停止');
+  SetStatus(UiT('已请求停止', 'Stop requested'));
   UpdateRunState;
 end;
 
@@ -3934,13 +4146,15 @@ begin
     for i := idx to High(FBreakLines) - 1 do
         FBreakLines[i] := FBreakLines[i + 1];
     SetLength(FBreakLines, Length(FBreakLines) - 1);
-    AppendLog(Format('已移除断点：第 %d 行', [ALine]), 0);
+    AppendLog(Format(UiT('已移除断点：第 %d 行', 'Breakpoint removed: line %d'),
+      [ALine]), 0);
   end
   else
   begin
     SetLength(FBreakLines, Length(FBreakLines) + 1);
     FBreakLines[High(FBreakLines)] := ALine;
-    AppendLog(Format('已设置断点：第 %d 行', [ALine]), 0);
+    AppendLog(Format(UiT('已设置断点：第 %d 行', 'Breakpoint set: line %d'),
+      [ALine]), 0);
   end;
   if IsRunning and (FDebugger <> nil) then
   begin
@@ -3957,10 +4171,11 @@ begin
   if StatusBar = nil then
       Exit;
   if Length(FBreakLines) = 0 then
-      StatusBar.Panels[2].Text := '断点 0 · UTF-8 · LCL + FPC'
+      StatusBar.Panels[2].Text := UiT('断点 0 · UTF-8 · LCL + FPC',
+        'Breakpoints 0 · UTF-8 · LCL + FPC')
   else
-      StatusBar.Panels[2].Text := Format('断点 %d · UTF-8 · LCL + FPC',
-        [Length(FBreakLines)]);
+      StatusBar.Panels[2].Text := Format(UiT('断点 %d · UTF-8 · LCL + FPC',
+        'Breakpoints %d · UTF-8 · LCL + FPC'), [Length(FBreakLines)]);
 end;
 
 procedure TZScriptCompilerForm.SynEditSpecialLineColors(Sender: TObject;
@@ -3986,6 +4201,25 @@ end;
   主题 / 字体切换事件
   ----------------------------------------------------------------------------- }
 
+procedure TZScriptCompilerForm.ComboLanguageChange(Sender: TObject);
+begin
+  if FLoadingUI or (ComboLanguage.ItemIndex < 0) then
+      Exit;
+  if (ComboLanguage.ItemIndex = 0) = FEnglish then
+      Exit;
+  FEnglish := ComboLanguage.ItemIndex = 0;
+  GEditorEnglish := FEnglish;
+  SaveSettings;
+  ApplyLanguage;
+  RunSyntaxCheck(False);
+  RefreshOutline;
+  RefreshSearch;
+  UpdateRunState;
+  UpdateBreakpointStatus;
+  UpdateWindowTitle;
+  SetStatus(UiT('界面语言已切换为英文', 'UI language switched to English'));
+end;
+
 procedure TZScriptCompilerForm.ComboThemeChange(Sender: TObject);
 var
   dark: Boolean;
@@ -3996,7 +4230,10 @@ begin
   if dark = FDarkTheme then
       Exit;
   ApplyVisualSettings(dark, FFontName, FFontSizePt, True);
-  SetStatus('已切换到' + PaletteThemeName(FPalette) + '主题');
+  if dark then
+      SetStatus(UiT('已切换到深色主题', 'Switched to Dark theme'))
+  else
+      SetStatus(UiT('已切换到浅色主题', 'Switched to Light theme'));
 end;
 
 procedure TZScriptCompilerForm.ComboFontChange(Sender: TObject);
@@ -4009,7 +4246,7 @@ begin
   if SameText(newFont, FFontName) then
       Exit;
   ApplyVisualSettings(FDarkTheme, newFont, FFontSizePt, True);
-  SetStatus('编辑器字体已切换为 ' + FFontName);
+  SetStatus(UiT('编辑器字体已切换为 ', 'Editor font switched to ') + FFontName);
 end;
 
 procedure TZScriptCompilerForm.ComboFontSizeChange(Sender: TObject);
@@ -4023,7 +4260,8 @@ begin
   if newSize = FFontSizePt then
       Exit;
   ApplyVisualSettings(FDarkTheme, FFontName, newSize, True);
-  SetStatus(Format('编辑器字号已切换为 %d pt', [FFontSizePt]));
+  SetStatus(Format(UiT('编辑器字号已切换为 %d pt',
+    'Editor font size switched to %d pt'), [FFontSizePt]));
 end;
 
 procedure TZScriptCompilerForm.BtnSyntaxCheckClick(Sender: TObject);
@@ -4213,7 +4451,7 @@ begin
     if ListSearch.Items.Objects[i] is TScriptSearchEntry then
     begin
       entry := TScriptSearchEntry(ListSearch.Items.Objects[i]);
-      if (entry.Badge = '内置') and SameText(entry.Title, 'Length') then
+      if (entry.Badge = UiT('内置', 'Built-in')) and SameText(entry.Title, 'Length') then
           hasBuiltin := True;
     end;
   FSelfTestReport.Add('search_builtin query=Length found=' +
@@ -4226,7 +4464,7 @@ begin
     if ListSearch.Items.Objects[i] is TScriptSearchEntry then
     begin
       entry := TScriptSearchEntry(ListSearch.Items.Objects[i]);
-      if (entry.Badge = '宿主类') or (Pos('TDemoHost', entry.Title) > 0) then
+      if (entry.Badge = UiT('宿主类', 'Host')) or (Pos('TDemoHost', entry.Title) > 0) then
           hasClass := True;
     end;
   FSelfTestReport.Add('search_host query=TDemoHost found=' +
