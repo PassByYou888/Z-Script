@@ -217,6 +217,18 @@ type
       AColumn: Integer): TZPSSignatureHelp;
     function GetSignatureHelpAtPos(const ASource: string;
       APos: Integer): TZPSSignatureHelp;
+    { Resolve the symbol under the 1-based caret position to its declaration
+      (unit, signature, kind and source line/column). One-shot helper: the
+      caller owns the returned result and must DisposeObject/Free it. }
+    function FindDeclaration(const ASource: string; ALine,
+      AColumn: Integer): TZPSFindDeclarationResult;
+    function FindDeclarationAtPos(const ASource: string;
+      APos: Integer): TZPSFindDeclarationResult;
+    { Search declarations in the script and all resolved units by a
+      case-insensitive keyword; returns unit, kind, signature and position.
+      The caller owns the returned result. }
+    function SearchSymbols(const ASource, AQuery: string;
+      AMaxResults: Integer = 200): TZPSSymbolSearchResult;
   end;
 
 implementation
@@ -1401,6 +1413,45 @@ begin
   a := CreateIntelliSense(ASource);
   try
     Result := a.GetSignatureHelpAtPos(APos);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.FindDeclaration(const ASource: string;
+  ALine, AColumn: Integer): TZPSFindDeclarationResult;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.FindDeclaration(ALine, AColumn);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.FindDeclarationAtPos(const ASource: string;
+  APos: Integer): TZPSFindDeclarationResult;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.FindDeclarationAtPos(APos);
+  finally
+    a.Free;
+  end;
+end;
+
+function TZPascalScriptEngine.SearchSymbols(const ASource, AQuery: string;
+  AMaxResults: Integer): TZPSSymbolSearchResult;
+var
+  a: TZPSIntelliSense;
+begin
+  a := CreateIntelliSense(ASource);
+  try
+    Result := a.SearchSymbols(AQuery, AMaxResults);
   finally
     a.Free;
   end;

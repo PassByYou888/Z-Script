@@ -1464,6 +1464,7 @@ end;
 procedure TPascalParsing.ParsingTypeClass(TypeList: TTypeList; className: TP_String; declStart: Integer; var ParsePos: Integer);
 var
   bPos, ePos: Integer;
+  namePos, declTokenPos: Integer;
   cd: TTypeClassDecl;
   declText, memberName, typName: TP_String;
   kid: TPascal_Keyword;
@@ -1714,6 +1715,7 @@ begin
       bPos := GetWordBeginPos(ePos, ';:');
       ePos := GetWordEndPos(bPos, ';:');
       declText := GetStr(bPos, ePos);
+      declTokenPos := bPos;
       if False then
           WriteLn('DBGMEMBER class=', className.Text, ' pos=', bPos,
             ' end=', ePos, ' decl=[', declText.Text, ']');
@@ -1953,6 +1955,7 @@ begin
           bPos := GetWordBeginPos(ePos, '(;:');
           ePos := GetWordEndPos(bPos, '(;:');
           memberName := GetStr(bPos, ePos);
+          namePos := bPos;
 
           meth := TClassMethod.Create(cd);
           meth.Name := memberName;
@@ -2073,6 +2076,8 @@ begin
                 end;
             end;
 
+          meth.bPos := namePos;
+          meth.ePos := ePos;
           if SkipMethod then
               DisposeObject(meth)
           else
@@ -2083,6 +2088,7 @@ begin
           bPos := GetWordBeginPos(ePos, ':;[');
           ePos := GetWordEndPos(bPos, ':;[');
           memberName := GetStr(bPos, ePos);
+          namePos := bPos;
 
           NextPos := NextCodePos(PascalData.SourceText, ePos);
           if (NextPos <= Length(PascalData.SourceText)) and (PascalData.SourceText[NextPos] = '[') then
@@ -2118,6 +2124,7 @@ begin
 
           prop := TClassMemberProperty.Create(cd);
           prop.Name := memberName;
+          prop.bPos := namePos;
           prop.Visibility := CurrentVisibility;
           prop.IsClassProperty := ClassPropertyPrefix;
           prop.NativeIndexed := propIndexed;
@@ -2161,6 +2168,7 @@ begin
               ePos := bPos + 1
           else
               ePos := Length(PascalData.SourceText) + 1;
+          prop.ePos := ePos;
           cd.Add(prop);
         end
       else
@@ -2179,6 +2187,7 @@ begin
 
               field := TClassMemberField.Create(cd);
               field.Name := declText;
+              field.bPos := declTokenPos;
               field.Visibility := CurrentVisibility;
               field.IsClassVar := ClassVarSection;
               field.TypeDecl := typName;
@@ -2200,6 +2209,7 @@ begin
                       Inc(ePos);
                   Continue;
                 end;
+              field.ePos := ePos;
               cd.Add(field);
             end
           else
@@ -4802,12 +4812,13 @@ end;
 
 procedure TPascalParsing.ParsingProcMethod(MethodList: TMethodList; var ParsePos: Integer);
 var
-  bPos, ePos: Integer;
+  bPos, ePos, namePos: Integer;
   fn: TP_String;
   md: TMethodDecl;
 begin
   ePos := ParsePos;
   bPos := ParsePos;
+  namePos := -1;
 
   md := TMethodDecl.Create(MethodList);
 
@@ -4841,6 +4852,7 @@ begin
         end;
 
       bPos := ePos;
+      namePos := bPos;
 
       md.Name := fn;
 
@@ -4865,6 +4877,8 @@ begin
     begin
       if md.Name <> '' then
         begin
+          md.bPos := namePos;
+          md.ePos := ePos;
           MethodList.AddMethodDecl(md);
           if MethodList.Owner.InImp then
               ParseMethodBodyOf(md, ePos);
@@ -4880,7 +4894,7 @@ end;
 
 procedure TPascalParsing.ParsingFuncMethod(MethodList: TMethodList; var ParsePos: Integer);
 var
-  bPos, ePos: Integer;
+  bPos, ePos, namePos: Integer;
   fn, typName: TP_String;
   md: TMethodDecl;
   rt: TVarDecl;
@@ -4888,6 +4902,7 @@ var
 begin
   ePos := ParsePos;
   bPos := ParsePos;
+  namePos := -1;
 
   md := TMethodDecl.Create(MethodList);
 
@@ -4919,6 +4934,7 @@ begin
           Exit;
         end;
       md.Name := fn;
+      namePos := bPos;
       bPos := ePos;
 
       if SniffingNextChar(bPos, '(', ePos) then
@@ -4986,6 +5002,8 @@ begin
     begin
       if md.Name <> '' then
         begin
+          md.bPos := namePos;
+          md.ePos := ePos;
           MethodList.AddMethodDecl(md);
           if MethodList.Owner.InImp then
               ParseMethodBodyOf(md, ePos);
@@ -5406,6 +5424,31 @@ begin
               if SniffingNextChar(bPos, '.', ePos) then
                   bPos := ePos + 1;
               Break;
+            end
+          else if kid in [kUses, kVar, kConst, kType, kProcedure, kFunction,
+            kConstructor, kDestructor, kClass] then
+            begin
+              { Program-level declarations are part of the implementation
+                section in a program source.  Without this, tolerant parsing
+                of "program Demo; var ...; procedure Run; ... begin ... end."
+                used to skip every declaration and jump straight to the main
+                block, leaving IntelliSense with an empty symbol table. }
+              ParsingPrimary(
+                PascalData.Engine.CodeStruct.Imp.IncludeContainer.IncludeList,
+                PascalData.Engine.CodeStruct.Imp.ConstContainer.ConstList,
+                PascalData.Engine.CodeStruct.Imp.VarContainer.VarList,
+                PascalData.Engine.CodeStruct.Imp.TypeContainer.TypeList,
+                PascalData.Engine.CodeStruct.Imp.MethodContainder.MethodList,
+                bPos);
+              ePos := bPos;
+              if Aborted then
+                begin
+                  if (PascalData.Engine = nil) or
+                    (PascalData.Engine.SyntaxIssues = nil) or
+                    (PascalData.Engine.SyntaxIssues.Count = 0) then
+                      PostError('parsing program declarations error!', bPos);
+                  Exit;
+                end;
             end
           else if (kid = kEnd) or (ePos <= bPos) then
               Break;

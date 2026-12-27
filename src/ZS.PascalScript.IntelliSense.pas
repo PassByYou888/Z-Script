@@ -169,6 +169,93 @@ type
     destructor Destroy; override;
   end;
 
+  { Symbol categories returned by declaration lookup and workspace search. }
+  TZPSSymbolKind = (zskUnknown, zskProcedure, zskFunction, zskMethod,
+    zskConstructor, zskDestructor, zskProperty, zskField, zskVariable,
+    zskParameter, zskLocal, zskConstant, zskType, zskClass, zskRecord,
+    zskEnum, zskUnit);
+
+  { One declaration found at the caret or by a symbol search. All positions use
+    the engine convention: 1-based source offset, line split by #10, #13
+    ignored, 1-based column. Line/Column are 0 when no source span is known
+    (for example host functions or synthetic declarations). }
+  TZPSSymbolInfo = class(TObject)
+  public
+    Name: string;
+    QualifiedName: string;
+    Kind: TZPSSymbolKind;
+    KindName: string;
+    { Unit that declares the symbol; empty when unknown. }
+    UnitName: string;
+    { Owning class/record for members, or empty for global declarations. }
+    DeclaringType: string;
+    { Enclosing routine for local variables/parameters, or empty. }
+    ContainerName: string;
+    Signature: string;
+    TypeName: string;
+    ReturnType: string;
+    Visibility: TClassMemberVisibility;
+    IsLocal: Boolean;
+    IsInherited: Boolean;
+    IsOverload: Boolean;
+    IsClassMember: Boolean;
+    IsStatic: Boolean;
+    Position: Integer;
+    EndPosition: Integer;
+    Line: Integer;
+    Column: Integer;
+    function DisplayText: string;
+  end;
+
+  TZPSSymbolList = class(TObject)
+  private
+    FItems: TList;
+    function GetCount: Integer;
+    function GetItem(AIndex: Integer): TZPSSymbolInfo;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Clear;
+    procedure Add(AItem: TZPSSymbolInfo);
+    function IndexOfQualifiedName(const AName: string): Integer;
+    property Count: Integer read GetCount;
+    property Items[AIndex: Integer]: TZPSSymbolInfo read GetItem; default;
+  end;
+
+  { Result of FindDeclaration/FindDeclarationAtPos. Symbol points to the first
+    candidate and is owned by Symbols; callers must not free Symbol directly. }
+  TZPSFindDeclarationResult = class(TObject)
+  public
+    Found: Boolean;
+    Identifier: string;
+    QualifiedName: string;
+    CaretLine: Integer;
+    CaretColumn: Integer;
+    CaretOffset: Integer;
+    ReceiverExpr: string;
+    ReceiverType: string;
+    Symbol: TZPSSymbolInfo;
+    { All matching declarations (usually one; overloads and ambiguous matches
+      may produce several). The first item is the same object as Symbol. }
+    Symbols: TZPSSymbolList;
+    Diagnostic: string;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+  { Result of SearchSymbols. TotalMatches counts unique matches before the
+    AMaxResults cutoff; Truncated is True when at least one match was omitted. }
+  TZPSSymbolSearchResult = class(TObject)
+  public
+    Query: string;
+    TotalMatches: Integer;
+    Truncated: Boolean;
+    Symbols: TZPSSymbolList;
+    Diagnostic: string;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
   { Internal lexical types exposed because the analyzer's private helpers use
     them. Host applications normally do not need them. }
   TZPSITokenKind = (tikIdent, tikNumber, tikString, tikSymbol);
@@ -201,9 +288,22 @@ type
     OwnerRecord: TTypeRecordDecl;
   end;
 
+  { Internal per-unit source/token context used by declaration lookup and
+    symbol search. Exposed in the interface only because the analyzer's
+    methods declare it; host applications should ignore it. }
+  TZPSIUnitEntry = class(TObject)
+  public
+    Parser: TParsingEngine;
+    UnitName: string;
+    Source: string;
+    Tokens: TZPSITokenArray;
+    IsMain: Boolean;
+  end;
+
   { Standalone analyzer over a source buffer. Create once per buffer version,
     set OnGetFile / HostFunctions before the first query, then call
-    GetMemberCompletion* / GetSignatureHelp*. The source can be incomplete. }
+    GetMemberCompletion* / GetSignatureHelp* / FindDeclaration* /
+    SearchSymbols. The source can be incomplete. }
   TZPSIntelliSense = class(TObject)
   private
     FSource: string;
@@ -213,6 +313,9 @@ type
     FHostFunctions: TCore_ObjectList;
     FParser: TParsingEngine;
     FTokens: TZPSITokenArray;
+    FActiveTokens: TZPSITokenArray;
+    FUnits: TList;
+    FSearchLimit: Integer;
     FParseOK: Boolean;
     FAnalyzed: Boolean;
     FScope: TZPSIScope;
@@ -220,6 +323,53 @@ type
       parsing intentionally skips record bodies, so IntelliSense fills record
       fields/methods itself on first use. }
     FRecordCache: TList;
+    procedure BuildUnitIndex;
+    function CurrentUnitEntry: TZPSIUnitEntry;
+    function FindUnitOfType(AType: TTypeDecl): TZPSIUnitEntry;
+    function FindUnitByName(const AName: string): TZPSIUnitEntry;
+    procedure EnsureRecordMembersForEntry(ARec: TTypeRecordDecl;
+      AEntry: TZPSIUnitEntry);
+    function FindMethodInEntry(AEntry: TZPSIUnitEntry; const AName: string;
+      out AMethod: TMethodDecl): Boolean;
+    function FindTypeInEntry(AEntry: TZPSIUnitEntry; const AName: string;
+      out AType: TTypeDecl): Boolean;
+    function FindVarInEntry(AEntry: TZPSIUnitEntry; const AName: string;
+      out AVar: TVarDecl): Boolean;
+    function FindConstInEntry(AEntry: TZPSIUnitEntry; const AName: string;
+      out AConst: TConstDecl): Boolean;
+    function NewSymbol(const AName: string): TZPSSymbolInfo;
+    procedure FillSymbolPos(ASymbol: TZPSSymbolInfo; AEntry: TZPSIUnitEntry;
+      APos, AEndPos: Integer);
+    function SymbolFromType(AEntry: TZPSIUnitEntry;
+      AType: TTypeDecl): TZPSSymbolInfo;
+    function SymbolFromMethod(AEntry: TZPSIUnitEntry;
+      AM: TMethodDecl): TZPSSymbolInfo;
+    function SymbolFromVar(AEntry: TZPSIUnitEntry; AVar: TVarDecl;
+      AKind: TZPSSymbolKind; const AContainer: string): TZPSSymbolInfo;
+    function SymbolFromConst(AEntry: TZPSIUnitEntry;
+      AConst: TConstDecl): TZPSSymbolInfo;
+    function SymbolFromClassMember(AEntry: TZPSIUnitEntry;
+      AOwner: TTypeClassDecl; AMember: TClassMember): TZPSSymbolInfo;
+    function SymbolFromRecordField(AEntry: TZPSIUnitEntry;
+      ARec: TTypeRecordDecl; AVar: TVarDecl): TZPSSymbolInfo;
+    function SymbolFromRecordMethod(AEntry: TZPSIUnitEntry;
+      ARec: TTypeRecordDecl; AM: TClassMethod): TZPSSymbolInfo;
+    function SymbolFromHostFunction(AInfo: TZPSHostMethodInfo): TZPSSymbolInfo;
+    procedure AddClassMemberCandidates(AClass: TTypeClassDecl;
+      const AName: string; AStaticContext: Boolean;
+      ASymbols: TZPSSymbolList);
+    procedure AddSymbolForEntry(ASymbol: TZPSSymbolInfo;
+      ASymbols: TZPSSymbolList);
+    function ResolveSymbolInEntry(AEntry: TZPSIUnitEntry; const AName: string;
+      ASymbols: TZPSSymbolList): Boolean;
+    procedure ResolveSimpleIdentifier(const AName: string;
+      const AScope: TZPSIScope; ASymbols: TZPSSymbolList);
+    procedure ResolveMemberAtType(AType: TTypeDecl; AIsTypeRef: Boolean;
+      const AName: string; ASymbols: TZPSSymbolList);
+    procedure AddMatchingSearchSymbol(ASymbol: TZPSSymbolInfo;
+      ASearchResult: TZPSSymbolSearchResult; ASeen: TStringList);
+    procedure CollectSearchSymbolsForUnit(AEntry: TZPSIUnitEntry;
+      ASearchResult: TZPSSymbolSearchResult; ASeen: TStringList);
     procedure EnsureRecordMembersParsed(ARec: TTypeRecordDecl);
     function NormalizeAlias(AType: TTypeDecl): TTypeDecl;
     function ResolveTypeRaw(const AName: string): TTypeDecl;
@@ -287,6 +437,18 @@ type
     function GetMemberCompletionAtPos(APos: Integer): TZPSMemberCompletion;
     function GetSignatureHelp(ALine, AColumn: Integer): TZPSSignatureHelp;
     function GetSignatureHelpAtPos(APos: Integer): TZPSSignatureHelp;
+    { Resolve the identifier at a 1-based line/column (or offset) to its
+      declaration: unit, prototype/signature and source position. Supports
+      local/global symbols, Class.Member / Obj.Member (inherited included),
+      record fields/methods, Self, Result and Unit.Symbol references. }
+    function FindDeclaration(ALine, AColumn: Integer): TZPSFindDeclarationResult;
+    function FindDeclarationAtPos(APos: Integer): TZPSFindDeclarationResult;
+    { Case-insensitive substring search over declarations in the current
+      script and every resolved unit: global routines, variables, constants,
+      types, classes/records and all of their members. AMaxResults <= 0 uses
+      the default limit (200). }
+    function SearchSymbols(const AQuery: string;
+      AMaxResults: Integer = 200): TZPSSymbolSearchResult;
   end;
 
 { Engine-convention position helpers (same counting rules as parser
@@ -807,6 +969,117 @@ end;
 destructor TZPSSignatureHelp.Destroy;
 begin
   Signatures.Free;
+  inherited Destroy;
+end;
+
+function SymbolKindName(AKind: TZPSSymbolKind): string;
+begin
+  case AKind of
+    zskProcedure: Result := 'procedure';
+    zskFunction: Result := 'function';
+    zskMethod: Result := 'method';
+    zskConstructor: Result := 'constructor';
+    zskDestructor: Result := 'destructor';
+    zskProperty: Result := 'property';
+    zskField: Result := 'field';
+    zskVariable: Result := 'variable';
+    zskParameter: Result := 'parameter';
+    zskLocal: Result := 'local';
+    zskConstant: Result := 'constant';
+    zskType: Result := 'type';
+    zskClass: Result := 'class';
+    zskRecord: Result := 'record';
+    zskEnum: Result := 'enum';
+    zskUnit: Result := 'unit';
+  else
+    Result := 'unknown';
+  end;
+end;
+
+function TZPSSymbolInfo.DisplayText: string;
+begin
+  if Trim(Signature) <> '' then
+    Result := Signature
+  else if QualifiedName <> '' then
+    Result := QualifiedName
+  else
+    Result := Name;
+end;
+
+constructor TZPSSymbolList.Create;
+begin
+  inherited Create;
+  FItems := TList.Create;
+end;
+
+destructor TZPSSymbolList.Destroy;
+begin
+  Clear;
+  FItems.Free;
+  inherited Destroy;
+end;
+
+function TZPSSymbolList.GetCount: Integer;
+begin
+  Result := FItems.Count;
+end;
+
+function TZPSSymbolList.GetItem(AIndex: Integer): TZPSSymbolInfo;
+begin
+  Result := TZPSSymbolInfo(FItems[AIndex]);
+end;
+
+procedure TZPSSymbolList.Clear;
+var
+  i: Integer;
+begin
+  for i := 0 to FItems.Count - 1 do
+    TObject(FItems[i]).Free;
+  FItems.Clear;
+end;
+
+procedure TZPSSymbolList.Add(AItem: TZPSSymbolInfo);
+begin
+  if AItem <> nil then
+    FItems.Add(AItem);
+end;
+
+function TZPSSymbolList.IndexOfQualifiedName(const AName: string): Integer;
+var
+  i: Integer;
+begin
+  Result := -1;
+  for i := 0 to FItems.Count - 1 do
+    if SameText(Items[i].QualifiedName, AName) then
+    begin
+      Result := i;
+      Exit;
+    end;
+end;
+
+constructor TZPSFindDeclarationResult.Create;
+begin
+  inherited Create;
+  Symbols := TZPSSymbolList.Create;
+  Symbol := nil;
+end;
+
+destructor TZPSFindDeclarationResult.Destroy;
+begin
+  Symbols.Free;
+  Symbol := nil;
+  inherited Destroy;
+end;
+
+constructor TZPSSymbolSearchResult.Create;
+begin
+  inherited Create;
+  Symbols := TZPSSymbolList.Create;
+end;
+
+destructor TZPSSymbolSearchResult.Destroy;
+begin
+  Symbols.Free;
   inherited Destroy;
 end;
 
@@ -1337,13 +1610,24 @@ begin
   FParseOK := False;
   FAnalyzed := False;
   FRecordCache := TList.Create;
+  FUnits := TList.Create;
+  SetLength(FActiveTokens, 0);
 end;
 
 destructor TZPSIntelliSense.Destroy;
+var
+  i: Integer;
 begin
   if FRecordCache <> nil then
     FRecordCache.Free;
   FRecordCache := nil;
+  if FUnits <> nil then
+  begin
+    for i := 0 to FUnits.Count - 1 do
+      TObject(FUnits[i]).Free;
+    FUnits.Free;
+  end;
+  FUnits := nil;
   if FParser <> nil then
     DisposeObject(FParser);
   FParser := nil;
@@ -1375,6 +1659,8 @@ begin
   src.Text := FSource;
   FParseOK := FParser.Parsing(src);
   FTokens := TokenizeSource(FSource);
+  FActiveTokens := FTokens;
+  BuildUnitIndex;
   FAnalyzed := True;
 end;
 
@@ -1740,23 +2026,23 @@ begin
 
   firstIdx := -1;
   lastIdx := -1;
-  for i := 0 to High(FTokens) do
+  for i := 0 to High(FActiveTokens) do
   begin
-    if (firstIdx < 0) and (FTokens[i].StartPos >= ARec.bPos) then
+    if (firstIdx < 0) and (FActiveTokens[i].StartPos >= ARec.bPos) then
       firstIdx := i;
-    if FTokens[i].StartPos > ARec.ePos then
+    if FActiveTokens[i].StartPos > ARec.ePos then
     begin
       lastIdx := i - 1;
       Break;
     end;
   end;
-  if lastIdx < 0 then lastIdx := High(FTokens);
+  if lastIdx < 0 then lastIdx := High(FActiveTokens);
   if (firstIdx < 0) or (firstIdx > lastIdx) then Exit;
 
   { Locate the 'record' keyword inside the declaration span. }
   i := firstIdx;
-  while (i <= lastIdx) and not ((FTokens[i].Kind = tikIdent) and
-    SameText(FTokens[i].Text, 'record')) do
+  while (i <= lastIdx) and not ((FActiveTokens[i].Kind = tikIdent) and
+    SameText(FActiveTokens[i].Text, 'record')) do
     Inc(i);
   if i >= lastIdx then Exit;
   Inc(i);
@@ -1767,7 +2053,7 @@ begin
     classFlag := False;
     while i <= lastIdx do
     begin
-      tk := FTokens[i];
+      tk := FActiveTokens[i];
       if tk.Kind = tikSymbol then
       begin
         Inc(i);
@@ -1789,10 +2075,10 @@ begin
 
       if SameText(tk.Text, 'class') then
       begin
-        if (i < lastIdx) and (FTokens[i + 1].Kind = tikIdent) and
-          (SameText(FTokens[i + 1].Text, 'procedure') or
-           SameText(FTokens[i + 1].Text, 'function') or
-           SameText(FTokens[i + 1].Text, 'operator')) then
+        if (i < lastIdx) and (FActiveTokens[i + 1].Kind = tikIdent) and
+          (SameText(FActiveTokens[i + 1].Text, 'procedure') or
+           SameText(FActiveTokens[i + 1].Text, 'function') or
+           SameText(FActiveTokens[i + 1].Text, 'operator')) then
         begin
           classFlag := True;
           Inc(i);
@@ -1808,15 +2094,15 @@ begin
         isFunction := SameText(tk.Text, 'function');
         aPos := tk.StartPos;
         Inc(i);
-        if (i > lastIdx) or (FTokens[i].Kind <> tikIdent) then
+        if (i > lastIdx) or (FActiveTokens[i].Kind <> tikIdent) then
         begin
           classFlag := False;
           Continue;
         end;
         cm := TClassMethod.Create(nil);
-        cm.Name := ToPS(FTokens[i].Text);
-        cm.bPos := FTokens[i].StartPos;
-        cm.ePos := FTokens[i].EndPos;
+        cm.Name := ToPS(FActiveTokens[i].Text);
+        cm.bPos := FActiveTokens[i].StartPos;
+        cm.ePos := FActiveTokens[i].EndPos;
         if classFlag then Include(cm.ClassMethodTypes, cmtClass);
         if SameText(tk.Text, 'constructor') then
           Include(cm.ClassMethodTypes, cmdConstructor)
@@ -1826,49 +2112,49 @@ begin
         Inc(i);
 
         { Parameter list }
-        if (i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-          (FTokens[i].Text = '(') then
+        if (i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+          (FActiveTokens[i].Text = '(') then
         begin
           depth := 1;
           j := i + 1;
           while (j <= lastIdx) and (depth > 0) do
           begin
-            if FTokens[j].Kind = tikSymbol then
+            if FActiveTokens[j].Kind = tikSymbol then
             begin
-              if FTokens[j].Text = '(' then Inc(depth)
-              else if FTokens[j].Text = ')' then Dec(depth);
+              if FActiveTokens[j].Text = '(' then Inc(depth)
+              else if FActiveTokens[j].Text = ')' then Dec(depth);
             end;
             if depth > 0 then Inc(j);
           end;
-          ParseRecordParamTokens(FTokens, i + 1, j - 1, cm.ParamList.VarList);
+          ParseRecordParamTokens(FActiveTokens, i + 1, j - 1, cm.ParamList.VarList);
           i := j + 1;
         end;
 
         { Return type }
-        if (i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-          (FTokens[i].Text = ':') then
+        if (i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+          (FActiveTokens[i].Text = ':') then
         begin
           Inc(i);
           typeStart := i;
           depth := 0;
           while i <= lastIdx do
           begin
-            if FTokens[i].Kind = tikSymbol then
+            if FActiveTokens[i].Kind = tikSymbol then
             begin
-              if (FTokens[i].Text = '<') or (FTokens[i].Text = '[') or
-                (FTokens[i].Text = '(') then
+              if (FActiveTokens[i].Text = '<') or (FActiveTokens[i].Text = '[') or
+                (FActiveTokens[i].Text = '(') then
                 Inc(depth)
-              else if (FTokens[i].Text = '>') or (FTokens[i].Text = ']') or
-                (FTokens[i].Text = ')') then
+              else if (FActiveTokens[i].Text = '>') or (FActiveTokens[i].Text = ']') or
+                (FActiveTokens[i].Text = ')') then
               begin
                 if depth > 0 then Dec(depth);
               end
-              else if (depth = 0) and (FTokens[i].Text = ';') then
+              else if (depth = 0) and (FActiveTokens[i].Text = ';') then
                 Break;
             end;
             Inc(i);
           end;
-          typeText := JoinRecordTokens(FTokens, typeStart, i - 1);
+          typeText := JoinRecordTokens(FActiveTokens, typeStart, i - 1);
           if isFunction and (typeText <> '') then
           begin
             v := TVarDecl.Create(nil);
@@ -1881,26 +2167,26 @@ begin
         end;
 
         { Trailing directives ("static;", "overload;", ...) }
-        while (i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-          (FTokens[i].Text = ';') do
+        while (i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+          (FActiveTokens[i].Text = ';') do
         begin
           Inc(i);
-          if (i <= lastIdx) and (FTokens[i].Kind = tikIdent) and
-            IsRecordDirectiveWord(FTokens[i].Text) then
+          if (i <= lastIdx) and (FActiveTokens[i].Kind = tikIdent) and
+            IsRecordDirectiveWord(FActiveTokens[i].Text) then
           begin
-            if SameText(FTokens[i].Text, 'static') then
+            if SameText(FActiveTokens[i].Text, 'static') then
               Include(cm.ClassMethodTypes, cmtStatic)
-            else if SameText(FTokens[i].Text, 'overload') then
+            else if SameText(FActiveTokens[i].Text, 'overload') then
               Include(cm.ClassMethodTypes, cmtOverload)
-            else if SameText(FTokens[i].Text, 'virtual') then
+            else if SameText(FActiveTokens[i].Text, 'virtual') then
               Include(cm.ClassMethodTypes, cmtVirtual)
-            else if SameText(FTokens[i].Text, 'override') then
+            else if SameText(FActiveTokens[i].Text, 'override') then
               Include(cm.ClassMethodTypes, cmtOverride)
-            else if SameText(FTokens[i].Text, 'abstract') then
+            else if SameText(FActiveTokens[i].Text, 'abstract') then
               Include(cm.ClassMethodTypes, cmtAbstract);
             Inc(i);
-            if not ((i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-              (FTokens[i].Text = ';')) then
+            if not ((i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+              (FActiveTokens[i].Text = ';')) then
               Break;
           end
           else
@@ -1914,27 +2200,27 @@ begin
       if SameText(tk.Text, 'property') then
       begin
         Inc(i);
-        if (i > lastIdx) or (FTokens[i].Kind <> tikIdent) then Continue;
-        aPos := FTokens[i].StartPos;
+        if (i > lastIdx) or (FActiveTokens[i].Kind <> tikIdent) then Continue;
+        aPos := FActiveTokens[i].StartPos;
         names.Clear;
-        names.Add(FTokens[i].Text);
+        names.Add(FActiveTokens[i].Text);
         Inc(i);
         depth := 0;
         while (i <= lastIdx) do
         begin
-          if FTokens[i].Kind = tikSymbol then
+          if FActiveTokens[i].Kind = tikSymbol then
           begin
-            if FTokens[i].Text = '[' then Inc(depth)
-            else if FTokens[i].Text = ']' then
+            if FActiveTokens[i].Text = '[' then Inc(depth)
+            else if FActiveTokens[i].Text = ']' then
             begin
               if depth > 0 then Dec(depth);
             end
-            else if (depth = 0) and (FTokens[i].Text = ':') then
+            else if (depth = 0) and (FActiveTokens[i].Text = ':') then
             begin
               Inc(i);
               Break;
             end
-            else if (depth = 0) and (FTokens[i].Text = ';') then
+            else if (depth = 0) and (FActiveTokens[i].Text = ';') then
               Break;
           end;
           Inc(i);
@@ -1943,25 +2229,25 @@ begin
         depth := 0;
         while i <= lastIdx do
         begin
-          if FTokens[i].Kind = tikSymbol then
+          if FActiveTokens[i].Kind = tikSymbol then
           begin
-            if (FTokens[i].Text = '(') or (FTokens[i].Text = '[') then Inc(depth)
-            else if (FTokens[i].Text = ')') or (FTokens[i].Text = ']') then
+            if (FActiveTokens[i].Text = '(') or (FActiveTokens[i].Text = '[') then Inc(depth)
+            else if (FActiveTokens[i].Text = ')') or (FActiveTokens[i].Text = ']') then
             begin
               if depth > 0 then Dec(depth);
             end
-            else if (depth = 0) and (FTokens[i].Text = ';') then Break;
+            else if (depth = 0) and (FActiveTokens[i].Text = ';') then Break;
           end;
           Inc(i);
         end;
-        typeText := JoinRecordTokens(FTokens, typeStart, i - 1);
+        typeText := JoinRecordTokens(FActiveTokens, typeStart, i - 1);
         v := TVarDecl.Create(ARec.VarList.VarList);
         v.Name := ToPS(names[0]);
         v.TypeDecl := ToPS(typeText);
         v.bPos := aPos;
         v.ePos := aPos;
         ARec.VarList.VarList.AddVarDecl(v);
-        if (i <= lastIdx) and (FTokens[i].Text = ';') then Inc(i);
+        if (i <= lastIdx) and (FActiveTokens[i].Text = ';') then Inc(i);
         Continue;
       end;
 
@@ -1977,11 +2263,11 @@ begin
       j := i;
       while j <= lastIdx do
       begin
-        if FTokens[j].Kind <> tikIdent then Break;
-        names.Add(FTokens[j].Text);
+        if FActiveTokens[j].Kind <> tikIdent then Break;
+        names.Add(FActiveTokens[j].Text);
         Inc(j);
-        if (j <= lastIdx) and (FTokens[j].Kind = tikSymbol) and
-          (FTokens[j].Text = ',') then
+        if (j <= lastIdx) and (FActiveTokens[j].Kind = tikSymbol) and
+          (FActiveTokens[j].Text = ',') then
         begin
           Inc(j);
           Continue;
@@ -1989,15 +2275,15 @@ begin
         Break;
       end;
       if (names.Count = 0) or (j > lastIdx) or
-        not ((FTokens[j].Kind = tikSymbol) and (FTokens[j].Text = ':')) then
+        not ((FActiveTokens[j].Kind = tikSymbol) and (FActiveTokens[j].Text = ':')) then
       begin
         { Unrecognized token: skip to the next statement boundary. }
-        while (i <= lastIdx) and not ((FTokens[i].Kind = tikIdent) and
-          SameText(FTokens[i].Text, 'end')) and
-          not ((FTokens[i].Kind = tikSymbol) and (FTokens[i].Text = ';')) do
+        while (i <= lastIdx) and not ((FActiveTokens[i].Kind = tikIdent) and
+          SameText(FActiveTokens[i].Text, 'end')) and
+          not ((FActiveTokens[i].Kind = tikSymbol) and (FActiveTokens[i].Text = ';')) do
           Inc(i);
-        if (i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-          (FTokens[i].Text = ';') then Inc(i);
+        if (i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+          (FActiveTokens[i].Text = ';') then Inc(i);
         Continue;
       end;
       Inc(j);
@@ -2006,31 +2292,31 @@ begin
       nestedRec := 0;
       while j <= lastIdx do
       begin
-        if FTokens[j].Kind = tikIdent then
+        if FActiveTokens[j].Kind = tikIdent then
         begin
-          if SameText(FTokens[j].Text, 'record') then
+          if SameText(FActiveTokens[j].Text, 'record') then
             Inc(nestedRec)
-          else if SameText(FTokens[j].Text, 'end') then
+          else if SameText(FActiveTokens[j].Text, 'end') then
           begin
             if nestedRec > 0 then Dec(nestedRec)
             else Break;
           end;
         end
-        else if FTokens[j].Kind = tikSymbol then
+        else if FActiveTokens[j].Kind = tikSymbol then
         begin
-          if (FTokens[j].Text = '(') or (FTokens[j].Text = '[') then Inc(depth)
-          else if (FTokens[j].Text = ')') or (FTokens[j].Text = ']') then
+          if (FActiveTokens[j].Text = '(') or (FActiveTokens[j].Text = '[') then Inc(depth)
+          else if (FActiveTokens[j].Text = ')') or (FActiveTokens[j].Text = ']') then
           begin
             if depth > 0 then Dec(depth);
           end
           else if (depth = 0) and (nestedRec = 0) and
-            (FTokens[j].Text = ';') then
+            (FActiveTokens[j].Text = ';') then
             Break;
         end;
         Inc(j);
       end;
       typeEnd := j - 1;
-      typeText := JoinRecordTokens(FTokens, typeStart, typeEnd);
+      typeText := JoinRecordTokens(FActiveTokens, typeStart, typeEnd);
       for k := 0 to names.Count - 1 do
       begin
         v := TVarDecl.Create(ARec.VarList.VarList);
@@ -2041,8 +2327,8 @@ begin
         ARec.VarList.VarList.AddVarDecl(v);
       end;
       i := j;
-      if (i <= lastIdx) and (FTokens[i].Kind = tikSymbol) and
-        (FTokens[i].Text = ';') then Inc(i);
+      if (i <= lastIdx) and (FActiveTokens[i].Kind = tikSymbol) and
+        (FActiveTokens[i].Text = ';') then Inc(i);
     end;
   finally
     names.Free;
@@ -2314,8 +2600,12 @@ begin
     if tk.Kind <> tikIdent then Continue;
     kw := tk.Text;
 
-    if SameText(kw, 'interface') and (blockDepth = 0) and (parenDepth = 0) then
+    if SameText(kw, 'interface') and
+      (blockDepth = 0) and (parenDepth = 0) then
       inImpl := False
+    else if SameText(kw, 'program') and
+      (blockDepth = 0) and (parenDepth = 0) then
+      inImpl := True
     else if SameText(kw, 'implementation') and (blockDepth = 0) and (parenDepth = 0) then
       inImpl := True
     else if SameText(kw, 'begin') then
@@ -3356,6 +3646,1098 @@ begin
       Result.ActiveSignature := i;
       Break;
     end;
+end;
+
+{ ---------------------------------------------------------------------------
+  Declaration lookup and workspace symbol search
+  --------------------------------------------------------------------------- }
+
+function SymbolMatchesQuery(ASymbol: TZPSSymbolInfo;
+  const AQuery: string): Boolean;
+var
+  q, hay: string;
+begin
+  Result := False;
+  if (ASymbol = nil) or (AQuery = '') then Exit;
+  q := LowerCase(Trim(AQuery));
+  hay := LowerCase(ASymbol.Name);
+  if Pos(q, hay) > 0 then Exit(True);
+  hay := LowerCase(ASymbol.QualifiedName);
+  if Pos(q, hay) > 0 then Exit(True);
+  if ASymbol.UnitName <> '' then
+  begin
+    hay := LowerCase(ASymbol.UnitName + '.' + ASymbol.QualifiedName);
+    if Pos(q, hay) > 0 then Exit(True);
+  end;
+end;
+
+procedure TZPSIntelliSense.BuildUnitIndex;
+
+  function HasParser(AParser: TParsingEngine): Boolean;
+  var
+    k: Integer;
+  begin
+    Result := False;
+    if (AParser = nil) or (FUnits = nil) then Exit;
+    for k := 0 to FUnits.Count - 1 do
+      if TZPSIUnitEntry(FUnits[k]).Parser = AParser then
+      begin
+        Result := True;
+        Exit;
+      end;
+  end;
+
+  procedure AddParser(AParser: TParsingEngine; AIsMain: Boolean);
+  var
+    e: TZPSIUnitEntry;
+  begin
+    if AParser = nil then Exit;
+    if HasParser(AParser) then Exit;
+    e := TZPSIUnitEntry.Create;
+    e.Parser := AParser;
+    e.IsMain := AIsMain;
+    if AIsMain then
+    begin
+      e.Source := FSource;
+      e.Tokens := FTokens;
+    end
+    else
+    begin
+      e.Source := AParser.SourceText.Text;
+      e.Tokens := TokenizeSource(e.Source);
+    end;
+    if (AParser.CodeStruct <> nil) and
+      (Trim(AParser.CodeStruct.Name.Text) <> '') then
+      e.UnitName := AParser.CodeStruct.Name.Text
+    else if AIsMain then
+      e.UnitName := 'Script'
+    else
+      e.UnitName := 'Unit';
+    FUnits.Add(e);
+  end;
+
+var
+  i: Integer;
+  u: TParsingEngine;
+begin
+  if FUnits = nil then
+    FUnits := TList.Create;
+  for i := FUnits.Count - 1 downto 0 do
+    TObject(FUnits[i]).Free;
+  FUnits.Clear;
+  AddParser(FParser, True);
+  if (FParser <> nil) and (FParser.LoadedUnits <> nil) then
+    for i := 0 to FParser.LoadedUnits.Count - 1 do
+      if FParser.LoadedUnits[i] is TParsingEngine then
+      begin
+        u := TParsingEngine(FParser.LoadedUnits[i]);
+        AddParser(u, False);
+      end;
+  if (FParser <> nil) and (FParser.SysUnitRef <> nil) then
+    AddParser(FParser.SysUnitRef, False);
+end;
+
+function TZPSIntelliSense.CurrentUnitEntry: TZPSIUnitEntry;
+begin
+  if (FUnits <> nil) and (FUnits.Count > 0) then
+    Result := TZPSIUnitEntry(FUnits[0])
+  else
+    Result := nil;
+end;
+
+function TZPSIntelliSense.FindUnitOfType(AType: TTypeDecl): TZPSIUnitEntry;
+var
+  i: Integer;
+  e: TZPSIUnitEntry;
+  cs: TCodeStruct;
+begin
+  Result := nil;
+  if (AType = nil) or (FUnits = nil) then Exit;
+  for i := 0 to FUnits.Count - 1 do
+  begin
+    e := TZPSIUnitEntry(FUnits[i]);
+    if (e.Parser = nil) or (e.Parser.CodeStruct = nil) then Continue;
+    cs := e.Parser.CodeStruct;
+    if (cs.Header <> nil) and
+      (cs.Header.TypeContainer.TypeList.GetDecl(AType.Name) = AType) then
+    begin
+      Result := e;
+      Exit;
+    end;
+    if (cs.Imp <> nil) and
+      (cs.Imp.TypeContainer.TypeList.GetDecl(AType.Name) = AType) then
+    begin
+      Result := e;
+      Exit;
+    end;
+  end;
+  if (AType is TTypeClassDecl) and TTypeClassDecl(AType).IsHostClass then
+    Result := FindUnitByName('System');
+end;
+
+function TZPSIntelliSense.FindUnitByName(
+  const AName: string): TZPSIUnitEntry;
+var
+  i: Integer;
+begin
+  Result := nil;
+  if (FUnits = nil) or (Trim(AName) = '') then Exit;
+  for i := 0 to FUnits.Count - 1 do
+    if SameText(TZPSIUnitEntry(FUnits[i]).UnitName, AName) then
+    begin
+      Result := TZPSIUnitEntry(FUnits[i]);
+      Exit;
+    end;
+end;
+
+procedure TZPSIntelliSense.EnsureRecordMembersForEntry(ARec: TTypeRecordDecl;
+  AEntry: TZPSIUnitEntry);
+var
+  saved: TZPSITokenArray;
+begin
+  if (ARec = nil) or (AEntry = nil) then Exit;
+  saved := FActiveTokens;
+  try
+    FActiveTokens := AEntry.Tokens;
+    EnsureRecordMembersParsed(ARec);
+  finally
+    FActiveTokens := saved;
+  end;
+end;
+
+function TZPSIntelliSense.FindMethodInEntry(AEntry: TZPSIUnitEntry;
+  const AName: string; out AMethod: TMethodDecl): Boolean;
+var
+  cs: TCodeStruct;
+begin
+  AMethod := nil;
+  Result := False;
+  if (AEntry = nil) or (AEntry.Parser = nil) then Exit;
+  cs := AEntry.Parser.CodeStruct;
+  if cs = nil then Exit;
+  if cs.Imp <> nil then
+    AMethod := cs.Imp.MethodContainder.MethodList.GetDecl(ToPS(AName));
+  if (AMethod = nil) and (cs.Header <> nil) then
+    AMethod := cs.Header.MethodContainder.MethodList.GetDecl(ToPS(AName));
+  Result := AMethod <> nil;
+end;
+
+function TZPSIntelliSense.FindTypeInEntry(AEntry: TZPSIUnitEntry;
+  const AName: string; out AType: TTypeDecl): Boolean;
+var
+  cs: TCodeStruct;
+begin
+  AType := nil;
+  Result := False;
+  if (AEntry = nil) or (AEntry.Parser = nil) then Exit;
+  cs := AEntry.Parser.CodeStruct;
+  if cs = nil then Exit;
+  if cs.Header <> nil then
+    AType := cs.Header.TypeContainer.TypeList.GetDecl(ToPS(AName));
+  if (AType = nil) and (cs.Imp <> nil) then
+    AType := cs.Imp.TypeContainer.TypeList.GetDecl(ToPS(AName));
+  Result := AType <> nil;
+end;
+
+function TZPSIntelliSense.FindVarInEntry(AEntry: TZPSIUnitEntry;
+  const AName: string; out AVar: TVarDecl): Boolean;
+var
+  cs: TCodeStruct;
+begin
+  AVar := nil;
+  Result := False;
+  if (AEntry = nil) or (AEntry.Parser = nil) then Exit;
+  cs := AEntry.Parser.CodeStruct;
+  if cs = nil then Exit;
+  if cs.Imp <> nil then
+    AVar := cs.Imp.VarContainer.VarList.Decl[ToPS(AName)];
+  if (AVar = nil) and (cs.Header <> nil) then
+    AVar := cs.Header.VarContainer.VarList.Decl[ToPS(AName)];
+  Result := AVar <> nil;
+end;
+
+function TZPSIntelliSense.FindConstInEntry(AEntry: TZPSIUnitEntry;
+  const AName: string; out AConst: TConstDecl): Boolean;
+var
+  cs: TCodeStruct;
+begin
+  AConst := nil;
+  Result := False;
+  if (AEntry = nil) or (AEntry.Parser = nil) then Exit;
+  cs := AEntry.Parser.CodeStruct;
+  if cs = nil then Exit;
+  if cs.Header <> nil then
+    AConst := cs.Header.ConstContainer.ConstList.GetDecl(ToPS(AName));
+  if (AConst = nil) and (cs.Imp <> nil) then
+    AConst := cs.Imp.ConstContainer.ConstList.GetDecl(ToPS(AName));
+  Result := AConst <> nil;
+end;
+
+function TZPSIntelliSense.NewSymbol(const AName: string): TZPSSymbolInfo;
+begin
+  Result := TZPSSymbolInfo.Create;
+  Result.Name := AName;
+  Result.QualifiedName := AName;
+  Result.Kind := zskUnknown;
+  Result.KindName := 'unknown';
+  Result.Visibility := cmvPublic;
+end;
+
+procedure TZPSIntelliSense.FillSymbolPos(ASymbol: TZPSSymbolInfo;
+  AEntry: TZPSIUnitEntry; APos, AEndPos: Integer);
+var
+  l, c: Integer;
+begin
+  if ASymbol = nil then Exit;
+  ASymbol.Position := APos;
+  ASymbol.EndPosition := AEndPos;
+  ASymbol.Line := 0;
+  ASymbol.Column := 0;
+  if (APos > 0) and (AEntry <> nil) and (AEntry.Source <> '') then
+  begin
+    ZPSIntelliSense_PosToLineCol(AEntry.Source, APos, l, c);
+    ASymbol.Line := l;
+    ASymbol.Column := c;
+  end;
+end;
+
+function TZPSIntelliSense.SymbolFromType(AEntry: TZPSIUnitEntry;
+  AType: TTypeDecl): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if AType = nil then Exit;
+  Result := NewSymbol(AType.Name.Text);
+  Result.UnitName := '';
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.QualifiedName := AType.Name.Text;
+  Result.DeclaringType := '';
+  Result.TypeName := AType.Name.Text;
+  if AType is TTypeClassDecl then
+  begin
+    Result.Kind := zskClass;
+    Result.Signature := 'type ' + AType.Name.Text + ' = class';
+    if Trim(TTypeClassDecl(AType).InheritedName) <> '' then
+      Result.Signature := Result.Signature + '(' +
+        Trim(TTypeClassDecl(AType).InheritedName) + ')';
+  end
+  else if AType is TTypeRecordDecl then
+  begin
+    Result.Kind := zskRecord;
+    Result.Signature := 'type ' + AType.Name.Text + ' = record';
+  end
+  else if AType is TTypeEnumDecl then
+  begin
+    Result.Kind := zskEnum;
+    Result.Signature := 'type ' + AType.Name.Text + ' = enum';
+  end
+  else
+  begin
+    Result.Kind := zskType;
+    Result.Signature := 'type ' + AType.Name.Text;
+  end;
+  Result.KindName := SymbolKindName(Result.Kind);
+  FillSymbolPos(Result, AEntry, AType.bPos, AType.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromMethod(AEntry: TZPSIUnitEntry;
+  AM: TMethodDecl): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if AM = nil then Exit;
+  Result := NewSymbol(AM.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.QualifiedName := AM.Name.Text;
+  Result.Signature := BuildGlobalMethodSignature(AM);
+  if AM.ReturnDecl <> nil then
+  begin
+    Result.ReturnType := Trim(AM.ReturnDecl.TypeDecl.Text);
+    Result.TypeName := Result.ReturnType;
+  end;
+  if Result.TypeName <> '' then
+    Result.Kind := zskFunction
+  else
+    Result.Kind := zskProcedure;
+  Result.KindName := SymbolKindName(Result.Kind);
+  FillSymbolPos(Result, AEntry, AM.bPos, AM.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromVar(AEntry: TZPSIUnitEntry;
+  AVar: TVarDecl; AKind: TZPSSymbolKind;
+  const AContainer: string): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if AVar = nil then Exit;
+  Result := NewSymbol(AVar.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.ContainerName := AContainer;
+  if AContainer <> '' then
+    Result.QualifiedName := AContainer + '.' + AVar.Name.Text
+  else
+    Result.QualifiedName := AVar.Name.Text;
+  Result.Kind := AKind;
+  Result.KindName := SymbolKindName(AKind);
+  Result.IsLocal := AKind in [zskLocal, zskParameter];
+  Result.TypeName := Trim(AVar.TypeDecl.Text);
+  if Result.TypeName <> '' then
+    Result.Signature := AVar.Name.Text + ': ' + Result.TypeName
+  else
+    Result.Signature := AVar.Name.Text;
+  if Trim(AVar.InitValueDecl.Text) <> '' then
+    Result.Signature := Result.Signature + ' = ' + Trim(AVar.InitValueDecl.Text);
+  FillSymbolPos(Result, AEntry, AVar.bPos, AVar.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromConst(AEntry: TZPSIUnitEntry;
+  AConst: TConstDecl): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if AConst = nil then Exit;
+  Result := NewSymbol(AConst.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.Kind := zskConstant;
+  Result.KindName := SymbolKindName(Result.Kind);
+  Result.TypeName := Trim(AConst.TypeDecl.Text);
+  Result.Signature := 'const ' + AConst.Name.Text;
+  if Result.TypeName <> '' then
+    Result.Signature := Result.Signature + ': ' + Result.TypeName;
+  if Trim(AConst.ValueTextDecl.Text) <> '' then
+    Result.Signature := Result.Signature + ' = ' +
+      Trim(AConst.ValueTextDecl.Text);
+  FillSymbolPos(Result, AEntry, AConst.bPos, AConst.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromClassMember(AEntry: TZPSIUnitEntry;
+  AOwner: TTypeClassDecl; AMember: TClassMember): TZPSSymbolInfo;
+var
+  m: TClassMethod;
+  k: Integer;
+begin
+  Result := nil;
+  if (AOwner = nil) or (AMember = nil) then Exit;
+  Result := NewSymbol(AMember.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.DeclaringType := AOwner.Name.Text;
+  Result.QualifiedName := AOwner.Name.Text + '.' + AMember.Name.Text;
+  Result.Visibility := AMember.Visibility;
+  Result.KindName := 'unknown';
+  if AMember is TClassMethod then
+  begin
+    m := TClassMethod(AMember);
+    if cmdConstructor in m.ClassMethodTypes then
+      Result.Kind := zskConstructor
+    else if cmdDestroy in m.ClassMethodTypes then
+      Result.Kind := zskDestructor
+    else
+      Result.Kind := zskMethod;
+    if m.ReturnDecl <> nil then
+    begin
+      Result.ReturnType := Trim(m.ReturnDecl.TypeDecl.Text);
+      Result.TypeName := Result.ReturnType;
+    end;
+    Result.Signature := BuildClassMethodSignature(m);
+    Result.IsClassMember := (cmdConstructor in m.ClassMethodTypes) or
+      (cmtClass in m.ClassMethodTypes) or (cmtStatic in m.ClassMethodTypes);
+    Result.IsStatic := cmtStatic in m.ClassMethodTypes;
+  end
+  else if AMember is TClassMemberProperty then
+  begin
+    Result.Kind := zskProperty;
+    Result.TypeName := Trim(TClassMemberProperty(AMember).TypeDecl.Text);
+    Result.IsClassMember := TClassMemberProperty(AMember).IsClassProperty;
+    Result.IsStatic := TClassMemberProperty(AMember).IsClassProperty;
+    if Result.IsClassMember then
+      Result.Signature := 'class property ' + AMember.Name.Text + ': ' +
+        Result.TypeName
+    else
+      Result.Signature := 'property ' + AMember.Name.Text + ': ' +
+        Result.TypeName;
+  end
+  else if AMember is TClassMemberField then
+  begin
+    Result.Kind := zskField;
+    Result.TypeName := Trim(TClassMemberField(AMember).TypeDecl.Text);
+    Result.IsClassMember := TClassMemberField(AMember).IsClassVar;
+    Result.IsStatic := TClassMemberField(AMember).IsClassVar;
+    Result.Signature := AMember.Name.Text + ': ' + Result.TypeName;
+  end
+  else
+    Result.Kind := zskUnknown;
+  Result.KindName := SymbolKindName(Result.Kind);
+  Result.IsOverload := False;
+  for k := 0 to AOwner.Overloads.Count - 1 do
+    if (TClassMember(AOwner.Overloads[k]) <> nil) and
+      SameText(TClassMember(AOwner.Overloads[k]).Name.Text,
+        AMember.Name.Text) then
+    begin
+      Result.IsOverload := True;
+      Break;
+    end;
+  FillSymbolPos(Result, AEntry, AMember.bPos, AMember.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromRecordField(AEntry: TZPSIUnitEntry;
+  ARec: TTypeRecordDecl; AVar: TVarDecl): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if (ARec = nil) or (AVar = nil) then Exit;
+  Result := NewSymbol(AVar.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  Result.Kind := zskField;
+  Result.KindName := SymbolKindName(Result.Kind);
+  Result.DeclaringType := ARec.Name.Text;
+  Result.QualifiedName := ARec.Name.Text + '.' + AVar.Name.Text;
+  Result.TypeName := Trim(AVar.TypeDecl.Text);
+  if Result.TypeName <> '' then
+    Result.Signature := AVar.Name.Text + ': ' + Result.TypeName
+  else
+    Result.Signature := AVar.Name.Text;
+  FillSymbolPos(Result, AEntry, AVar.bPos, AVar.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromRecordMethod(AEntry: TZPSIUnitEntry;
+  ARec: TTypeRecordDecl; AM: TClassMethod): TZPSSymbolInfo;
+begin
+  Result := nil;
+  if (ARec = nil) or (AM = nil) then Exit;
+  Result := NewSymbol(AM.Name.Text);
+  if AEntry <> nil then Result.UnitName := AEntry.UnitName;
+  if cmdConstructor in AM.ClassMethodTypes then
+    Result.Kind := zskConstructor
+  else if cmdDestroy in AM.ClassMethodTypes then
+    Result.Kind := zskDestructor
+  else
+    Result.Kind := zskMethod;
+  Result.KindName := SymbolKindName(Result.Kind);
+  Result.DeclaringType := ARec.Name.Text;
+  Result.QualifiedName := ARec.Name.Text + '.' + AM.Name.Text;
+  if AM.ReturnDecl <> nil then
+  begin
+    Result.ReturnType := Trim(AM.ReturnDecl.TypeDecl.Text);
+    Result.TypeName := Result.ReturnType;
+  end;
+  Result.Signature := BuildClassMethodSignature(AM);
+  Result.IsClassMember := (cmdConstructor in AM.ClassMethodTypes) or
+    (cmtClass in AM.ClassMethodTypes) or (cmtStatic in AM.ClassMethodTypes);
+  Result.IsStatic := cmtStatic in AM.ClassMethodTypes;
+  FillSymbolPos(Result, AEntry, AM.bPos, AM.ePos);
+end;
+
+function TZPSIntelliSense.SymbolFromHostFunction(
+  AInfo: TZPSHostMethodInfo): TZPSSymbolInfo;
+var
+  i, pc: Integer;
+  spec, ret, nm: string;
+begin
+  Result := nil;
+  if AInfo = nil then Exit;
+  Result := NewSymbol(AInfo.Name);
+  Result.UnitName := 'Host';
+  Result.DeclaringType := 'Host';
+  Result.KindName := 'function';
+  pc := AInfo.ParamCount;
+  spec := '';
+  for i := 0 to pc - 1 do
+  begin
+    if spec <> '' then spec := spec + '; ';
+    if (i < Length(AInfo.ParamNames)) and (AInfo.ParamNames[i] <> '') then
+      nm := AInfo.ParamNames[i]
+    else
+      nm := 'A' + IntToStr(i);
+    spec := spec + nm + ': ' + NativeKindTypeName(AInfo.ParamKinds[i]);
+  end;
+  ret := NativeKindTypeName(AInfo.ReturnKind);
+  if ret <> '' then
+  begin
+    Result.Kind := zskFunction;
+    Result.Signature := 'function ' + AInfo.Name + '(' + spec + '): ' + ret;
+    Result.ReturnType := ret;
+    Result.TypeName := ret;
+  end
+  else
+  begin
+    Result.Kind := zskProcedure;
+    Result.Signature := 'procedure ' + AInfo.Name + '(' + spec + ')';
+  end;
+  Result.KindName := SymbolKindName(Result.Kind);
+  Result.IsStatic := AInfo.IsStatic;
+  FillSymbolPos(Result, nil, 0, 0);
+end;
+
+procedure TZPSIntelliSense.AddClassMemberCandidates(AClass: TTypeClassDecl;
+  const AName: string; AStaticContext: Boolean; ASymbols: TZPSSymbolList);
+var
+  m, om: TClassMember;
+  dt: TTypeClassDecl;
+  e: TZPSIUnitEntry;
+  i: Integer;
+  sym: TZPSSymbolInfo;
+  overloads: Integer;
+begin
+  if (AClass = nil) or (ASymbols = nil) then Exit;
+  if not FindClassMember(AClass, AName, AStaticContext, m, dt) then Exit;
+  e := FindUnitOfType(dt);
+  if e = nil then e := CurrentUnitEntry;
+  overloads := 0;
+  for i := 0 to dt.Overloads.Count - 1 do
+    if (TClassMember(dt.Overloads[i]) <> nil) and
+      SameText(TClassMember(dt.Overloads[i]).Name.Text, AName) and
+      MemberMatchesStaticContext(TClassMember(dt.Overloads[i]),
+        AStaticContext) then
+      Inc(overloads);
+  for i := 0 to dt.Overloads.Count - 1 do
+  begin
+    om := TClassMember(dt.Overloads[i]);
+    if (om = nil) or (not SameText(om.Name.Text, AName)) then Continue;
+    if not MemberMatchesStaticContext(om, AStaticContext) then Continue;
+    sym := SymbolFromClassMember(e, dt, om);
+    if sym <> nil then
+    begin
+      sym.IsInherited := not SameText(dt.Name.Text, AClass.Name.Text);
+      sym.IsOverload := overloads > 1;
+      ASymbols.Add(sym);
+    end;
+  end;
+end;
+
+procedure TZPSIntelliSense.AddSymbolForEntry(ASymbol: TZPSSymbolInfo;
+  ASymbols: TZPSSymbolList);
+begin
+  if ASymbol = nil then Exit;
+  if ASymbols <> nil then
+    ASymbols.Add(ASymbol)
+  else
+    ASymbol.Free;
+end;
+
+function TZPSIntelliSense.ResolveSymbolInEntry(AEntry: TZPSIUnitEntry;
+  const AName: string; ASymbols: TZPSSymbolList): Boolean;
+var
+  m: TMethodDecl;
+  v: TVarDecl;
+  c: TConstDecl;
+  t: TTypeDecl;
+  sym: TZPSSymbolInfo;
+begin
+  Result := False;
+  if (AEntry = nil) or (ASymbols = nil) then Exit;
+  if FindMethodInEntry(AEntry, AName, m) then
+  begin
+    sym := SymbolFromMethod(AEntry, m);
+    ASymbols.Add(sym);
+    Result := True;
+    Exit;
+  end;
+  if FindVarInEntry(AEntry, AName, v) then
+  begin
+    sym := SymbolFromVar(AEntry, v, zskVariable, '');
+    ASymbols.Add(sym);
+    Result := True;
+    Exit;
+  end;
+  if FindConstInEntry(AEntry, AName, c) then
+  begin
+    sym := SymbolFromConst(AEntry, c);
+    ASymbols.Add(sym);
+    Result := True;
+    Exit;
+  end;
+  if FindTypeInEntry(AEntry, AName, t) then
+  begin
+    sym := SymbolFromType(AEntry, t);
+    ASymbols.Add(sym);
+    Result := True;
+    Exit;
+  end;
+end;
+
+procedure TZPSIntelliSense.ResolveMemberAtType(AType: TTypeDecl;
+  AIsTypeRef: Boolean; const AName: string; ASymbols: TZPSSymbolList);
+var
+  t: TTypeDecl;
+  before: Integer;
+  rec: TTypeRecordDecl;
+  e: TZPSIUnitEntry;
+  v: TVarDecl;
+  m: TClassMethod;
+begin
+  if (AType = nil) or (ASymbols = nil) then Exit;
+  t := NormalizeAlias(AType);
+  if t is TTypeClassDecl then
+  begin
+    before := ASymbols.Count;
+    AddClassMemberCandidates(TTypeClassDecl(t), AName, AIsTypeRef,
+      ASymbols);
+    if ASymbols.Count = before then
+      AddClassMemberCandidates(TTypeClassDecl(t), AName, not AIsTypeRef,
+        ASymbols);
+  end
+  else if t is TTypeRecordDecl then
+  begin
+    rec := TTypeRecordDecl(t);
+    e := FindUnitOfType(rec);
+    if e = nil then e := CurrentUnitEntry;
+    EnsureRecordMembersForEntry(rec, e);
+    v := rec.VarList.VarList.Decl[ToPS(AName)];
+    if v <> nil then
+      ASymbols.Add(SymbolFromRecordField(e, rec, v));
+    m := rec.FindMethod(ToPS(AName));
+    if m <> nil then
+      ASymbols.Add(SymbolFromRecordMethod(e, rec, m));
+  end;
+end;
+
+procedure TZPSIntelliSense.ResolveSimpleIdentifier(const AName: string;
+  const AScope: TZPSIScope; ASymbols: TZPSSymbolList);
+var
+  v: TVarDecl;
+  kind: TZPSSymbolKind;
+  container: string;
+  isParam: Boolean;
+  e: TZPSIUnitEntry;
+  i: Integer;
+  rec: TTypeRecordDecl;
+  rf: TVarDecl;
+  rm: TClassMethod;
+  before: Integer;
+  info: TZPSHostMethodInfo;
+  sym: TZPSSymbolInfo;
+begin
+  if ASymbols = nil then Exit;
+  container := '';
+  if AScope.OwnerClass <> nil then
+    container := AScope.OwnerClass.Name.Text;
+  if AScope.OwnerRecord <> nil then
+    container := AScope.OwnerRecord.Name.Text;
+  if AScope.ClassMethod <> nil then
+  begin
+    if container <> '' then container := container + '.';
+    container := container + AScope.ClassMethod.Name.Text;
+  end
+  else if AScope.Method <> nil then
+  begin
+    if container <> '' then container := container + '.';
+    container := container + AScope.Method.Name.Text;
+  end;
+
+  if SameText(AName, 'Self') then
+  begin
+    if AScope.OwnerClass <> nil then
+    begin
+      e := FindUnitOfType(AScope.OwnerClass);
+      if e = nil then e := CurrentUnitEntry;
+      ASymbols.Add(SymbolFromType(e, AScope.OwnerClass));
+      Exit;
+    end;
+    if AScope.OwnerRecord <> nil then
+    begin
+      e := FindUnitOfType(AScope.OwnerRecord);
+      if e = nil then e := CurrentUnitEntry;
+      ASymbols.Add(SymbolFromType(e, AScope.OwnerRecord));
+      Exit;
+    end;
+    Exit;
+  end;
+
+  if SameText(AName, 'Result') then
+  begin
+    v := nil;
+    if (AScope.Kind = skGlobalMethod) or (AScope.Kind = skMain) then
+      v := AScope.Method.ReturnDecl
+    else if AScope.ClassMethod <> nil then
+      v := AScope.ClassMethod.ReturnDecl;
+    if v <> nil then
+    begin
+      sym := SymbolFromVar(CurrentUnitEntry, v, zskLocal, container);
+      sym.QualifiedName := container + '.Result';
+      sym.Name := 'Result';
+      sym.Signature := 'Result: ' + Trim(v.TypeDecl.Text);
+      if sym.Position <= 0 then
+        FillSymbolPos(sym, CurrentUnitEntry, 0, 0);
+      sym.IsLocal := True;
+      sym.KindName := SymbolKindName(sym.Kind);
+      ASymbols.Add(sym);
+      Exit;
+    end;
+  end;
+
+  if ScopeFindVar(AScope, AName, v) then
+  begin
+    isParam := False;
+    if (AScope.Kind = skGlobalMethod) and (AScope.Method <> nil) then
+    begin
+      if AScope.Method.ParamList.VarList.Decl[ToPS(AName)] = v then
+        isParam := True;
+    end
+    else if (AScope.Kind in [skClassMethod, skRecordMethod, skMain]) and
+      (AScope.ClassMethod <> nil) then
+    begin
+      if (AScope.ClassMethod.ParamList.VarList.Decl[ToPS(AName)] = v) or
+        (AScope.ClassMethod.ImplParamList.VarList.Decl[ToPS(AName)] = v) then
+        isParam := True;
+    end;
+    if (AScope.Kind = skMain) and (AScope.Method <> nil) then
+      if AScope.Method.ParamList.VarList.Decl[ToPS(AName)] = v then
+        isParam := True;
+    if isParam then kind := zskParameter else kind := zskLocal;
+    sym := SymbolFromVar(CurrentUnitEntry, v, kind, container);
+    ASymbols.Add(sym);
+    Exit;
+  end;
+
+  if AScope.OwnerClass <> nil then
+  begin
+    before := ASymbols.Count;
+    AddClassMemberCandidates(AScope.OwnerClass, AName,
+      ScopeIsClassContext(AScope), ASymbols);
+    if ASymbols.Count = before then
+      AddClassMemberCandidates(AScope.OwnerClass, AName,
+        not ScopeIsClassContext(AScope), ASymbols);
+    if ASymbols.Count > before then Exit;
+  end;
+
+  if AScope.OwnerRecord <> nil then
+  begin
+    rec := AScope.OwnerRecord;
+    e := FindUnitOfType(rec);
+    if e = nil then e := CurrentUnitEntry;
+    EnsureRecordMembersForEntry(rec, e);
+    rf := rec.VarList.VarList.Decl[ToPS(AName)];
+    if rf <> nil then
+    begin
+      ASymbols.Add(SymbolFromRecordField(e, rec, rf));
+      Exit;
+    end;
+    rm := rec.FindMethod(ToPS(AName));
+    if rm <> nil then
+    begin
+      ASymbols.Add(SymbolFromRecordMethod(e, rec, rm));
+      Exit;
+    end;
+  end;
+
+  if FUnits <> nil then
+    for i := 0 to FUnits.Count - 1 do
+      if ResolveSymbolInEntry(TZPSIUnitEntry(FUnits[i]), AName, ASymbols) then
+        Exit;
+
+  e := FindUnitByName(AName);
+  if e <> nil then
+  begin
+    sym := NewSymbol(e.UnitName);
+    sym.UnitName := e.UnitName;
+    sym.QualifiedName := e.UnitName;
+    sym.Kind := zskUnit;
+    sym.KindName := SymbolKindName(zskUnit);
+    sym.Signature := 'unit ' + e.UnitName;
+    sym.Position := 0;
+    sym.EndPosition := 0;
+    sym.Line := 0;
+    sym.Column := 0;
+    ASymbols.Add(sym);
+    Exit;
+  end;
+
+  if FHostFunctions <> nil then
+    for i := 0 to FHostFunctions.Count - 1 do
+      if FHostFunctions[i] is TZPSHostMethodInfo then
+      begin
+        info := TZPSHostMethodInfo(FHostFunctions[i]);
+        if SameText(info.Name, AName) then
+        begin
+          sym := SymbolFromHostFunction(info);
+          ASymbols.Add(sym);
+          Exit;
+        end;
+      end;
+end;
+
+function TZPSIntelliSense.FindDeclaration(ALine,
+  AColumn: Integer): TZPSFindDeclarationResult;
+begin
+  Result := FindDeclarationAtPos(
+    ZPSIntelliSense_LineColToPos(FSource, ALine, AColumn));
+end;
+
+function TZPSIntelliSense.FindDeclarationAtPos(
+  APos: Integer): TZPSFindDeclarationResult;
+var
+  i, tokIdx, startIdx: Integer;
+  ident, expr, err: string;
+  steps: TZPSIChainStepArray;
+  recvType: TTypeDecl;
+  isTypeRef: Boolean;
+  unitEntry: TZPSIUnitEntry;
+  scope: TZPSIScope;
+begin
+  Result := TZPSFindDeclarationResult.Create;
+  Analyze;
+  if APos < 1 then APos := 1;
+  if APos > Length(FSource) + 1 then APos := Length(FSource) + 1;
+  Result.CaretOffset := APos;
+  if FParser = nil then
+  begin
+    Result.Diagnostic := 'parser unavailable';
+    Exit;
+  end;
+  ZPSIntelliSense_PosToLineCol(FSource, APos, Result.CaretLine,
+    Result.CaretColumn);
+  if CaretInStringOrComment(FSource, APos) then
+  begin
+    Result.Diagnostic := 'caret is inside a string or comment';
+    Exit;
+  end;
+
+  tokIdx := -1;
+  for i := 0 to High(FTokens) do
+    if (FTokens[i].Kind = tikIdent) and
+      (FTokens[i].StartPos <= APos) and
+      (APos <= FTokens[i].EndPos + 1) then
+    begin
+      tokIdx := i;
+      Break;
+    end;
+  if tokIdx < 0 then
+  begin
+    Result.Diagnostic := 'no identifier at caret';
+    Exit;
+  end;
+
+  ident := FTokens[tokIdx].Text;
+  Result.Identifier := ident;
+  scope := FindCurrentScope(FTokens[tokIdx].StartPos);
+  FScope := scope;
+
+  if (tokIdx > 0) and TokenIsSymbol(FTokens, tokIdx - 1, '.') then
+  begin
+    if not ExtractReceiverChain(FTokens, tokIdx - 2, startIdx, steps) then
+    begin
+      Result.Diagnostic := 'cannot parse receiver expression';
+      Exit;
+    end;
+    expr := Copy(FSource, FTokens[startIdx].StartPos,
+      FTokens[tokIdx - 2].EndPos - FTokens[startIdx].StartPos + 1);
+    Result.ReceiverExpr := expr;
+    if ResolveChain(steps, recvType, isTypeRef, err) then
+    begin
+      if recvType <> nil then
+        Result.ReceiverType := recvType.Name.Text;
+      ResolveMemberAtType(recvType, isTypeRef, ident, Result.Symbols);
+    end
+    else
+    begin
+      unitEntry := nil;
+      if (Length(steps) = 1) and (not steps[0].IsCall) then
+        unitEntry := FindUnitByName(steps[0].Name);
+      if unitEntry <> nil then
+        Result.ReceiverType := 'unit ' + unitEntry.UnitName
+      else
+        Result.Diagnostic := err;
+      if unitEntry <> nil then
+        ResolveSymbolInEntry(unitEntry, ident, Result.Symbols);
+    end;
+  end
+  else
+    ResolveSimpleIdentifier(ident, scope, Result.Symbols);
+
+  if Result.Symbols.Count > 0 then
+  begin
+    Result.Found := True;
+    Result.Symbol := Result.Symbols[0];
+    Result.QualifiedName := Result.Symbol.QualifiedName;
+  end
+  else if Result.Diagnostic = '' then
+    Result.Diagnostic := 'no declaration found for "' + ident + '"';
+end;
+
+procedure TZPSIntelliSense.AddMatchingSearchSymbol(ASymbol: TZPSSymbolInfo;
+  ASearchResult: TZPSSymbolSearchResult; ASeen: TStringList);
+var
+  key: string;
+begin
+  if ASymbol = nil then Exit;
+  if not SymbolMatchesQuery(ASymbol, ASearchResult.Query) then
+  begin
+    ASymbol.Free;
+    Exit;
+  end;
+  key := LowerCase(ASymbol.UnitName + '|' + ASymbol.QualifiedName + '|' +
+    ASymbol.Signature);
+  if ASeen.IndexOf(key) >= 0 then
+  begin
+    ASymbol.Free;
+    Exit;
+  end;
+  ASeen.Add(key);
+  Inc(ASearchResult.TotalMatches);
+  if ASearchResult.Symbols.Count < FSearchLimit then
+    ASearchResult.Symbols.Add(ASymbol)
+  else
+  begin
+    ASearchResult.Truncated := True;
+    ASymbol.Free;
+  end;
+end;
+
+procedure TZPSIntelliSense.CollectSearchSymbolsForUnit(AEntry: TZPSIUnitEntry;
+  ASearchResult: TZPSSymbolSearchResult; ASeen: TStringList);
+
+  procedure ScanLists(AMethods: TMethodList; AVars: TVarDeclList;
+    AConsts: TConstDeclList; ATypes: TTypeList);
+  var
+    names: TStringList;
+    i, k: Integer;
+    t: TTypeDecl;
+    cd: TTypeClassDecl;
+    rec: TTypeRecordDecl;
+    m: TMethodDecl;
+    v: TVarDecl;
+    c: TConstDecl;
+    cm: TClassMethod;
+  begin
+    names := TStringList.Create;
+    names.CaseSensitive := False;
+    try
+      if ATypes <> nil then
+      begin
+        ATypes.FList.GetNameList(names);
+        for i := 0 to names.Count - 1 do
+        begin
+          t := ATypes.GetDecl(ToPS(names[i]));
+          if t = nil then Continue;
+          AddMatchingSearchSymbol(SymbolFromType(AEntry, t),
+            ASearchResult, ASeen);
+          if t is TTypeClassDecl then
+          begin
+            cd := TTypeClassDecl(t);
+            for k := 0 to cd.Overloads.Count - 1 do
+              if cd.Overloads[k] is TClassMember then
+                AddMatchingSearchSymbol(SymbolFromClassMember(AEntry, cd,
+                  TClassMember(cd.Overloads[k])), ASearchResult, ASeen);
+          end
+          else if t is TTypeRecordDecl then
+          begin
+            rec := TTypeRecordDecl(t);
+            EnsureRecordMembersForEntry(rec, AEntry);
+            names.Clear;
+            rec.VarList.VarList.FList.GetNameList(names);
+            for k := 0 to names.Count - 1 do
+            begin
+              v := rec.VarList.VarList.Decl[ToPS(names[k])];
+              if v <> nil then
+                AddMatchingSearchSymbol(SymbolFromRecordField(AEntry, rec, v),
+                  ASearchResult, ASeen);
+            end;
+            names.Clear;
+            rec.Methods.GetNameList(names);
+            for k := 0 to names.Count - 1 do
+            begin
+              cm := TClassMethod(rec.Methods[names[k]]);
+              if cm <> nil then
+                AddMatchingSearchSymbol(SymbolFromRecordMethod(AEntry, rec, cm),
+                  ASearchResult, ASeen);
+            end;
+            names.Clear;
+            ATypes.FList.GetNameList(names);
+          end;
+        end;
+      end;
+
+      if AMethods <> nil then
+      begin
+        names.Clear;
+        AMethods.FList.GetNameList(names);
+        for i := 0 to names.Count - 1 do
+        begin
+          m := AMethods.GetDecl(ToPS(names[i]));
+          if m <> nil then
+            AddMatchingSearchSymbol(SymbolFromMethod(AEntry, m),
+              ASearchResult, ASeen);
+        end;
+      end;
+
+      if AVars <> nil then
+      begin
+        names.Clear;
+        AVars.FList.GetNameList(names);
+        for i := 0 to names.Count - 1 do
+        begin
+          v := AVars.Decl[ToPS(names[i])];
+          if v <> nil then
+            AddMatchingSearchSymbol(SymbolFromVar(AEntry, v, zskVariable, ''),
+              ASearchResult, ASeen);
+        end;
+      end;
+
+      if AConsts <> nil then
+      begin
+        names.Clear;
+        AConsts.FList.GetNameList(names);
+        for i := 0 to names.Count - 1 do
+        begin
+          c := AConsts.GetDecl(ToPS(names[i]));
+          if c <> nil then
+            AddMatchingSearchSymbol(SymbolFromConst(AEntry, c),
+              ASearchResult, ASeen);
+        end;
+      end;
+    finally
+      names.Free;
+    end;
+  end;
+
+var
+  cs: TCodeStruct;
+begin
+  if (AEntry = nil) or (AEntry.Parser = nil) then Exit;
+  cs := AEntry.Parser.CodeStruct;
+  if cs = nil then Exit;
+  if cs.Header <> nil then
+    ScanLists(cs.Header.MethodContainder.MethodList,
+      cs.Header.VarContainer.VarList,
+      cs.Header.ConstContainer.ConstList,
+      cs.Header.TypeContainer.TypeList);
+  if cs.Imp <> nil then
+    ScanLists(cs.Imp.MethodContainder.MethodList,
+      cs.Imp.VarContainer.VarList,
+      cs.Imp.ConstContainer.ConstList,
+      cs.Imp.TypeContainer.TypeList);
+end;
+
+function TZPSIntelliSense.SearchSymbols(const AQuery: string;
+  AMaxResults: Integer): TZPSSymbolSearchResult;
+var
+  seen: TStringList;
+  i: Integer;
+  info: TZPSHostMethodInfo;
+begin
+  Result := TZPSSymbolSearchResult.Create;
+  Result.Query := Trim(AQuery);
+  Analyze;
+  if Result.Query = '' then
+  begin
+    Result.Diagnostic := 'empty search query';
+    Exit;
+  end;
+  if AMaxResults <= 0 then AMaxResults := 200;
+  FSearchLimit := AMaxResults;
+  seen := TStringList.Create;
+  seen.CaseSensitive := False;
+  try
+    if FUnits <> nil then
+      for i := 0 to FUnits.Count - 1 do
+        CollectSearchSymbolsForUnit(TZPSIUnitEntry(FUnits[i]), Result, seen);
+    if FHostFunctions <> nil then
+      for i := 0 to FHostFunctions.Count - 1 do
+        if FHostFunctions[i] is TZPSHostMethodInfo then
+        begin
+          info := TZPSHostMethodInfo(FHostFunctions[i]);
+          AddMatchingSearchSymbol(SymbolFromHostFunction(info), Result, seen);
+        end;
+  finally
+    seen.Free;
+  end;
+  if Result.Symbols.Count = 0 then
+    Result.Diagnostic := 'no declarations match "' + Result.Query + '"';
 end;
 
 end.
