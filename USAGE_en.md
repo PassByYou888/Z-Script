@@ -151,7 +151,8 @@ Compile the same `.zps` set and the same host source with FPC or Delphi for the 
 | `Demo_FPC/_008_PascalScript_Threading/` | Worker-thread execution and cooperative cancellation |
 | `Demo_FPC/_014_PascalScript_Bytecode/` | Bytecode inspector: compile, view Dump, compare both backends |
 | `ScriptEditor/` | Lazarus/SynEdit and Delphi/VCL script IDE (run, breakpoints, stepping, symbol search) |
-| `ScriptCompiler/` | ZScript Editor Tool: embeddable Lazarus+FPC script editor/compiler (LCL+SynEdit only, no Delphi version) |
+| `ScriptCompiler/` | ZScript Editor Tool English independent template: embeddable Lazarus+FPC script editor/compiler (LCL+SynEdit only, no Delphi version) |
+| `ScriptCompiler_ZH/` | ZScript Editor Tool Chinese independent template: embeddable Lazarus+FPC script editor/compiler (LCL+SynEdit only, no Delphi version) |
 | `ShimGen/` | Host wrapper generator GUI (Lazarus and Delphi) |
 
 ---
@@ -167,6 +168,7 @@ Compile the same `.zps` set and the same host source with FPC or Delphi for the 
 | [docs/en/03_platform_and_cpu.md](docs/en/03_platform_and_cpu.md) | Platform/CPU compatibility model, matrix, boundaries, porting checklist |
 | [docs/en/04_scenarios.md](docs/en/04_scenarios.md) | Scenario-based step-by-step guides |
 | [ScriptEditor/README.md](ScriptEditor/README.md) | Script IDE usage |
-| [ScriptCompiler/README.md](ScriptCompiler/README.md) | ZScript Editor Tool embeddable editor/compiler usage (Lazarus+FPC only) |
+| [ScriptCompiler/README.md](ScriptCompiler/README.md) | ZScript Editor Tool English independent template usage (Lazarus+FPC only) |
+| [ScriptCompiler_ZH/README.md](ScriptCompiler_ZH/README.md) | ZScript Editor Tool Chinese independent template usage (Lazarus+FPC only) |
 | [ShimGen/README.md](ShimGen/README.md) | Wrapper generator usage |
 | [Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md) | Three-toolchain sample notes |

@@ -49,7 +49,9 @@ Z-Script 不是一个简单的表达式求值器，而是一套完整的 Object 
 
 **`ScriptEditor/`**：脚本 IDE：Lazarus（LCL + SynEdit）与 Delphi（VCL）双版本。
 
-**`ScriptCompiler/`**：**ZScript Editor Tool**：Lazarus + FPC（LCL + SynEdit）可嵌入脚本编辑器/编译工具，也可独立运行；支持成员补全、签名提示、悬停/跳转、语法检查与错误定位、断点调试、全局符号搜索、明暗主题与字体切换。**只有 Lazarus + FPC 版本，没有 Delphi / VCL 版本**；详见 [`ScriptCompiler/README.md`](ScriptCompiler/README.md)。
+**`ScriptCompiler/`**：**ZScript Editor Tool 英文版独立模板**：Lazarus + FPC（LCL + SynEdit）可嵌入脚本编辑器/编译工具，默认英文并可切换中文，也可独立运行；支持成员补全、签名提示、悬停/跳转、语法检查与错误定位、断点调试、全局符号搜索、明暗主题与字体切换。**只有 Lazarus + FPC 版本，没有 Delphi / VCL 版本**；详见 [`ScriptCompiler/README.md`](ScriptCompiler/README.md)。
+
+**`ScriptCompiler_ZH/`**：**ZScript Editor Tool 中文版独立模板**：与英文版并列的纯中文界面可嵌入脚本编辑器/编译工具，同样仅 Lazarus + FPC（LCL + SynEdit），独立工程入口 `ZScriptCompilerZH.lpr`、独立示例宿主 `EmbedHostZH.lpr`，可按宿主语言与英文版二选一集成；详见 [`ScriptCompiler_ZH/README.md`](ScriptCompiler_ZH/README.md)。
 
 **`ShimGen/`**：宿主包装器生成器 GUI：Lazarus（LCL）与 Delphi（VCL）双版本。
 
@@ -86,10 +88,10 @@ set PM=<tools>\Z-PasMake\bin\pmmake.exe
 生成成功后输出类似：
 
 ```text
-projects=44 dproj=21 lpi=23 failed=0 warnings=0
+projects=46 dproj=21 lpi=25 failed=0 warnings=0
 ```
 
-此时仓库中已写出 **23 个 `.lpi` + 21 个 `.dproj`**。工程文件生成到这里就完成了，接下来的编译由你选择：用 Lazarus / Delphi IDE 打开对应工程，或者继续执行 `BUILD.md` 中的 `lazbuild` / `msbuild` 逐行编译命令。
+此时仓库中已写出 **25 个 `.lpi` + 21 个 `.dproj`**。工程文件生成到这里就完成了，接下来的编译由你选择：用 Lazarus / Delphi IDE 打开对应工程，或者继续执行 `BUILD.md` 中的 `lazbuild` / `msbuild` 逐行编译命令。
 
 > 仓库本身不包含预编译的 `pmmake.exe`。请从 [Z-PasMake Releases](https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1) 下载 Windows x64 预编译包，或自行从源码编译。详见 [BUILD.md](BUILD.md)。
 
@@ -137,7 +139,9 @@ projects=44 dproj=21 lpi=23 failed=0 warnings=0
 
 **[ScriptEditor/README.md](ScriptEditor/README.md)**：脚本 IDE 的界面与命令行用法。
 
-**[ScriptCompiler/README.md](ScriptCompiler/README.md)**：ZScript Editor Tool（可嵌入脚本编辑器/编译器，仅 Lazarus + FPC）用法。
+**[ScriptCompiler/README.md](ScriptCompiler/README.md)**：ZScript Editor Tool 英文版独立模板（可嵌入脚本编辑器/编译器，仅 Lazarus + FPC）用法。
+
+**[ScriptCompiler_ZH/README.md](ScriptCompiler_ZH/README.md)**：ZScript Editor Tool 中文版独立模板（可嵌入脚本编辑器/编译器，仅 Lazarus + FPC）用法。
 
 **[ShimGen/README.md](ShimGen/README.md)**：宿主包装器生成器用法。
 
@@ -148,7 +152,7 @@ projects=44 dproj=21 lpi=23 failed=0 warnings=0
 ## 项目状态与边界
 
 - 已验证工具链：Windows 10/11 x64（Lazarus/FPC 与 Delphi）；Linux x86_64 的 FPC CLI/引擎已通过回归验证；手机（Android/iOS）、物联网/嵌入式、macOS 及其他 CPU 属于源码可移植范围，发布前需按 [移植清单](docs/zh/03_platform_and_cpu.md#6-移植-新平台验证清单) 在目标平台实测；
-- `ScriptCompiler/`（ZScript Editor Tool）仅提供 Lazarus + FPC（LCL + SynEdit）版本，没有 Delphi / VCL 版本；`ScriptEditor/` 与 `ShimGen/` 仍提供 Lazarus 与 Delphi 双版本；
+- `ScriptCompiler/` 与 `ScriptCompiler_ZH/`（ZScript Editor Tool 英文版/中文版两个独立模板）均仅提供 Lazarus + FPC（LCL + SynEdit）版本，没有 Delphi / VCL 版本；`ScriptEditor/` 与 `ShimGen/` 仍提供 Lazarus 与 Delphi 双版本；
 - 引擎核心为纯 Pascal、不生成目标机器码，但中间代码 `TZPSBytecodeProgram` 目前只存在于内存，没有磁盘字节码格式，不能跨进程/跨平台拷贝；
 - 仓库交付的是源码与工程生成脚本，不包含第三方编译器的预编译包；
 - 引擎支持树遍历和字节码两种执行后端，两者在少量高级语义上可能存在差异（以实际运行结果为准）；

@@ -1,6 +1,6 @@
 # ZScript Editor Tool 界面设计说明
 
-本文记录 ZScript Editor Tool（Z-Script 仓库 `ScriptCompiler/`，母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）的界面结构、设计依据、主题 token、嵌入方式和验收方法，方便宿主应用接入或继续扩展。
+本文记录 ZScript Editor Tool 英文版独立模板（Z-Script 仓库 `ScriptCompiler/`，母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）的界面结构、设计依据、主题 token、嵌入方式和验收方法；中文版是另一套独立模板 `ScriptCompiler_ZH/`（母体 `ScriptEngine/Tools/ScriptCompiler_ZH`），两者分目录、分工程、分可执行文件独立发布。
 
 ## 定位
 

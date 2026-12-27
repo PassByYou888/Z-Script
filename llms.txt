@@ -1,8 +1,8 @@
 # Z-Script
 
-> Z-Script is a complete Object Pascal script engine implemented in pure Pascal. It provides lexing, parsing, AST, symbol tables, a type system, a tree-walking interpreter, and an optional stack-based bytecode compiler plus virtual machine. It targets Delphi and Lazarus/Free Pascal, ships a VCL/LCL script IDE, an embeddable Lazarus/FPC ZScript Editor Tool (`ScriptCompiler/`, no Delphi version), a host-wrapper generator (ShimGen), and 326 runnable `.zps` script samples. The core workflow is to compile `.zps` source into in-memory intermediate code (`TZPSBytecodeProgram`) and execute it in a host-embedded VM. Platform and CPU differences are handled by compiling the same engine and host source with the target Pascal toolchain. MIT licensed.
+> Z-Script is a complete Object Pascal script engine implemented in pure Pascal. It provides lexing, parsing, AST, symbol tables, a type system, a tree-walking interpreter, and an optional stack-based bytecode compiler plus virtual machine. It targets Delphi and Lazarus/Free Pascal, ships a VCL/LCL script IDE, embeddable Lazarus/FPC ZScript Editor Tool templates (`ScriptCompiler/` English and `ScriptCompiler_ZH/` Chinese, no Delphi version), a host-wrapper generator (ShimGen), and 326 runnable `.zps` script samples. The core workflow is to compile `.zps` source into in-memory intermediate code (`TZPSBytecodeProgram`) and execute it in a host-embedded VM. Platform and CPU differences are handled by compiling the same engine and host source with the target Pascal toolchain. MIT licensed.
 >
-> Z-Script 是纯 Pascal 实现的完整 Object Pascal 脚本引擎，内置词法分析、语法分析、AST、符号表、类型系统、树遍历解释器和可选的栈式字节码编译器 / 虚拟机，支持 Delphi 与 Lazarus/Free Pascal，附带 VCL/LCL 脚本编辑器、可嵌入的 Lazarus+FPC ZScript Editor Tool（`ScriptCompiler/`，无 Delphi 版本）、宿主包装器生成器 ShimGen 和 326 个可运行 `.zps` 示例。核心工作是把 `.zps` 编译为宿主进程内的中间代码（`TZPSBytecodeProgram`）再执行；跨平台、跨 CPU 通过各目标平台的 Pascal 工具链重编译同一份引擎和宿主源码实现。MIT 许可。
+> Z-Script 是纯 Pascal 实现的完整 Object Pascal 脚本引擎，内置词法分析、语法分析、AST、符号表、类型系统、树遍历解释器和可选的栈式字节码编译器 / 虚拟机，支持 Delphi 与 Lazarus/Free Pascal，附带 VCL/LCL 脚本编辑器、可嵌入的 Lazarus+FPC ZScript Editor Tool 英文版独立模板（`ScriptCompiler/`）与中文版独立模板（`ScriptCompiler_ZH/`，均无 Delphi 版本）、宿主包装器生成器 ShimGen 和 326 个可运行 `.zps` 示例。核心工作是把 `.zps` 编译为宿主进程内的中间代码（`TZPSBytecodeProgram`）再执行；跨平台、跨 CPU 通过各目标平台的 Pascal 工具链重编译同一份引擎和宿主源码实现。MIT 许可。
 
 ## Key facts
 
@@ -14,7 +14,7 @@
 - Verified toolchains: Windows 10/11 x64 with Lazarus 4.8 + FPC 3.2.2 and Delphi 13 (compiler 37.0); Linux x86_64 FPC CLI/engine regression verified
 - Core source is self-contained in `src/`: engine units (`ZS.PascalScript.*`), Z base units (`ZS.*`), `ZS.Define.inc`, and required MD5 object files
 - Public API type names remain `TZPascalScriptEngine`, `TZPSBytecodeProgram`, `TZPSVirtualMachine`, `TZPSArgs`, `TZPSValue`; exported support units use the `ZS.*` prefix
-- Sample scale: 326 `.zps` files in total, 299 under `Scripts/`, 23 `.lpi`, 21 `.dproj`
+- Sample scale: 326 `.zps` files in total, 299 under `Scripts/`, 25 `.lpi`, 21 `.dproj`
 - Project files are generated, not hand-maintained: `zscript.pms` + Z-PasMake (`pmmake.exe`) generates all `.lpi` and `.dproj`
 - Repository root does not ship `make.cmd` and does not include prebuilt compiler binaries
 - No hosted CI workflow is shipped; verification is local via the sample scripts, `Scripts/cases.txt`, and demo projects
@@ -161,10 +161,10 @@ set PM=<pmmake>\pmmake.exe
 Expected summary:
 
 ```text
-projects=44 dproj=21 lpi=23 failed=0 warnings=0
+projects=46 dproj=21 lpi=25 failed=0 warnings=0
 ```
 
-This writes 23 `.lpi` files and 21 `.dproj` files. After generation you can open them in Lazarus/Delphi, or follow `BUILD.md` sections 6-8 for command-line builds with `lazbuild.exe` and `msbuild.exe`. Build intermediates/executables go under the documented temporary output directory, keeping the source tree clean.
+This writes 25 `.lpi` files and 21 `.dproj` files. After generation you can open them in Lazarus/Delphi, or follow `BUILD.md` sections 6-8 for command-line builds with `lazbuild.exe` and `msbuild.exe`. Build intermediates/executables go under the documented temporary output directory, keeping the source tree clean.
 
 Do not hand-edit generated `.lpi`/`.dproj` files to use absolute paths. Modify `zscript.pms` or source structure, then regenerate with `pmmake.exe`.
 
@@ -192,7 +192,8 @@ Do not hand-edit generated `.lpi`/`.dproj` files to use absolute paths. Modify `
 |---|---|
 | `src/` | Self-contained core: `ZS.PascalScript.*` engine/parser/runtime/bytecode/debugger/unit-resolver/wrapper-gen units, `ZS.*` base library units, `ZS.Define.inc`, `ZS.MD5_32.obj`, `ZS.MD5_64.obj` |
 | `ScriptEditor/` | Script IDE: Lazarus (LCL + SynEdit) and Delphi (VCL) versions |
-| `ScriptCompiler/` | ZScript Editor Tool: embeddable Lazarus + FPC (LCL + SynEdit) script editor/compiler for host apps; can also run standalone; no Delphi / VCL version |
+| `ScriptCompiler/` | ZScript Editor Tool English independent template: embeddable Lazarus + FPC (LCL + SynEdit) script editor/compiler for host apps; defaults to English with Chinese switch; can also run standalone; no Delphi / VCL version |
+| `ScriptCompiler_ZH/` | ZScript Editor Tool Chinese independent template: pure Chinese embeddable Lazarus + FPC (LCL + SynEdit) script editor/compiler; `ZScriptCompilerZH.lpr`; no Delphi / VCL version |
 | `ShimGen/` | Host-wrapper generator GUI: Lazarus (LCL) and Delphi (VCL) versions |
 | `Demo_Dev/` | Shared console/toolchain example (`ToolchainDemo`), `LanguageGuide`, `LargePrograms`, and related `.zps` scripts |
 | `Demo_FPC/` | 18 Lazarus/FPC GUI demo projects, including backends, threading, bytecode inspector |
@@ -268,7 +269,8 @@ For a change to the engine or tools, compile all 23 Lazarus projects and/or all 
 ### Component guides
 
 - `ScriptEditor/README.md`: script IDE
-- `ScriptCompiler/README.md`: ZScript Editor Tool (embeddable Lazarus + FPC script editor/compiler)
+- `ScriptCompiler/README.md`: ZScript Editor Tool English independent template (embeddable Lazarus + FPC script editor/compiler)
+- `ScriptCompiler_ZH/README.md`: ZScript Editor Tool Chinese independent template (embeddable Lazarus + FPC script editor/compiler)
 - `ShimGen/README.md`: host-wrapper generator
 - `Demo_Dev/ToolchainDemo/README.md`: shared toolchain console demo
 
@@ -285,4 +287,4 @@ For a change to the engine or tools, compile all 23 Lazarus projects and/or all 
 
 ## Keywords
 
-Z-Script, ZScript, Pascal script engine, Object Pascal, Delphi, Lazarus, Free Pascal, FPC, `.zps`, `.zps` scripts, bytecode, intermediate code, `TZPSBytecodeProgram`, `TZPSVirtualMachine`, `TZPascalScriptEngine`, tree-walk interpreter, AST, bytecode VM, `CompileBytecode`, `CheckSyntax`, `Load`, `Run`, `Dump`, host integration, `RegisterFunction`, `RegisterHostModule`, `SetGlobal`, `GetGlobal`, `AddUnitSearchPath`, `StrictUnitResolution`, ShimGen, wrapper generator, ScriptEditor, ScriptCompiler, ZScript Editor Tool, embeddable script editor, SynEdit, VCL, LCL, debugger, symbol database, unit resolver, generics, `ebTreeWalk`, `ebBytecode`, in-memory bytecode, no disk bytecode format, cross-platform distribution, source-portable, per-platform host, Z-PasMake, `pmmake`, `zscript.pms`, `.lpi`, `.dproj`, `lazbuild`, `msbuild`, Windows x64, Linux x86_64, macOS, Android, iOS, IoT, embedded, ARM, ARM64, 纯 Pascal 脚本引擎, 中间代码, 字节码, 虚拟机, 树遍历解释器, 宿主集成, 宿主包装器, 脚本编辑器, 可嵌入脚本编辑器, 跨平台, 跨 CPU, 桌面, 服务器, 手机, 物联网, 嵌入式, 326 `.zps` samples, 299 in `Scripts/`, 23 `.lpi`, 21 `.dproj`, MIT, no `make.cmd`, relative paths
+Z-Script, ZScript, Pascal script engine, Object Pascal, Delphi, Lazarus, Free Pascal, FPC, `.zps`, `.zps` scripts, bytecode, intermediate code, `TZPSBytecodeProgram`, `TZPSVirtualMachine`, `TZPascalScriptEngine`, tree-walk interpreter, AST, bytecode VM, `CompileBytecode`, `CheckSyntax`, `Load`, `Run`, `Dump`, host integration, `RegisterFunction`, `RegisterHostModule`, `SetGlobal`, `GetGlobal`, `AddUnitSearchPath`, `StrictUnitResolution`, ShimGen, wrapper generator, ScriptEditor, ScriptCompiler, ZScript Editor Tool, embeddable script editor, SynEdit, VCL, LCL, debugger, symbol database, unit resolver, generics, `ebTreeWalk`, `ebBytecode`, in-memory bytecode, no disk bytecode format, cross-platform distribution, source-portable, per-platform host, Z-PasMake, `pmmake`, `zscript.pms`, `.lpi`, `.dproj`, `lazbuild`, `msbuild`, Windows x64, Linux x86_64, macOS, Android, iOS, IoT, embedded, ARM, ARM64, 纯 Pascal 脚本引擎, 中间代码, 字节码, 虚拟机, 树遍历解释器, 宿主集成, 宿主包装器, 脚本编辑器, 可嵌入脚本编辑器, 跨平台, 跨 CPU, 桌面, 服务器, 手机, 物联网, 嵌入式, 326 `.zps` samples, 299 in `Scripts/`, 25 `.lpi`, 21 `.dproj`, MIT, no `make.cmd`, relative paths

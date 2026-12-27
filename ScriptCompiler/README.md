@@ -1,6 +1,12 @@
-# ZScript Editor Tool（ZScriptCompiler）· Lazarus + FPC 可嵌入脚本编辑器工具
+# ZScript Editor Tool（ZScriptCompiler）· 英文版独立模板 · Lazarus + FPC 可嵌入脚本编辑器工具
 
-**已完成**：本工程是 Lazarus + FPC 的 **ZScript Editor Tool**，在 Z-Script 开源仓库中位于 `ScriptCompiler/`（母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）。它既可独立运行脚本编辑器/编译器，也可通过 `ZScriptCompiler.Embed.TZScriptEditorTool` 嵌入其他 Lazarus + FPC 桌面应用。主界面全部采用 `.lfm` 窗体设计文件与 `.pas` 成对实现，没有在代码里直接拼接主布局。**默认英文界面**，可通过顶部 `Language` 下拉切换为中文；嵌入宿主也可设置 `TZScriptEditorTool.English`。
+**已完成**：本工程是 Lazarus + FPC 的 **ZScript Editor Tool 英文版独立模板**，在 Z-Script 开源仓库中位于 `ScriptCompiler/`（母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）。它与中文版独立模板 `ScriptCompiler_ZH/` 并列，两套模板各自拥有独立的源码、工程、文档与构建产物，可按宿主界面语言二选一集成。它既可独立运行脚本编辑器/编译器，也可通过 `ZScriptCompiler.Embed.TZScriptEditorTool` 嵌入其他 Lazarus + FPC 桌面应用。主界面全部采用 `.lfm` 窗体设计文件与 `.pas` 成对实现，没有在代码里直接拼接主布局。**默认英文界面**，可通过顶部 `Language` 下拉切换为中文；嵌入宿主也可设置 `TZScriptEditorTool.English`。
+
+## 与中文版模板的关系
+
+- 英文版（本目录 `ScriptCompiler/`）：默认英文界面，并保留顶部 `Language` 下拉切换中文，适合英文宿主或英文发布界面。
+- 中文版（`ScriptCompiler_ZH/`）：固定中文界面的独立模板，适合中文宿主或直接作为中文脚本编辑器模板，工程入口为 `ZScriptCompilerZH.lpr`。
+- 两者互不依赖，分别编译、分别发布；本文档只描述英文版模板。
 
 ## 这个工具是干什么的
 
