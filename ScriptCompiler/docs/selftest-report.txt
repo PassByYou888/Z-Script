@@ -1,15 +1,15 @@
 === ZScriptEditorTool selftest ===
 editor_lines=86
-layout splitters_ok=True right=7x564 bottom=1380x6 editor=1011x564 right_panel=362x564 bottom_panel=1380x200 shortcut_anchor_right=True
+layout splitters_ok=True right=7x568 bottom=1380x6 editor=1011x568 right_panel=362x568 bottom_panel=1380x200 shortcut_anchor_right=True
 completion visible=True count=5 has_Bump=True
-signature visible=True title=签名提示 · C.Add  (1/1) active_param=1
+signature visible=True title=Signature · C.Add  (1/1) active_param=1
 hover visible=True title=[method] TBaseCounter.Describe
 find_declaration ok=True line=22 col=14 info=[method] TCounter.Add  function Add(A: Integer; B: Integer): Integer
 search_script query=TCounter hits=5 found=True
 search_builtin query=Length found=True
 search_host query=TDemoHost found=True
 outline items=13
-syntax_clean issues=0 clean=True summary=语法检查：通过 · 0 处问题
+syntax_clean issues=0 clean=True summary=Syntax check: passed · 0 issues
 syntax_error clean=False issues=1 first_line=7 first_col=1 caret_line=7 caret_col=1 details="then" expected
 syntax_nooffset clean=False issues=1 first_line=4 first_col=1 caret_line=4 caret_col=1 details=dont identify :procedur
 pre_run_syntax running=False issues=1 caret_line=7 caret_col=1

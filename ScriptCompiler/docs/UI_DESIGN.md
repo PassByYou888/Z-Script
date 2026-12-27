@@ -130,7 +130,29 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 
 ![深色主题状态栏](images/04-dark-statusbar.png)
 
+英文版 · 浅色主题 + 全局搜索（单窗口客户区截图，`05-en-light-search.png`）：
+
+![English light theme and global search](images/05-en-light-search.png)
+
+英文版 · 深色主题（单窗口客户区截图，`06-en-dark-theme.png`）：
+
+![English dark theme](images/06-en-dark-theme.png)
+
 自测报告见 `selftest-report.txt`。
+
+## 英文版布局与本地化设计（2026-12-28）
+
+上一次交付为中文界面。本次按“英文文案更长、不得越界”的要求，对 `.lfm` 与 `.pas` 同时做布局和文案适配，结论如下：
+
+- **双语文案策略**：主界面默认英文（`GEditorEnglish = True`，`FEnglish` 从 `Editor.Language` 读取，缺省 `en`）；`UiT(中文, English)` 统一处理所有动态文案。`ApplyLanguage` 负责静态控件与浮层初始文案，切语言时同时刷新语法检查、结构、搜索、运行状态、断点状态与窗口标题，避免残留上一种语言的结果。
+- **工具栏宽度预算**：英文按钮按 `Caption` 实际长度重新排布，11 个按钮终点 x=1164，窗体最小宽度 1180；保留 16px 右侧余量。第二行重排为 `Language(772/62 + Combo 838/88)`、`Theme(940/42 + Combo 986/70)`、`Font(1068/34 + Combo 1106/140)`、`Size(1258/32 + Combo 1294/54)`，快捷键提示 `Width=720` 并保持 `akRight` 锚定。
+- **右侧 362px 面板**：英文 `Search script and environment`、`Scope: script, loaded units, built-in and host symbols.` 与双语摘要 `5 result(s) · script/unit 5 · built-in 0 · host 0 · double-click to jump` 分两行显示；`LabelSearchScope`/`LabelSearchSummary` 高度 36px，`ListSearch` 从 Top=152 开始保留 376px 高度，`LabelDebugHelp` 高 64px、`MemoDebug` Top=136 高 392px。
+- **搜索列表细节**：徽章宽度从 64px 放宽到 72px 以容纳 `Method / Property / Host / Built-in` 等英文徽章；标题与详情分别按 `FitTextToWidth` / `DrawClippedText` 裁剪并省略，绘制不越过列表右边界。
+- **三个浮层**：成员补全宽 600px，签名提示宽 660px，声明悬停 500×124px（`MemoHover` 482×82）；英文标题如 `Signature · C.Add  (1/1)`、`Members · C : TCounter` 与参数提示均有足够宽度。
+- **LCL 助记符陷阱**：`TLabel.Caption` 中裸 `&` 会被当作助记符，在界面上只显示下划线并吞掉字符（曾把 `Search script & environment` 显示成 `Search script _environment`，`Debug & Trace` 显示成 `Debug _Trace`）。英文标题不要使用裸 `&`，改为 `Search script and environment`、`Debug and Trace`；如确需显示 `&` 必须写 `&&` 或设置 `ShowAccelChar=False`。
+- **下拉框本地化**：`ComboTheme` 原先在 `FormCreate` 里写死 `浅色/深色`，英文界面会暴露中文；`ApplyLanguage` 在 `FLoadingUI` 保护下重建为 `Light/Dark` 或 `浅色/深色`，并按 `FDarkTheme` 恢复 `ItemIndex`，避免触发主题切换重入。
+- **平台字体**：英文界面仍使用 `Microsoft YaHei UI` 作为界面字体、`Consolas` 作为默认编辑器等宽字体；ClearType 递归设置不变，避免英文小字号发虚。
+- **验收方式**：英文版通过标准导出/重写/编译流水线后，运行 `--selftest` 校验布局/补全/签名/悬停/跳转/搜索/语法检查/诊断行列/主题字体/调试/运行时报错定位；再启动英文版用单窗口 `PrintWindow` 截取客户区，人工检查亮色/暗色两套界面确认按钮、标签、搜索列表、状态栏均无文字越界。
 
 ## 已知限制
 

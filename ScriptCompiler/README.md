@@ -1,6 +1,6 @@
 # ZScript Editor Tool（ZScriptCompiler）· Lazarus + FPC 可嵌入脚本编辑器工具
 
-**已完成**：本工程是 Lazarus + FPC 的 **ZScript Editor Tool**，在 Z-Script 开源仓库中位于 `ScriptCompiler/`（母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）。它既可独立运行脚本编辑器/编译器，也可通过 `ZScriptCompiler.Embed.TZScriptEditorTool` 嵌入其他 Lazarus + FPC 桌面应用。主界面全部采用 `.lfm` 窗体设计文件与 `.pas` 成对实现，没有在代码里直接拼接主布局。
+**已完成**：本工程是 Lazarus + FPC 的 **ZScript Editor Tool**，在 Z-Script 开源仓库中位于 `ScriptCompiler/`（母体开发目录 `ScriptEngine/Tools/ScriptCompiler`）。它既可独立运行脚本编辑器/编译器，也可通过 `ZScriptCompiler.Embed.TZScriptEditorTool` 嵌入其他 Lazarus + FPC 桌面应用。主界面全部采用 `.lfm` 窗体设计文件与 `.pas` 成对实现，没有在代码里直接拼接主布局。**默认英文界面**，可通过顶部 `Language` 下拉切换为中文；嵌入宿主也可设置 `TZScriptEditorTool.English`。
 
 ## 这个工具是干什么的
 
@@ -25,9 +25,24 @@
 - 语法检查与可双击定位的诊断列表；错误使用 1 基行列并自动把光标跳到错误位置，运行前也会先做同样检查，运行时报错同样尽量定位。
 - 全局符号搜索：当前脚本声明、已加载单元、引擎内置函数、宿主函数/类/成员；结果列表按右边界裁剪并以省略号截断。
 - 浅色 / 深色主题切换；状态栏三面板 owner-draw 绘制，深色下文字保持浅色高对比；等宽字体与字号切换，并持久化到本机配置。
+- 默认英文界面，可在 `Language` 下拉切换 `English / 中文`；按钮、标签、浮层、搜索徽章与调试提示均随界面语言切换，设置同样持久化到本机配置。
 - Windows ClearType 字体平滑；右侧、底部面板均带可真实拖动的 Splitter。
 - 内置 `--selftest` 自测入口，无需手工点击即可验证主要能力。
 - 嵌入包装提供公开脚本 API、诊断 API、运行完成事件 `OnRunFinished`，并自动适配宿主面板尺寸。
+
+## 英文界面与双语切换（2026-12-28）
+
+上一次交付为中文界面；本次改为**默认英文、可随时切回中文**的双语版本，重点处理英文文案更长带来的排版问题：
+
+- 第一行工具栏 11 个按钮使用英文标签并重新分配宽度（`Open / Save / Run F9 / Pause F4 / Stop / Step Into F7 / Step Over F8 / Step Out ⇧F11 / Run to Cursor / Syntax Check F6 / ← Back`），按钮终点 x=1164，小于窗体最小宽度 1180。
+- 第二行增加 `Language` 下拉（`English / 中文`），重排 `Theme / Font / Size` 标签与下拉框；快捷键提示缩短为 `F9 Run · F6 Syntax · F7/F8 Step · Ctrl+F9 Breakpoint · Ctrl+Click Declaration`。
+- 右侧 Global Search / Outline / Debug 三个页签、搜索范围与摘要、调试帮助、编辑器元信息均按英文长度调整高度/宽度并保留换行；搜索列表徽章最大宽度放宽到 72px，详情文字仍按右边界省略截断。
+- 成员补全浮层宽 600px，签名提示浮层宽 660px，声明悬停浮层 500×124px，英文标题与参数提示不再挤压或越界。
+- 所有动态文案（运行/语法检查/调试状态、搜索结果计数与徽章、补全详情、签名提示、悬停声明）统一走 `UiT(中文, English)`；LCL 标签中的 `&` 会当助记符显示下划线，因此英文标题不使用裸 `&`（改为 `Search script and environment`、`Debug and Trace`）。
+- 主题下拉项随语言切换为 `Light / Dark` 与 `浅色 / 深色`，索引保持不变；`Editor.Language` 持久化为 `en/zh`，默认 `en`。
+- 嵌入组件 `TZScriptEditorTool` 新增公开属性 `English: Boolean`，宿主可显式指定界面语言。
+
+英文版实测（标准 CodeBuilder 导出 → pmmake → PascalUnitRewriteTool → pmmake → Lazarus 编译 → `--selftest`）：`layout splitters_ok=True shortcut_anchor_right=True`，补全/签名/悬停/跳转/搜索/语法检查/诊断定位/主题字体/调试/运行时报错定位全部通过；英文实机截图见下方验收截图。
 
 ## 文件结构
 
@@ -237,11 +252,19 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 3. **空壳脚本/声明区错误**：语法检查对声明区错误采用致命报告；方法体内错误可恢复到多条诊断。诊断行号/列号为 1 基，来自引擎 `TZPSSyntaxIssue`（无偏移诊断现由解析器当前 token 位置兜底）；工具同时防御 0 行 0 列旧诊断。运行时错误已支持映射回原始编辑器行并跳转，但无源码位置的错误（例如无位置信息的脚本异常）只显示消息不伪造行列。
 4. **编辑器高亮器与状态栏**：使用 Lazarus 自带 `TSynFreePascalSyn`；LCL 4.8 下 `TSynGutter` 的字体属性不可用，且 `Gutter.Color` 不触发子部件重绘，工具通过逐部件设置 `MarkupInfo.Background/Foreground` 修复深色主题行号区配色。Windows 原生 `msctls_statusbar32` 不消费 `TStatusBar.Font.Color`，状态栏三面板统一设为 `psOwnerDraw`，由 `StatusBarDrawPanel` 按当前语义色板绘制背景、分隔线和文字，避免深色主题下状态栏文字不可见。
 5. **嵌入窗体的尺寸同步**：LCL 的 `TCustomForm` 作为子窗体时 `Align=alClient` 不会可靠地自动跟随宿主面板，且窗体设计的 `Constraints.MinWidth/MinHeight` 会阻挡缩小。嵌入包装在 `Attach` 时保存并清零最小约束，用 80 ms 定时器显式同步 `SetBounds`；`Detach` 时恢复原独立窗体样式与约束。
-6. **配置持久化**：主题、字体、字号保存在 `GetAppConfigDir(False)\ZScriptCompiler.ini`（由 LCL 映射到当前用户的应用配置目录）。
+6. **配置持久化**：主题、字体、字号与界面语言保存在 `GetAppConfigDir(False)\ZScriptCompiler.ini`（由 LCL 映射到当前用户的应用配置目录）；语言键为 `Editor.Language`，默认 `en`。
 
 ## 验收截图
 
-浅色主题 · 嵌入宿主（完整编辑器嵌在 `PanelHost` 中，底部状态栏完整可见）：
+英文版默认界面 · 浅色主题 + 全局搜索 `TCounter`（按钮/语言栏/搜索徽章与详情均无越界）：
+
+![English light theme and global search](docs/images/05-en-light-search.png)
+
+英文版 · 深色主题（Language/Theme 显示英文、全局搜索保持清晰、状态栏文字可读）：
+
+![English dark theme](docs/images/06-en-dark-theme.png)
+
+浅色主题 · 嵌入宿主（完整编辑器嵌在 `PanelHost` 中，底部状态栏完整可见；宿主示例界面为中文）：
 
 ![嵌入宿主](docs/images/01-embed-host.png)
 
