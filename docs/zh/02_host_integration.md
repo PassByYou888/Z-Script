@@ -224,6 +224,7 @@ end;
 | 工具/样例 | 用途 | 入口 |
 |---|---|---|
 | `ScriptEditor/` | 脚本 IDE：打开/保存 `.zps`、运行、停止、断点、单步、变量、符号搜索 | `.lpi` / `.dproj`，说明见 `ScriptEditor/README.md` |
+| `ScriptCompiler/` | ZScript Editor Tool：可嵌入宿主项目的 Lazarus+FPC 脚本编辑器/编译器，支持补全、签名、跳转、语法检查、调试与全局搜索；仅 LCL+SynEdit，无 Delphi 版本 | `.lpi`，说明见 `ScriptCompiler/README.md` |
 | `ShimGen/` | 宿主包装器生成器（GUI），生成标准 Pascal wrapper | `.lpi` / `.dproj`，说明见 `ShimGen/README.md` |
 | `Demo_Dev/ToolchainDemo/` | 同一份源码分别用 FPC/Lazarus/Delphi 构建的控制台宿主 | README 与 `ToolchainDemo.zps` |
 | `Demo_FPC/_006_PascalScript_Backends/` | 双后端输出/耗时对比 | Lazarus 工程 |

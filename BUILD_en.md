@@ -143,7 +143,7 @@ Notes:
 - `zscript.pms`: reads the repository's `zscript.pms` and generates all project files; a successful run prints:
 
 ```text
-projects=42 dproj=21 lpi=21 failed=0 warnings=0
+projects=44 dproj=21 lpi=23 failed=0 warnings=0
 ```
 
 - If Lazarus / Delphi are not installed yet and you only want to generate project files, skip the toolchain check (if your `pmmake` version supports it):
@@ -152,7 +152,7 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 "%PM%" zscript.pms --ignore-env
 ```
 
-This writes **21 `.lpi` + 21 `.dproj`** files into the repository (Lazarus and Delphi versions of `ScriptEditor`, `ShimGen`, `ToolchainDemo`, plus 18 `Demo_FPC` and 18 `Demo_Delphi` demo projects).
+This writes **23 `.lpi` + 21 `.dproj`** files into the repository (Lazarus and Delphi versions of `ScriptEditor`, `ShimGen`, `ToolchainDemo`, two Lazarus/FPC projects for `ScriptCompiler` and `EmbedHost`, plus 18 `Demo_FPC` and 18 `Demo_Delphi` demo projects).
 
 > **Project-file generation ends here; the rest is yours to run**: open the `.lpi` / `.dproj` files in Lazarus / Delphi and build there, or continue with the command-line builds in sections 6 and 7.
 
@@ -167,6 +167,8 @@ cd /d <repos>\Z-Script
 if exist <temp>\Z-Script rmdir /s /q <temp>\Z-Script
 mkdir <temp>\Z-Script\units\cli\toolchain
 mkdir <temp>\Z-Script\units\gui\editor
+mkdir <temp>\Z-Script\units\gui\scriptcompiler
+mkdir <temp>\Z-Script\units\gui\embedhost
 mkdir <temp>\Z-Script\units\gui\shimgen
 mkdir <temp>\Z-Script\units\demos\laz
 mkdir <temp>\Z-Script\bin\laz\demos
@@ -189,6 +191,8 @@ for /d %D in (Demo_Delphi\_*) do if not exist <temp>\Z-Script\delphi\dcu\demos\%
 cd /d <repos>\Z-Script
 <Lazarus>\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
 <Lazarus>\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptCompiler\ZScriptCompiler.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\scriptcompiler --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptCompiler\examples\EmbedHost\EmbedHost.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\embedhost --opt=-FEC:\Temp\Z-Script\bin\laz
 <Lazarus>\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
 for /d %D in (Demo_FPC\_*) do <Lazarus>\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
 ```
@@ -197,6 +201,8 @@ If `lazbuild.exe` is not under `<Lazarus>`, replace the path in each command wit
 
 - `<temp>\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
 - `<temp>\Z-Script\bin\laz\ZSynEditDemo.exe`
+- `<temp>\Z-Script\bin\laz\ZScriptCompiler.exe`
+- `<temp>\Z-Script\bin\laz\EmbedHost.exe`
 - `<temp>\Z-Script\bin\laz\ShimGenLaz.exe`
 - 18 demo `.exe` files under `<temp>\Z-Script\bin\laz\demos\`
 

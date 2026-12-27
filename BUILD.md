@@ -143,7 +143,7 @@ set PM=<tools>\Z-PasMake\bin\pmmake.exe
 - `zscript.pms`：读取仓库根目录的 `zscript.pms`，生成全部工程文件；成功时输出中应包含：
 
 ```text
-projects=42 dproj=21 lpi=21 failed=0 warnings=0
+projects=44 dproj=21 lpi=23 failed=0 warnings=0
 ```
 
 - 如果机器上暂时没有安装 Lazarus / Delphi，只想先生成工程文件，可先跳过工具链检查（若你的 `pmmake` 版本支持）：
@@ -152,7 +152,7 @@ projects=42 dproj=21 lpi=21 failed=0 warnings=0
 "%PM%" zscript.pms --ignore-env
 ```
 
-这会在仓库中写出 **21 个 `.lpi` + 21 个 `.dproj`**（`ScriptEditor`、`ShimGen`、`ToolchainDemo` 的 Lazarus/Delphi 双版本，以及 18 个 `Demo_FPC` + 18 个 `Demo_Delphi` 演示工程）。
+这会在仓库中写出 **23 个 `.lpi` + 21 个 `.dproj`**（`ScriptEditor`、`ShimGen`、`ToolchainDemo` 的 Lazarus/Delphi 双版本，`ScriptCompiler` 与 `EmbedHost` 两个 Lazarus/FPC 工程，以及 18 个 `Demo_FPC` + 18 个 `Demo_Delphi` 演示工程）。
 
 > **到这里工程文件生成工作就结束了，后续由你操作**：可以用 Lazarus / Delphi IDE 打开对应 `.lpi` / `.dproj` 直接编译，也可以继续执行下面第 6、7 节的命令行编译。
 
@@ -167,6 +167,8 @@ cd /d <repos>\Z-Script
 if exist <temp>\Z-Script rmdir /s /q <temp>\Z-Script
 mkdir <temp>\Z-Script\units\cli\toolchain
 mkdir <temp>\Z-Script\units\gui\editor
+mkdir <temp>\Z-Script\units\gui\scriptcompiler
+mkdir <temp>\Z-Script\units\gui\embedhost
 mkdir <temp>\Z-Script\units\gui\shimgen
 mkdir <temp>\Z-Script\units\demos\laz
 mkdir <temp>\Z-Script\bin\laz\demos
@@ -189,6 +191,8 @@ for /d %D in (Demo_Delphi\_*) do if not exist <temp>\Z-Script\delphi\dcu\demos\%
 cd /d <repos>\Z-Script
 <Lazarus>\lazbuild.exe Demo_Dev\ToolchainDemo\ToolchainDemoLazarus.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\cli\toolchain --opt=-FEC:\Temp\Z-Script\bin\laz
 <Lazarus>\lazbuild.exe ScriptEditor\ZSynEditDemo.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\editor --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptCompiler\ZScriptCompiler.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\scriptcompiler --opt=-FEC:\Temp\Z-Script\bin\laz
+<Lazarus>\lazbuild.exe ScriptCompiler\examples\EmbedHost\EmbedHost.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\embedhost --opt=-FEC:\Temp\Z-Script\bin\laz
 <Lazarus>\lazbuild.exe ShimGen\ShimGenLaz.lpi --bm=Release --opt=-FUC:\Temp\Z-Script\units\gui\shimgen --opt=-FEC:\Temp\Z-Script\bin\laz
 for /d %D in (Demo_FPC\_*) do <Lazarus>\lazbuild.exe "%D\%~nD.lpi" --bm=Release --opt=-FUC:\Temp\Z-Script\units\demos\laz\%~nD --opt=-FEC:\Temp\Z-Script\bin\laz\demos
 ```
@@ -197,6 +201,8 @@ for /d %D in (Demo_FPC\_*) do <Lazarus>\lazbuild.exe "%D\%~nD.lpi" --bm=Release 
 
 - `<temp>\Z-Script\bin\laz\ToolchainDemoLazarus.exe`
 - `<temp>\Z-Script\bin\laz\ZSynEditDemo.exe`
+- `<temp>\Z-Script\bin\laz\ZScriptCompiler.exe`
+- `<temp>\Z-Script\bin\laz\EmbedHost.exe`
 - `<temp>\Z-Script\bin\laz\ShimGenLaz.exe`
 - `<temp>\Z-Script\bin\laz\demos\` 下 18 个演示 `.exe`
 

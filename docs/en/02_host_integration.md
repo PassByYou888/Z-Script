@@ -224,6 +224,7 @@ Full GUI examples: `ScriptEditor/` (Lazarus/SynEdit and Delphi/VCL) and `Demo_FP
 | Tool/sample | Purpose | Entry |
 |---|---|---|
 | `ScriptEditor/` | Script IDE: open/save `.zps`, run, stop, breakpoints, stepping, variables, symbol search | `.lpi` / `.dproj`, see `ScriptEditor/README.md` |
+| `ScriptCompiler/` | ZScript Editor Tool: embeddable Lazarus+FPC script editor/compiler for host apps (completion, signature help, jump, syntax check, debugging, global search); LCL+SynEdit only, no Delphi version | `.lpi`, see `ScriptCompiler/README.md` |
 | `ShimGen/` | Host wrapper generator GUI producing standard Pascal wrappers | `.lpi` / `.dproj`, see `ShimGen/README.md` |
 | `Demo_Dev/ToolchainDemo/` | Shared console host built with FPC/Lazarus/Delphi | README and `ToolchainDemo.zps` |
 | `Demo_FPC/_006_PascalScript_Backends/` | Both backends: output/timing comparison | Lazarus project |

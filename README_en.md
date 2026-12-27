@@ -36,7 +36,7 @@ Z-Script is not a simple expression evaluator; it is a complete Object Pascal sc
 - **Full language implementation**: lexer, parser, AST, symbol table, type system, tree-walk interpreter and an optional bytecode backend;
 - **Units and generics**: script `uses` resolution, unit aliases, generic instantiation and native host-call bridges;
 - **Host integration**: registered host functions, host class/record method bindings, global variables, output capture and an error channel;
-- **Debugging and tools**: debugger interface, symbol index, SynEdit script editor and the ShimGen host-wrapper generator;
+- **Debugging and tools**: debugger interface, symbol index, SynEdit script editor, embeddable ZScript Editor Tool and the ShimGen host-wrapper generator;
 - **Large sample corpus**: **326 `.zps` scripts** under `Scripts/` and `Demo_Dev/`, covering language features, algorithms, negative error cases, the debugger and large-program examples.
 
 All scripts use the **`.zps`** suffix. The repository stores relative paths only and does not depend on any absolute path or external Z library directory on the machine.
@@ -48,6 +48,8 @@ All scripts use the **`.zps`** suffix. The repository stores relative paths only
 **`src/`**: Contents: Core engine units, Z base library units, `Z.Define.inc`, and required prebuilt object files.
 
 **`ScriptEditor/`**: Contents: Script IDE for Lazarus (LCL + SynEdit) and Delphi (VCL).
+
+**`ScriptCompiler/`**: Contents: **ZScript Editor Tool**, an embeddable Lazarus + FPC (LCL + SynEdit) script editor/compiler tool that can also run standalone; supports member completion, signature help, hover/jump-to-declaration, syntax checking with error locations, breakpoint debugging, global symbol search, light/dark themes and font switching. **Lazarus + FPC only; no Delphi / VCL version**; see [`ScriptCompiler/README.md`](ScriptCompiler/README.md).
 
 **`ShimGen/`**: Contents: Host-wrapper generator GUI for Lazarus (LCL) and Delphi (VCL).
 
@@ -84,10 +86,10 @@ set PM=<tools>\Z-PasMake\bin\pmmake.exe
 A successful run prints something like:
 
 ```text
-projects=42 dproj=21 lpi=21 failed=0 warnings=0
+projects=44 dproj=21 lpi=23 failed=0 warnings=0
 ```
 
-At this point the repository contains **21 `.lpi` and 21 `.dproj` files**. Project generation ends here; compilation is up to you: open the projects in Lazarus / Delphi, or run the line-by-line `lazbuild` / `msbuild` commands in `BUILD_en.md`.
+At this point the repository contains **23 `.lpi` and 21 `.dproj` files**. Project generation ends here; compilation is up to you: open the projects in Lazarus / Delphi, or run the line-by-line `lazbuild` / `msbuild` commands in `BUILD_en.md`.
 
 > This repository does not bundle a prebuilt `pmmake.exe`. Download the Windows x64 prebuilt package from [Z-PasMake Releases](https://github.com/PassByYou888/Z-PasMake/releases/tag/v1.1), or build Z-PasMake from source. See [BUILD_en.md](BUILD_en.md) for both paths.
 
@@ -135,6 +137,8 @@ The core job of using the script engine is **compiling `.zps` into intermediate 
 
 **[ScriptEditor/README.md](ScriptEditor/README.md)**: Contents: Script IDE UI and command-line usage.
 
+**[ScriptCompiler/README.md](ScriptCompiler/README.md)**: Contents: ZScript Editor Tool (embeddable script editor/compiler, Lazarus + FPC only) usage.
+
 **[ShimGen/README.md](ShimGen/README.md)**: Contents: Host-wrapper generator usage.
 
 **[Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md)**: Contents: ToolchainDemo sample notes.
@@ -144,6 +148,7 @@ The core job of using the script engine is **compiling `.zps` into intermediate 
 ## Project status and boundaries
 
 - Verified toolchains: Windows 10/11 x64 (Lazarus/FPC and Delphi); Linux x86_64 FPC CLI/engine passed regression. Mobile (Android/iOS), IoT/embedded, macOS and other CPUs are source-portable and require on-target validation against the [porting checklist](docs/en/03_platform_and_cpu.md#6-porting-new-platform-validation-checklist) before release;
+- `ScriptCompiler/` (ZScript Editor Tool) is available for Lazarus + FPC (LCL + SynEdit) only; there is no Delphi / VCL version. `ScriptEditor/` and `ShimGen/` still ship both Lazarus and Delphi builds;
 - The core engine is pure Pascal and emits no target machine code, but intermediate code `TZPSBytecodeProgram` currently exists only in memory — there is no on-disk bytecode format and no cross-process/cross-platform copying;
 - The repository delivers source code and project-generation scripts, not prebuilt third-party compilers;
 - The engine supports tree-walk and bytecode execution backends; a few advanced semantics can differ between them (trust actual run results);

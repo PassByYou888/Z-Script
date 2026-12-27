@@ -24,7 +24,7 @@
 
 - Windows 10/11 x64：FPC 3.2.2 / Lazarus 4.8 与 Delphi 13（编译器 37.0）编译全部工具与 Demo；宿主示例、字节码生成与运行已实测。
 - Linux x86_64：FPC 3.2.2 下导出 8 个 CLI 产物，215 条官方语料 + 26 条专项通过，7 个大型脚本、ShimGen、HostDemo、字节码后端冒烟通过；Linux GUI 未构建。
-- 工程：仓库写出 21 个 `.lpi` + 21 个 `.dproj`，由 `zscript.pms` 统一生成。
+- 工程：仓库写出 23 个 `.lpi` + 21 个 `.dproj`，由 `zscript.pms` 统一生成；其中 `ScriptCompiler/`（ZScript Editor Tool）仅提供 Lazarus + FPC 版本，没有 Delphi / VCL 版本。
 
 ## 4. 源码设计目标、未验证平台与不支持项
 

@@ -151,6 +151,7 @@ Write(Engine.OutputText);                // 读取脚本输出
 | `Demo_FPC/_008_PascalScript_Threading/` | 工作线程运行脚本与合作式取消 |
 | `Demo_FPC/_014_PascalScript_Bytecode/` | 字节码检查器：编译、查看 Dump、对比双后端 |
 | `ScriptEditor/` | Lazarus/SynEdit 与 Delphi/VCL 脚本 IDE（运行、断点、步进、符号搜索） |
+| `ScriptCompiler/` | ZScript Editor Tool：Lazarus+FPC 可嵌入脚本编辑器/编译器（仅 LCL+SynEdit，无 Delphi 版本） |
 | `ShimGen/` | 宿主包装器生成器 GUI（Lazarus 与 Delphi） |
 
 ---
@@ -166,5 +167,6 @@ Write(Engine.OutputText);                // 读取脚本输出
 | [docs/zh/03_platform_and_cpu.md](docs/zh/03_platform_and_cpu.md) | 平台与 CPU 兼容模型、矩阵、边界、移植清单 |
 | [docs/zh/04_scenarios.md](docs/zh/04_scenarios.md) | 按使用场景引导的操作指南 |
 | [ScriptEditor/README.md](ScriptEditor/README.md) | 脚本 IDE 用法 |
+| [ScriptCompiler/README.md](ScriptCompiler/README.md) | ZScript Editor Tool 可嵌入编辑器/编译器用法（仅 Lazarus+FPC） |
 | [ShimGen/README.md](ShimGen/README.md) | 包装器生成器用法 |
 | [Demo_Dev/ToolchainDemo/README.md](Demo_Dev/ToolchainDemo/README.md) | 三工具链示例说明 |
