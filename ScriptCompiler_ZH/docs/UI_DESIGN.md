@@ -145,3 +145,8 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 - **UTF-8 光标列**：`EditorCharBeforeCaret` 用 `CharColToByteCol(lineText, SynEdit.CaretX) - 1` 取光标前字节，修复同一行前面有中文/全角字符时误读 `.`/`(`。
 - **owner-draw 防护**：`ListBoxCompDrawItem` 同时判断 `Objects[Index] = nil` 与非 `TZPSMemberInfo`，空项按普通文本绘制。
 - **回归覆盖**：`--selftest` 增加链式成员补全与括号回归（`P.` → 选 `Child` → `P.Child.` → `P.Child.(`、`P.Foo(` 签名、字段再点、前缀过滤）；真实窗口验证鼠标点击成员后立即打点可再次弹出下一级成员列表。
+## 真实程序语法恢复与状态栏同步修复（2026-12-29）
+
+- **解析器错误恢复**：正式程序出现未完成语句后，旧的 `FindDeclResync` 会跳回含空格的字符串字面量内部并永久循环；现改为单调前向扫描，用 `GetCommentEndPos`/`GetTextDeclEndPos` 整块跳过注释和字符串，仅匹配完整 ASCII 关键字。`GetWordEndPos` 返回字符串/注释完整末尾，`ParseUnitTail` 强制保证前向进展。这消除了正式脚本打点导致的界面冻结。
+- **状态栏清理**：owner-draw 状态栏必须由每次语法检查结果显式刷新，不能只在手动 F6 跳转分支更新。`RunSyntaxCheck(False)` 的通过分支现在始终调用 `SetStatus`，非跳转的错误分支也会刷新文字；自动语法检查恢复通过后，底部诊断摘要与状态栏不会再出现一个显示通过、一个残留旧错误的分裂状态。
+- **真实 GUI 证据**：严格加载 383 行完整正式脚本；F6 跳到第 356 行第 3 列；第 355 行真实输入 `T.` 弹出 17/17 成员；输入前缀 `ins` 过滤为 `Insert`；回车接受显示签名提示；补完 `T.Insert(70);` 后语法通过且状态栏显示通过文案。

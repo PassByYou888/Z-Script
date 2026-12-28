@@ -2830,12 +2830,9 @@ begin
         summary := '语法检查：通过 · 0 处问题';
         LabelDiagSummary.Caption := summary;
         LabelDiagSummary.Font.Color := FPalette.Success;
-        if AJumpToFirst then
-        begin
-          SetStatus('语法检查通过，没有发现语法错误');
-          if ASwitchOnClean then
-              PageBottom.ActivePage := TabDiagnostics;
-        end;
+        SetStatus('语法检查通过，没有发现语法错误');
+        if AJumpToFirst and ASwitchOnClean then
+            PageBottom.ActivePage := TabDiagnostics;
         Exit;
       end;
 
@@ -2896,7 +2893,9 @@ begin
         end
         else
             SetStatus(Format('语法检查发现 %d 处问题', [check.IssueCount]), True);
-      end;
+      end
+      else
+          SetStatus(Format('语法检查发现 %d 处问题', [check.IssueCount]), True);
     finally
       DisposeObject(check);
     end;

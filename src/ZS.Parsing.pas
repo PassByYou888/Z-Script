@@ -2609,6 +2609,18 @@ begin
 
   Result := GetWordBeginPos(cOffset, Include_C_0_to_32, BeginSplitCharSet);
 
+  { Treat a string literal / comment as one atomic token. Otherwise a space
+    inside a quoted string splits the token, leaving the returned end inside
+    the literal; callers that advance by the returned position can then jump
+    back to the literal start and loop forever. }
+  if (Result >= 1) and (Result <= L) then
+    begin
+      if isTextDecl(Result) then
+          Exit(GetTextDeclEndPos(Result));
+      if isComment(Result) then
+          Exit(GetCommentEndPos(Result));
+    end;
+
   while (not isWordSplitChar(ParsingData.Text[Result], EndDefaultChar, EndSplitCharSet)) do
     begin
       Inc(Result);

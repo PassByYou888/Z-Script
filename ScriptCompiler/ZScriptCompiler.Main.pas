@@ -3001,13 +3001,10 @@ begin
           'Syntax check: passed · 0 issues');
         LabelDiagSummary.Caption := summary;
         LabelDiagSummary.Font.Color := FPalette.Success;
-        if AJumpToFirst then
-        begin
-          SetStatus(UiT('语法检查通过，没有发现语法错误',
-            'Syntax check passed; no syntax errors found'));
-          if ASwitchOnClean then
-              PageBottom.ActivePage := TabDiagnostics;
-        end;
+        SetStatus(UiT('语法检查通过，没有发现语法错误',
+          'Syntax check passed; no syntax errors found'));
+        if AJumpToFirst and ASwitchOnClean then
+            PageBottom.ActivePage := TabDiagnostics;
         Exit;
       end;
 
@@ -3072,7 +3069,10 @@ begin
         else
             SetStatus(Format(UiT('语法检查发现 %d 处问题',
               'Syntax check found %d issue(s)'), [check.IssueCount]), True);
-      end;
+      end
+      else
+          SetStatus(Format(UiT('语法检查发现 %d 处问题',
+            'Syntax check found %d issue(s)'), [check.IssueCount]), True);
     finally
       DisposeObject(check);
     end;

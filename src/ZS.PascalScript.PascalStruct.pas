@@ -4436,12 +4436,14 @@ begin
             Break;
           end;
       else
-        Begin
-
-
-          if ePos <= bPos then
-              Break;
-          ParsePos := ePos;
+        begin
+          { Guarantee forward progress even when ParsePos lands exactly on
+            a token boundary (e.g. just after an empty string literal) where
+            GetWordBeginPos/GetWordEndPos returns the same end position. }
+          if ePos <= ParsePos then
+              Inc(ParsePos)
+          else
+              ParsePos := ePos;
         end;
       end;
     end;
@@ -4547,34 +4549,85 @@ const
     'procedure', 'function', 'constructor', 'destructor', 'class',
     'type', 'const', 'var', 'implementation', 'initialization');
 var
-  p, b, e: Integer;
+  p, b, e, L, nextPos: Integer;
   w: TP_String;
+  c: TP_Char;
   i: Integer;
   hit: Boolean;
+
+  function IsIdentStartChar(AC: TP_Char): Boolean;
+  var
+    O: Integer;
+  begin
+    O := Ord(AC);
+    Result := ((O >= 65) and (O <= 90)) or ((O >= 97) and (O <= 122)) or (O = 95);
+  end;
+
+  function IsIdentChar(AC: TP_Char): Boolean;
+  var
+    O: Integer;
+  begin
+    O := Ord(AC);
+    Result := IsIdentStartChar(AC) or ((O >= 48) and (O <= 57));
+  end;
+
 begin
   Result := 0;
   if AFromPos < 1 then
       AFromPos := 1;
+  L := ParsingData.L;
   p := AFromPos;
-  while p <= Length(PascalData.SourceText) do
+  while p <= L do
     begin
-      b := GetWordBeginPos(p, '');
-      e := GetWordEndPos(b, '');
-      if (b <= 0) or (e <= b) then
-          Break;
-      w := GetStr(b, e);
-      hit := False;
-      for i := Low(Keys) to High(Keys) do
-        if SameText(w.Text, Keys[i]) then
-          begin
-            hit := True;
-            Break;
-          end;
-      if hit then
-          Exit(b);
-      { Always move past the current word; otherwise a position inside a word
-        would rescan it forever. }
-      p := e + 1;
+      c := ParsingData.Text[p];
+      { Whitespace/control chars: advance one char. }
+      if Ord(c) <= 32 then
+        begin
+          Inc(p);
+          Continue;
+        end;
+      { Skip comments and string literals atomically. A resync scan that
+        enters a string literal containing a space must never jump back to
+        the literal start via GetWordBeginPos and stall forever. }
+      if isComment(p) then
+        begin
+          nextPos := GetCommentEndPos(p);
+          if nextPos <= p then
+              Inc(p)
+          else
+              p := nextPos;
+          Continue;
+        end;
+      if isTextDecl(p) then
+        begin
+          nextPos := GetTextDeclEndPos(p);
+          if nextPos <= p then
+              Inc(p)
+          else
+              p := nextPos;
+          Continue;
+        end;
+      { Match whole ASCII identifiers so keywords inside punctuation or
+        strings cannot be picked up, and always make forward progress. }
+      if IsIdentStartChar(c) then
+        begin
+          b := p;
+          while (p <= L) and IsIdentChar(ParsingData.Text[p]) do
+              Inc(p);
+          e := p;
+          w := GetStr(b, e);
+          hit := False;
+          for i := Low(Keys) to High(Keys) do
+            if SameText(w.Text, Keys[i]) then
+              begin
+                hit := True;
+                Break;
+              end;
+          if hit then
+              Exit(b);
+          Continue;
+        end;
+      Inc(p);
     end;
 end;
 

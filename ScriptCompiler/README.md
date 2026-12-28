@@ -250,6 +250,13 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 
 具体接口说明见仓库内 `src/` 单元接口及 `USAGE.md` 文档。
 
+## 真实程序语法恢复与状态栏同步修复（2026-12-29）
+
+- **正式程序语法错误后不再卡死**：修复引擎错误恢复扫描 `FindDeclResync`（改为单调前向扫描，跳过注释/字符串字面量），并让 `GetWordEndPos` 将字符串/注释作为不可拆分的完整 token；`ParseUnitTail` 增加强制前向进展保护。真实复杂脚本（多方法、record/class、`with`、含空格字符串、中文注释）在未完成输入状态下按 `.` 不再冻结界面。
+- **状态栏与诊断结果保持同步**：自动语法检查恢复通过时始终更新状态栏（中英文按当前界面语言显示，英文为“Syntax check passed; no syntax errors found”）；非跳转模式发现问题时也刷新状态文字，不再残留上一次 `F6` 的错误消息。
+- **真实 GUI 回归**：完整正式脚本加载 → `F6` 定位错误至第 356 行第 3 列 → 第 355 行输入 `T.` 弹出 17/17 成员 → 输入 `ins` 过滤 `Insert` → 回车接受并弹出 `procedure Insert(AKey: Integer)` 签名 → 补完 `T.Insert(70);` 后语法通过且状态栏显示通过。
+- **已知能力边界**：数组字段（如 `T.Nodes.`）的下一级成员补全尚未实现，不会崩溃，但不会列出数组元素成员。
+
 ## 已知限制
 
 0. **平台版本**：当前仅提供 Lazarus + FPC（LCL + SynEdit）版本，**没有 Delphi / VCL 版本**；Delphi 项目不能直接嵌入或编译本工具。
