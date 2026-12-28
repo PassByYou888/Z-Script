@@ -1,6 +1,6 @@
 === ZScriptEditorTool selftest ===
 editor_lines=86
-layout splitters_ok=True right=7x568 bottom=1380x6 editor=1011x568 right_panel=362x568 bottom_panel=1380x200 shortcut_anchor_right=True
+layout splitters_ok=True right=7x564 bottom=1380x6 editor=1011x564 right_panel=362x564 bottom_panel=1380x200 shortcut_anchor_right=True
 completion visible=True count=5 has_Bump=True
 signature visible=True title=Signature · C.Add  (1/1) active_param=1
 hover visible=True title=[method] TBaseCounter.Describe

@@ -160,3 +160,10 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 - 语法检查使用引擎独立解析器，不携带宿主类型表；默认示例因此不直接声明宿主类型变量，宿主类仍可被运行时调用与全局搜索发现。
 - 嵌入窗体的尺寸同步使用 80 ms 定时器（LCL `TCustomForm` 嵌入不自动响应宿主缩放），宿主拖动缩放时最多延迟约 80 ms 跟上。
 - 搜索/结构/调试等辅助面板为工具级实现，接入宿主应用时可替换为富交互组件，但浮层、主题、设置持久化和引擎 API 调用方式可直接复用。
+## IntelliSense stability fix (2026-12-29)
+
+- **Safe release order**: when closing the member completion popup, hide `PanelCompletion` first, clear each `ListBoxComp.Items.Objects[i]` to nil, clear the list and reset `ItemIndex`, then free `FCompletion` last. This prevents owner-draw or list clearing from touching freed `TZPSMemberInfo` objects.
+- **Mouse accept timing**: set `ListBoxComp.ClickOnSelChange := False` so accepting a member happens on mouse-up as a single OnClick instead of during selection change on mouse-down, avoiding focus/capture races. Focus returns to SynEdit and the next dot opens the next member list immediately.
+- **UTF-8 caret column**: `EditorCharBeforeCaret` now converts `SynEdit.CaretX` with `CharColToByteCol(lineText, SynEdit.CaretX) - 1` before reading the character before the caret, so `.` and `(` after Chinese/full-width characters are detected correctly.
+- **Owner-draw guard**: `ListBoxCompDrawItem` checks both `Objects[Index] = nil` and non-`TZPSMemberInfo` entries and draws such rows as plain text.
+- **Regression coverage**: the Chinese template's `--selftest` adds chained completion checks (`P.` → select `Child` → `P.Child.` → `P.Child.(`, `P.Foo(` signature help, field chaining, prefix filtering) and passes; the English template and both PascalScriptStudio templates rebuild in Release and pass their existing selftests. Real-window testing on the Chinese debug build confirms clicking a member and typing another dot opens the next member list without crashing.

@@ -1283,8 +1283,8 @@ begin
     eoBracketHighlight, eoPersistentCaret];
   SynEdit.TabWidth := 2;
   SynEdit.RightEdge := 100;
+  ListBoxComp.ClickOnSelChange := False;
   ListBoxComp.OnClick := @ListBoxCompClick;
-
   ComboTheme.Items.Clear;
   ComboTheme.Items.Add('浅色');
   ComboTheme.Items.Add('深色');
@@ -1910,23 +1910,22 @@ end;
 function TZScriptCompilerForm.EditorCharBeforeCaret(out ACh: Char): Boolean;
 var
   lineText: string;
-  col: Integer;
+  bytePos: Integer;
 begin
   ACh := #0;
   Result := False;
   if (SynEdit.CaretY < 1) or (SynEdit.CaretY > SynEdit.Lines.Count) then
       Exit;
   lineText := SynEdit.Lines[SynEdit.CaretY - 1];
-  col := SynEdit.CaretX - 1;
-  { LCL SynEdit 的列按 UTF-8 字符计；这里只用于识别 ASCII 的 '.' 和 '(',
-    所以按字节读取前一个字符即可。 }
-  if (col >= 1) and (col <= Length(lineText)) then
+  { CaretX 按 UTF-8 字符计；转成字节位置后再取光标前一个 ASCII 字符，
+    避免同一行前面有中文/全角字符时误读成别的字节。 }
+  bytePos := CharColToByteCol(lineText, SynEdit.CaretX) - 1;
+  if (bytePos >= 1) and (bytePos <= Length(lineText)) then
   begin
-    ACh := lineText[col];
+    ACh := lineText[bytePos];
     Result := True;
   end;
 end;
-
 function TZScriptCompilerForm.ByteColAt(ALine, ACharCol: Integer): Integer;
 begin
   if (ALine < 1) or (ALine > SynEdit.Lines.Count) then
@@ -2129,19 +2128,30 @@ begin
 end;
 
 procedure TZScriptCompilerForm.CloseMemberCompletion;
+var
+  i: Integer;
 begin
+  { 安全释放顺序：先隐藏浮层，再解除列表项对补全成员对象的引用并清空列表，
+    最后才释放 FCompletion，避免 owner-draw/清空期间访问已释放的
+    TZPSMemberInfo（选中成员后再输入点号/括号时出现崩溃或异常）。 }
+  if PanelCompletion <> nil then
+      PanelCompletion.Visible := False;
+  if ListBoxComp <> nil then
+  begin
+    ListBoxComp.Items.BeginUpdate;
+    try
+      for i := 0 to ListBoxComp.Items.Count - 1 do
+          ListBoxComp.Items.Objects[i] := nil;
+      ListBoxComp.Items.Clear;
+      ListBoxComp.ItemIndex := -1;
+    finally
+      ListBoxComp.Items.EndUpdate;
+    end;
+  end;
   if FCompletion <> nil then
       FreeAndNil(FCompletion);
   FCompPrefixLen := 0;
-  if ListBoxComp <> nil then
-  begin
-    ListBoxComp.Items.Clear;
-    ListBoxComp.ItemIndex := -1;
-  end;
-  if PanelCompletion <> nil then
-      PanelCompletion.Visible := False;
 end;
-
 procedure TZScriptCompilerForm.CloseSignatureHelp;
 begin
   FSigOpen := False;
@@ -3416,7 +3426,8 @@ begin
       rightEdge := lb.ClientWidth - 2;
   if rightEdge <= ARect.Left + 16 then
       Exit;
-  if not (lb.Items.Objects[Index] is TZPSMemberInfo) then
+  if (lb.Items.Objects[Index] = nil) or
+     (not (lb.Items.Objects[Index] is TZPSMemberInfo)) then
   begin
     SetCanvasFont(cv, 'Microsoft YaHei UI', -13, [], FPalette.Text);
     DrawClippedText(cv, Rect(ARect.Left + 10, ARect.Top + 5, rightEdge,
@@ -4065,6 +4076,11 @@ var
   ok: Boolean;
   info, oldText: string;
   oldY, oldX: Integer;
+  chainOldText: string;
+  chainOldY, chainOldX: Integer;
+  key: Word;
+  childIdx, fooIdx: Integer;
+  chainLineText: string;
   entry: TScriptSearchEntry;
   diagEntry: TDiagEntry;
   hasClass, hasBuiltin, found: Boolean;
@@ -4137,6 +4153,202 @@ begin
   end
   else
       FSelfTestReport.Add('signature: line C.Add not found');
+
+  { 2b. 链式成员补全与括号回归：选中成员后再打点、两层成员后打括号、
+    以及带前缀接受成员，旧实现曾在释放顺序上访问悬空 TZPSMemberInfo。 }
+  chainOldText := SynEdit.Lines.Text;
+  chainOldY := SynEdit.CaretY;
+  chainOldX := SynEdit.CaretX;
+  try
+    FLoadingUI := True;
+    try
+      SynEdit.Lines.Text :=
+        'unit Chain;' + LineEnding +
+        'interface' + LineEnding +
+        'type' + LineEnding +
+        '  TChild = class' + LineEnding +
+        '  public' + LineEnding +
+        '    N: Integer;' + LineEnding +
+        '    function Bar(X: Integer): Integer;' + LineEnding +
+        '  end;' + LineEnding +
+        '  TParent = class' + LineEnding +
+        '  public' + LineEnding +
+        '    Child: TChild;' + LineEnding +
+        '    procedure Foo;' + LineEnding +
+        '  end;' + LineEnding +
+        'implementation' + LineEnding +
+        'procedure Run;' + LineEnding +
+        'var' + LineEnding +
+        '  P: TParent;' + LineEnding +
+        'begin' + LineEnding +
+        '  P.' + LineEnding +
+        'end;' + LineEnding +
+        'end.';
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := 5;
+      UpdateMemberCompletionAtCaret;
+      if PanelCompletion.Visible and ListBoxComp.HandleAllocated then
+          ListBoxComp.Repaint;
+      FSelfTestReport.Add(Format('chain_dot1 visible=%s count=%d',
+        [BoolToStr(PanelCompletion.Visible, True), ListBoxComp.Items.Count]));
+      childIdx := -1;
+      fooIdx := -1;
+      for i := 0 to ListBoxComp.Items.Count - 1 do
+        if (ListBoxComp.Items.Objects[i] is TZPSMemberInfo) then
+        begin
+          if SameText(TZPSMemberInfo(ListBoxComp.Items.Objects[i]).Name, 'Child') then
+              childIdx := i;
+          if SameText(TZPSMemberInfo(ListBoxComp.Items.Objects[i]).Name, 'Foo') then
+              fooIdx := i;
+        end;
+      if childIdx >= 0 then
+      begin
+        ListBoxComp.ItemIndex := childIdx;
+        ListBoxCompClick(nil);
+      end;
+      chainLineText := SynEdit.Lines[18];
+      FSelfTestReport.Add(Format('chain_accept_child text=[%s] completion_nil=%s caret=%d,%d block=%d,%d-%d,%d',
+        [chainLineText, BoolToStr(FCompletion = nil, True),
+        SynEdit.CaretX, SynEdit.CaretY,
+        SynEdit.BlockBegin.X, SynEdit.BlockBegin.Y,
+        SynEdit.BlockEnd.X, SynEdit.BlockEnd.Y]));
+
+      { 选中字段 Child 后再打一个点，应弹出 TChild 的成员。 }
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := Length(chainLineText) + 1;
+      SynEdit.SelText := '.';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      if PanelCompletion.Visible and ListBoxComp.HandleAllocated then
+          ListBoxComp.Repaint;
+      FSelfTestReport.Add(Format('chain_dot2 text=[%s] visible=%s count=%d',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True),
+        ListBoxComp.Items.Count]));
+
+      { 两层成员后打左括号：应关闭补全且不崩溃。 }
+      SynEdit.SelText := '(';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      FSelfTestReport.Add(Format('chain_dot2_paren text=[%s] completion_visible=%s',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True)]));
+      { 输入链式点号/括号后，后台语法检查与大纲刷新不得崩溃。 }
+      ok := RunSyntaxCheck(False);
+      RefreshOutline;
+      RefreshSearch;
+      FSelfTestReport.Add(Format('chain_syntax text=[%s] ok=%s issues=%d outline=%d search=%d',
+        [SynEdit.Lines[18], BoolToStr(ok, True), ListDiagnostics.Items.Count,
+        ListOutline.Items.Count, ListSearch.Items.Count]));
+      CloseMemberCompletion;
+      CloseSignatureHelp;
+
+      { 选中方法 Foo 后自动补左括号，再在括号内打点。 }
+      SynEdit.Lines[18] := '  P.';
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := 5;
+      UpdateMemberCompletionAtCaret;
+      if PanelCompletion.Visible and ListBoxComp.HandleAllocated then
+          ListBoxComp.Repaint;
+      fooIdx := -1;
+      for i := 0 to ListBoxComp.Items.Count - 1 do
+        if (ListBoxComp.Items.Objects[i] is TZPSMemberInfo) and
+           SameText(TZPSMemberInfo(ListBoxComp.Items.Objects[i]).Name, 'Foo') then
+            fooIdx := i;
+      if fooIdx >= 0 then
+      begin
+        ListBoxComp.ItemIndex := fooIdx;
+        ListBoxCompClick(nil);
+      end;
+      FSelfTestReport.Add(Format('chain_accept_method text=[%s] sig_visible=%s',
+        [SynEdit.Lines[18], BoolToStr(PanelSignature.Visible, True)]));
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := Length(SynEdit.Lines[18]) + 1;
+      SynEdit.SelText := '.';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      FSelfTestReport.Add(Format('chain_method_dot text=[%s] completion_visible=%s sig_visible=%s',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True),
+        BoolToStr(PanelSignature.Visible, True)]));
+      ok := RunSyntaxCheck(False);
+      RefreshOutline;
+      FSelfTestReport.Add(Format('chain_method_syntax text=[%s] ok=%s issues=%d outline=%d',
+        [SynEdit.Lines[18], BoolToStr(ok, True), ListDiagnostics.Items.Count,
+        ListOutline.Items.Count]));
+      CloseMemberCompletion;
+      CloseSignatureHelp;
+
+      { 选中基本类型字段后再打点、打括号：无成员可列时应安静关闭。 }
+      SynEdit.Lines[18] := '  P.Child.';
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := 11;
+      UpdateMemberCompletionAtCaret;
+      if PanelCompletion.Visible and ListBoxComp.HandleAllocated then
+          ListBoxComp.Repaint;
+      childIdx := -1;
+      for i := 0 to ListBoxComp.Items.Count - 1 do
+        if (ListBoxComp.Items.Objects[i] is TZPSMemberInfo) and
+           SameText(TZPSMemberInfo(ListBoxComp.Items.Objects[i]).Name, 'N') then
+            childIdx := i;
+      if childIdx >= 0 then
+      begin
+        ListBoxComp.ItemIndex := childIdx;
+        ListBoxCompClick(nil);
+      end;
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := Length(SynEdit.Lines[18]) + 1;
+      SynEdit.SelText := '.';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      FSelfTestReport.Add(Format('chain_primitive_dot text=[%s] visible=%s',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True)]));
+      SynEdit.SelText := '(';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      FSelfTestReport.Add(Format('chain_primitive_paren text=[%s] visible=%s',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True)]));
+      RunSyntaxCheck(False);
+      RefreshOutline;
+      CloseMemberCompletion;
+      CloseSignatureHelp;
+
+      { 带前缀补全：输入 P.Ch 后接受 Child，不应把前缀重复插入。 }
+      SynEdit.Lines[18] := '  P.Ch';
+      SynEdit.CaretY := 19;
+      SynEdit.CaretX := 7;
+      UpdateMemberCompletionAtCaret;
+      FSelfTestReport.Add(Format('chain_prefix visible=%s count=%d',
+        [BoolToStr(PanelCompletion.Visible, True), ListBoxComp.Items.Count]));
+      if ListBoxComp.Items.Count > 0 then
+      begin
+        ListBoxComp.ItemIndex := 0;
+        ListBoxCompClick(nil);
+      end;
+      FSelfTestReport.Add(Format('chain_prefix_accept text=[%s] caret=%d,%d block=%d,%d-%d,%d',
+        [SynEdit.Lines[18], SynEdit.CaretX, SynEdit.CaretY,
+        SynEdit.BlockBegin.X, SynEdit.BlockBegin.Y,
+        SynEdit.BlockEnd.X, SynEdit.BlockEnd.Y]));
+      { 带前缀接受后再直接打点：验证选区已收起，不会把成员名替换成点。 }
+      SynEdit.CaretY := 19;
+      SynEdit.SelText := '.';
+      key := 0;
+      SynEditKeyUp(SynEdit, key, []);
+      FSelfTestReport.Add(Format('chain_prefix_accept_dot text=[%s] visible=%s count=%d',
+        [SynEdit.Lines[18], BoolToStr(PanelCompletion.Visible, True),
+        ListBoxComp.Items.Count]));
+      CloseMemberCompletion;
+      CloseSignatureHelp;
+    finally
+      FLoadingUI := False;
+    end;
+  finally
+    FLoadingUI := True;
+    try
+      SynEdit.Lines.Text := chainOldText;
+      SynEdit.CaretY := chainOldY;
+      SynEdit.CaretX := chainOldX;
+    finally
+      FLoadingUI := False;
+    end;
+  end;
 
   { 3. 悬停声明提示（不依赖真实鼠标移动）：取表达式末尾的 C.Describe。 }
   line := 0;

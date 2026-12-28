@@ -3,6 +3,19 @@ editor_lines=86
 layout splitters_ok=True right=7x564 bottom=1380x6 editor=1011x564 right_panel=362x564 bottom_panel=1380x200 shortcut_anchor_right=True
 completion visible=True count=5 has_Bump=True
 signature visible=True title=签名提示 · C.Add  (1/1) active_param=1
+chain_dot1 visible=True count=2
+chain_accept_child text=[  P.Child] completion_nil=True caret=10,19 block=10,19-10,19
+chain_dot2 text=[  P.Child.] visible=True count=2
+chain_dot2_paren text=[  P.Child.(] completion_visible=False
+chain_syntax text=[  P.Child.(] ok=True issues=0 outline=5 search=1
+chain_accept_method text=[  P.Foo(] sig_visible=True
+chain_method_dot text=[  P.Foo(.] completion_visible=False sig_visible=False
+chain_method_syntax text=[  P.Foo(.] ok=False issues=1 outline=5
+chain_primitive_dot text=[  P.Child.N.] visible=False
+chain_primitive_paren text=[  P.Child.N.(] visible=False
+chain_prefix visible=True count=1
+chain_prefix_accept text=[  P.Child] caret=10,19 block=10,19-10,19
+chain_prefix_accept_dot text=[  P.Child.] visible=True count=2
 hover visible=True title=[method] TBaseCounter.Describe
 find_declaration ok=True line=22 col=14 info=[method] TCounter.Add  function Add(A: Integer; B: Integer): Integer
 search_script query=TCounter hits=5 found=True

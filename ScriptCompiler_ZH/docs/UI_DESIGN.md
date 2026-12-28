@@ -138,3 +138,10 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 - 语法检查使用引擎独立解析器，不携带宿主类型表；默认示例因此不直接声明宿主类型变量，宿主类仍可被运行时调用与全局搜索发现。
 - 嵌入窗体的尺寸同步使用 80 ms 定时器（LCL `TCustomForm` 嵌入不自动响应宿主缩放），宿主拖动缩放时最多延迟约 80 ms 跟上。
 - 搜索/结构/调试等辅助面板为工具级实现，接入宿主应用时可替换为富交互组件，但浮层、主题、设置持久化和引擎 API 调用方式可直接复用。
+## IntelliSense 稳定性修复（2026-12-29）
+
+- **安全释放顺序**：关闭成员补全浮层时先隐藏 `PanelCompletion`，把 `ListBoxComp.Items.Objects[i]` 置 nil 后清空列表并复位 `ItemIndex`，最后才 `FreeAndNil(FCompletion)`；避免清空/owner-draw 期间访问已释放的 `TZPSMemberInfo`。
+- **鼠标点击时机**：`ListBoxComp.ClickOnSelChange := False`，鼠标改变选择时不立即触发 OnClick，只在鼠标抬起触发一次接受，避免按下即关闭浮层的焦点与捕获竞态；接受后焦点回到 SynEdit，可立刻继续输入点号。
+- **UTF-8 光标列**：`EditorCharBeforeCaret` 用 `CharColToByteCol(lineText, SynEdit.CaretX) - 1` 取光标前字节，修复同一行前面有中文/全角字符时误读 `.`/`(`。
+- **owner-draw 防护**：`ListBoxCompDrawItem` 同时判断 `Objects[Index] = nil` 与非 `TZPSMemberInfo`，空项按普通文本绘制。
+- **回归覆盖**：`--selftest` 增加链式成员补全与括号回归（`P.` → 选 `Child` → `P.Child.` → `P.Child.(`、`P.Foo(` 签名、字段再点、前缀过滤）；真实窗口验证鼠标点击成员后立即打点可再次弹出下一级成员列表。

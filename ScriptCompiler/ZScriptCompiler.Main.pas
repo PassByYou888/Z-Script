@@ -1415,8 +1415,8 @@ begin
     eoBracketHighlight, eoPersistentCaret];
   SynEdit.TabWidth := 2;
   SynEdit.RightEdge := 100;
+  ListBoxComp.ClickOnSelChange := False;
   ListBoxComp.OnClick := @ListBoxCompClick;
-
   ComboLanguage.Items.Clear;
   ComboLanguage.Items.Add('English');
   ComboLanguage.Items.Add('中文');
@@ -2073,23 +2073,22 @@ end;
 function TZScriptCompilerForm.EditorCharBeforeCaret(out ACh: Char): Boolean;
 var
   lineText: string;
-  col: Integer;
+  bytePos: Integer;
 begin
   ACh := #0;
   Result := False;
   if (SynEdit.CaretY < 1) or (SynEdit.CaretY > SynEdit.Lines.Count) then
       Exit;
   lineText := SynEdit.Lines[SynEdit.CaretY - 1];
-  col := SynEdit.CaretX - 1;
-  { LCL SynEdit 的列按 UTF-8 字符计；这里只用于识别 ASCII 的 '.' 和 '(',
-    所以按字节读取前一个字符即可。 }
-  if (col >= 1) and (col <= Length(lineText)) then
+  { CaretX 按 UTF-8 字符计；转成字节位置后再取光标前一个 ASCII 字符，
+    避免同一行前面有中文/全角字符时误读成别的字节。 }
+  bytePos := CharColToByteCol(lineText, SynEdit.CaretX) - 1;
+  if (bytePos >= 1) and (bytePos <= Length(lineText)) then
   begin
-    ACh := lineText[col];
+    ACh := lineText[bytePos];
     Result := True;
   end;
 end;
-
 function TZScriptCompilerForm.ByteColAt(ALine, ACharCol: Integer): Integer;
 begin
   if (ALine < 1) or (ALine > SynEdit.Lines.Count) then
@@ -2295,19 +2294,30 @@ begin
 end;
 
 procedure TZScriptCompilerForm.CloseMemberCompletion;
+var
+  i: Integer;
 begin
+  { 安全释放顺序：先隐藏浮层，再解除列表项对补全成员对象的引用并清空列表，
+    最后才释放 FCompletion，避免 owner-draw/清空期间访问已释放的
+    TZPSMemberInfo（选中成员后再输入点号/括号时出现崩溃或异常）。 }
+  if PanelCompletion <> nil then
+      PanelCompletion.Visible := False;
+  if ListBoxComp <> nil then
+  begin
+    ListBoxComp.Items.BeginUpdate;
+    try
+      for i := 0 to ListBoxComp.Items.Count - 1 do
+          ListBoxComp.Items.Objects[i] := nil;
+      ListBoxComp.Items.Clear;
+      ListBoxComp.ItemIndex := -1;
+    finally
+      ListBoxComp.Items.EndUpdate;
+    end;
+  end;
   if FCompletion <> nil then
       FreeAndNil(FCompletion);
   FCompPrefixLen := 0;
-  if ListBoxComp <> nil then
-  begin
-    ListBoxComp.Items.Clear;
-    ListBoxComp.ItemIndex := -1;
-  end;
-  if PanelCompletion <> nil then
-      PanelCompletion.Visible := False;
 end;
-
 procedure TZScriptCompilerForm.CloseSignatureHelp;
 begin
   FSigOpen := False;
@@ -3611,7 +3621,8 @@ begin
       rightEdge := lb.ClientWidth - 2;
   if rightEdge <= ARect.Left + 16 then
       Exit;
-  if not (lb.Items.Objects[Index] is TZPSMemberInfo) then
+  if (lb.Items.Objects[Index] = nil) or
+     (not (lb.Items.Objects[Index] is TZPSMemberInfo)) then
   begin
     SetCanvasFont(cv, 'Microsoft YaHei UI', -13, [], FPalette.Text);
     DrawClippedText(cv, Rect(ARect.Left + 10, ARect.Top + 5, rightEdge,
