@@ -275,3 +275,9 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 - **无方法体声明不再被误报为“没有 begin”**：`external 'demo.dll' name 'Add';`、`forward;`、`abstract;` 等 implementation 区声明及类方法实现按无方法体处理，不再报 `method body expected`；同时支持类字段多名称声明 `X, Y: Integer;`。
 - **纯库 `uses` 依赖可独立解析**：`TZPSSyntaxCheck` 新增 `OnGetFile` 回调，引擎 `CreateSyntaxCheck` 注入 `HandleGetFile`，独立检查库单元时按引擎搜索路径/`OnReadUnitText` 读取被 `uses` 的依赖单元，不再把跨单元类型误报为无效类型。
 - **验证**：复现库（`uses UVector` + 多字段类 + `forward` + `external`）在中文版真实 GUI 按 `F6` 通过并显示“语法检查：通过 · 0 处问题”；`--selftest` 新增 `syntax_library` 与 `syntax_program_nobegin`；84 个示例库中 78 个通过，其余 6 个 GenericLab 库使用 `generic`/`specialize` 泛型语法，独立语法检查暂未做泛型展开，作为已知边界。
+## 补全浮层焦点保护与退格修复（2026-12-29）
+
+- **问题现象**：输入点号弹出成员补全列表后，如果鼠标点过或拖动过补全列表而没有接受成员，再按退格键没有任何反应，点号删不掉，浮层也不关闭。根因是 `ListBoxComp` 参与键盘焦点并抢走焦点，`SynEdit` 收不到编辑键。
+- **焦点保护**：补全列表只作为拾取列表，设置 `ListBoxComp.TabStop := False`；并通过 `ListBoxComp.OnEnter` 在列表意外获得焦点时立即把焦点还给 `SynEdit`，同时保留鼠标点击/拖动后抬起接受成员的原有行为。
+- **编辑键兜底**：`FormKeyDown` 在补全打开时若焦点不在编辑器先归还焦点，只把方向键、回车、Tab、Esc 交给原有导航逻辑，退格/删除等编辑键不再被吞掉；`SynEditKeyUp` 对 Ctrl/Alt 组合键后的补全与签名浮层做重新解析或关闭，Ctrl+Backspace / Ctrl+Delete 不再残留旧状态。
+- **验证**：`--selftest` 新增 `completion_focus_guard tabstop_off=True active_is_editor=True`；真实窗口交互矩阵覆盖纯键盘退格、鼠标点击/拖动列表后退格、鼠标点击接受成员、Esc 后 Backspace、过滤后连续两次 Backspace、方向键+回车接受、`P.Foo(` 签名浮层 Backspace 七个场景，全部通过。

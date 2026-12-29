@@ -155,3 +155,9 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 - **库/主程序分流不弹假错误**：纯 `unit` 库检查通过时保持原光标位置，不跳文首；主程序缺少主 `begin` 时报告 `program requires main begin block` 并把光标定位到 1 基错误行/列。此前 `external`/`forward` 被误当作“需要 begin 的方法实现”，导致用户看到“没有 begin”的假错误，本轮在解析器层修正，不是用 UI 隐藏诊断。
 - **诊断位置仍遵循 1 基行列**：库语法错误（如 `unit_badbody`、`unit_ext_bad`、`unit_forward_bad`）返回具体行列并在 `F6` 时跳转；错误文本、诊断摘要与状态栏三处保持一致。
 - **独立库的 `uses` 也能检查**：宿主/工具通过 `TZPSSyntaxCheck.OnGetFile` 把引擎单元解析回调传入独立解析器，用户在纯库中 `uses UVector;` 并声明 `TVector` 时不会误报 `var type invalidation`，编辑体验与把库包含在主程序中的检查结果一致。
+## 成员补全浮层焦点保护与退格交互修复（2026-12-29）
+
+- **补全列表不抢键盘焦点**：`ListBoxComp.TabStop := False`，并绑定 `OnEnter`：补全浮层可见且 `SynEdit` 未聚焦时立即 `SynEdit.SetFocus`。列表仍可用鼠标点击/拖动选择，鼠标抬起时正常接受成员，但不会让列表项出现焦点虚线框或吞掉编辑键。
+- **退格/删除键不再被浮层吞掉**：`FormKeyDown` 先检查 `SynEdit.Focused`，必要时归还焦点；补全打开时仅放行 `VK_UP/VK_DOWN/VK_RETURN/VK_TAB/VK_ESCAPE` 给 `SynEditKeyDown`，其余编辑键直接进入 `SynEdit` 正常删除字符并刷新/关闭补全浮层。
+- **Ctrl 组合键后的旧浮层状态**：`SynEditKeyUp` 不再在遇到 Ctrl/Alt 时直接退出；补全打开时遇到 Ctrl+Backspace / Ctrl+Delete 会按新光标位置重算补全，否则关闭补全；签名提示打开时同理重算或关闭，避免旧状态残留。
+- **回归验收**：`--selftest` 的 `completion_focus_guard` 断言列表 `TabStop=False` 且 `ActiveControl` 为编辑器；真实窗口七场景交互矩阵全部通过（详见 README）。

@@ -2,6 +2,7 @@
 editor_lines=86
 layout splitters_ok=True right=7x564 bottom=1380x6 editor=1011x564 right_panel=362x564 bottom_panel=1380x200 shortcut_anchor_right=True
 completion visible=True count=5 has_Bump=True
+completion_focus_guard tabstop_off=True active_is_editor=True
 signature visible=True title=签名提示 · C.Add  (1/1) active_param=1
 chain_dot1 visible=True count=2
 chain_accept_child text=[  P.Child] completion_nil=True caret=10,19 block=10,19-10,19

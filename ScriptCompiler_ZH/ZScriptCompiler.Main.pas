@@ -330,7 +330,8 @@ type
     procedure UpdateSignatureAtCaret;
     procedure MoveCompletionSelection(ADelta: Integer);
     procedure AcceptCompletion;
-    procedure ListBoxCompClick(Sender: TObject);
+    procedure ListBoxCompEnter(Sender: TObject);
+procedure ListBoxCompClick(Sender: TObject);
     procedure TriggerIntelliSenseAtCaret;
 
     { 声明悬停 }
@@ -1284,6 +1285,8 @@ begin
   SynEdit.TabWidth := 2;
   SynEdit.RightEdge := 100;
   ListBoxComp.ClickOnSelChange := False;
+  ListBoxComp.TabStop := False;
+  ListBoxComp.OnEnter := @ListBoxCompEnter;
   ListBoxComp.OnClick := @ListBoxCompClick;
   ComboTheme.Items.Clear;
   ComboTheme.Items.Add('浅色');
@@ -1381,10 +1384,15 @@ end;
 procedure TZScriptCompilerForm.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 begin
-  { 补全列表打开时，导航键先交给 SynEditKeyDown 处理。 }
+  { 补全列表打开时，编辑区始终持有键盘焦点；导航键先交给
+    SynEditKeyDown 处理，退格/删除等编辑键正常落到 SynEdit。 }
   if (FCompletion <> nil) and PanelCompletion.Visible then
+  begin
+    if (SynEdit <> nil) and (not SynEdit.Focused) then
+        SynEdit.SetFocus;
     if Key in [VK_UP, VK_DOWN, VK_RETURN, VK_TAB, VK_ESCAPE] then
         Exit;
+  end;
 
   if (Key = VK_F9) and (Shift = []) then
     begin
@@ -2412,6 +2420,15 @@ begin
   end;
 end;
 
+procedure TZScriptCompilerForm.ListBoxCompEnter(Sender: TObject);
+begin
+  { 成员补全列表只作为拾取列表，不保留键盘焦点；鼠标拖动/点选后立即
+    将焦点还给编辑器，避免随后退格或继续输入过滤字符落到列表而失效。 }
+  if (FCompletion <> nil) and PanelCompletion.Visible and (SynEdit <> nil) and
+     (not SynEdit.Focused) then
+      SynEdit.SetFocus;
+end;
+
 procedure TZScriptCompilerForm.ListBoxCompClick(Sender: TObject);
 var
   idx: Integer;
@@ -2501,7 +2518,25 @@ begin
   if IsModifierKey(Key) then
       Exit;
   if (ssCtrl in Shift) or (ssAlt in Shift) then
-      Exit;
+  begin
+    { Ctrl+Backspace/Ctrl+Delete 也会修改文本，补全/签名浮层需要同步刷新；
+      其它带 Ctrl/Alt 的快捷键不保持旧浮层。 }
+    if (FCompletion <> nil) and PanelCompletion.Visible then
+    begin
+      if (Key in [VK_BACK, VK_DELETE]) and (not (ssAlt in Shift)) then
+          UpdateMemberCompletionAtCaret
+      else
+          CloseMemberCompletion;
+    end;
+    if FSigOpen then
+    begin
+      if (Key in [VK_BACK, VK_DELETE]) and (not (ssAlt in Shift)) then
+          UpdateSignatureAtCaret
+      else
+          CloseSignatureHelp;
+    end;
+    Exit;
+  end;
   hasCh := EditorCharBeforeCaret(ch);
 
   if hasCh and (ch = '.') then
@@ -4125,6 +4160,12 @@ begin
     FSelfTestReport.Add(Format('completion visible=%s count=%d has_Bump=%s',
       [BoolToStr(PanelCompletion.Visible, True), ListBoxComp.Items.Count,
       BoolToStr(hasClass, True)]));
+    { 补全列表不得保留键盘焦点；模拟鼠标让列表获得焦点后应自动回到编辑器，
+      这样退格、删除与继续输入过滤字符始终落到 SynEdit。 }
+    ListBoxComp.SetFocus;
+    FSelfTestReport.Add(Format('completion_focus_guard tabstop_off=%s active_is_editor=%s',
+      [BoolToStr(not ListBoxComp.TabStop, True),
+      BoolToStr(ActiveControl = SynEdit, True)]));
     CloseMemberCompletion;
   end
   else

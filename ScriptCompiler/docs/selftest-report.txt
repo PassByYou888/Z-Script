@@ -2,6 +2,7 @@
 editor_lines=86
 layout splitters_ok=True right=7x564 bottom=1380x6 editor=1011x564 right_panel=362x564 bottom_panel=1380x200 shortcut_anchor_right=True
 completion visible=True count=5 has_Bump=True
+completion_focus_guard tabstop_off=True active_is_editor=True
 signature visible=True title=Signature · C.Add  (1/1) active_param=1
 hover visible=True title=[method] TBaseCounter.Describe
 find_declaration ok=True line=22 col=14 info=[method] TCounter.Add  function Add(A: Integer; B: Integer): Integer
