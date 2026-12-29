@@ -12,6 +12,8 @@ outline items=13
 syntax_clean issues=0 clean=True summary=Syntax check: passed · 0 issues
 syntax_error clean=False issues=1 first_line=7 first_col=1 caret_line=7 caret_col=1 details="then" expected
 syntax_nooffset clean=False issues=1 first_line=4 first_col=1 caret_line=4 caret_col=1 details=dont identify :procedur
+syntax_library clean=True issues=0 caret_line=1 caret_col=1
+syntax_program_nobegin clean=False issues=1 first_line=5 caret_line=5 caret_col=1 details=program requires main begin block
 pre_run_syntax running=False issues=1 caret_line=7 caret_col=1
 theme_font dark=True color_changed=True font=Courier New height=-19 clear_type=True/True/True statusbar_owner_draw=True ok=True
 theme_restore dark=False font=Consolas height=-16

@@ -78,6 +78,8 @@ type
     procedure ParsingFuncMethod(MethodList: TMethodList; var ParsePos: Integer);
     function IsMethodDirective(const AWord: TP_String): Boolean;
     procedure ConsumeTrailingMethodDirectives(var APos: Integer);
+    procedure ConsumeTrailingMethodDirectivesEx(var APos: Integer;
+      out ANoBody: Boolean);
     procedure SkipInterfaceMethodResolution(var APos: Integer);
     procedure ParsingClassMethodImplementation(const AQualifiedName: TP_String;
       MethodList: TMethodList; AIsFunction: Boolean; var ParsePos: Integer);
@@ -1482,6 +1484,9 @@ var
   pRead, pWrite, typeEnd: Integer;
   pIndex: Integer;
   fieldPos: Integer;
+  fieldSemiPos, fieldColonPos, fieldDeclEnd: Integer;
+  fieldNameStart, fieldNameEnd, typStart, typEnd: Integer;
+  fieldValueType: TTypeDecl;
   CurrentVisibility: TClassMemberVisibility;
   ClassVarSection, ClassPropertyPrefix, MethodClassPrefix, MethodStaticPrefix: Boolean;
   LookPos, DirectiveEnd: Integer;
@@ -2177,59 +2182,143 @@ begin
         end
       else
         begin
-          fieldPos := ePos;
-          while (fieldPos <= Length(PascalData.SourceText)) and
-                ((PascalData.SourceText[fieldPos] = ' ') or (PascalData.SourceText[fieldPos] = #9) or
-                 (PascalData.SourceText[fieldPos] = #13) or (PascalData.SourceText[fieldPos] = #10)) do
-              Inc(fieldPos);
-          if (fieldPos <= Length(PascalData.SourceText)) and (Copy(PascalData.SourceText, fieldPos, 1) = ':') then
+          { Class fields may declare several names at once, for example
+            "X, Y: Integer;". Scan from the first name to the first ':' and
+            create one TClassMemberField per comma-separated identifier. }
+          fieldSemiPos := declTokenPos;
+          fieldColonPos := 0;
+          while fieldSemiPos <= Length(PascalData.SourceText) do
             begin
-              ePos := fieldPos + 1;
-              bPos := GetWordBeginPos(ePos, ';');
-              ePos := GetWordEndPos(bPos, ';');
-              typName := GetStr(bPos, ePos);
-
-              field := TClassMemberField.Create(cd);
-              field.Name := declText;
-              field.bPos := declTokenPos;
-              field.Visibility := CurrentVisibility;
-              field.IsClassVar := ClassVarSection;
-              field.TypeDecl := typName;
-              field.ValueType := PascalData.Engine.FindOverType(typName, True, TypeList.Owner.InImp);
-              if field.ValueType = nil then
+              if PascalData.SourceText[fieldSemiPos] = ':' then
+                begin
+                  fieldColonPos := fieldSemiPos;
+                  Break;
+                end;
+              if PascalData.SourceText[fieldSemiPos] = ';' then
+                  Break;
+              Inc(fieldSemiPos);
+            end;
+          if fieldColonPos > 0 then
+            begin
+              fieldDeclEnd := fieldColonPos + 1;
+              while (fieldDeclEnd <= Length(PascalData.SourceText)) and
+                (PascalData.SourceText[fieldDeclEnd] <> ';') do
+                  Inc(fieldDeclEnd);
+              if fieldDeclEnd > Length(PascalData.SourceText) then
+                begin
+                  if PascalData.Tolerant then
+                    begin
+                      ePos := fieldDeclEnd;
+                      Continue;
+                    end;
+                  PostError('class member invalidation:' + declText, fieldColonPos);
+                  Break;
+                end;
+              typStart := NextCodePos(PascalData.SourceText, fieldColonPos + 1);
+              typEnd := typStart;
+              while (typEnd <= Length(PascalData.SourceText)) and
+                (PascalData.SourceText[typEnd] <> ';') do
+                  Inc(typEnd);
+              typName := TP_String(Trim(Copy(PascalData.SourceText, typStart,
+                typEnd - typStart)));
+              fieldValueType := PascalData.Engine.FindOverType(typName, True,
+                TypeList.Owner.InImp);
+              if fieldValueType = nil then
                 begin
                   if not PascalData.Tolerant then
                     begin
-                      PostError('class field type invalidation:' + typName, bPos);
-                      DisposeObject(field);
+                      PostError('class field type invalidation:' + typName,
+                        typStart);
                       Break;
                     end;
-
-                  DisposeObject(field);
-                  while (ePos <= Length(PascalData.SourceText)) and
-                    (Copy(PascalData.SourceText, ePos, 1) <> ';') do
-                      Inc(ePos);
-                  if ePos <= Length(PascalData.SourceText) then
-                      Inc(ePos);
+                  ePos := fieldDeclEnd + 1;
                   Continue;
                 end;
-              field.ePos := ePos;
-              cd.Add(field);
+
+              fieldNameStart := declTokenPos;
+              while fieldNameStart < fieldColonPos do
+                begin
+                  while (fieldNameStart < fieldColonPos) and
+                    (PascalData.SourceText[fieldNameStart] in
+                      [' ', ',', #9, #13, #10]) do
+                      Inc(fieldNameStart);
+                  fieldNameEnd := fieldNameStart;
+                  while (fieldNameEnd < fieldColonPos) and
+                    (not (PascalData.SourceText[fieldNameEnd] in
+                      [' ', ',', #9, #13, #10])) do
+                      Inc(fieldNameEnd);
+                  if fieldNameEnd > fieldNameStart then
+                    begin
+                      field := TClassMemberField.Create(cd);
+                      field.Name := TP_String(Copy(PascalData.SourceText,
+                        fieldNameStart, fieldNameEnd - fieldNameStart));
+                      field.bPos := fieldNameStart;
+                      field.Visibility := CurrentVisibility;
+                      field.IsClassVar := ClassVarSection;
+                      field.TypeDecl := typName;
+                      field.ValueType := fieldValueType;
+                      field.ePos := fieldDeclEnd + 1;
+                      cd.Add(field);
+                    end;
+                  fieldNameStart := fieldNameEnd;
+                end;
+              ePos := fieldDeclEnd + 1;
             end
           else
             begin
-              if PascalData.Tolerant then
+              fieldPos := ePos;
+              while (fieldPos <= Length(PascalData.SourceText)) and
+                    ((PascalData.SourceText[fieldPos] = ' ') or (PascalData.SourceText[fieldPos] = #9) or
+                     (PascalData.SourceText[fieldPos] = #13) or (PascalData.SourceText[fieldPos] = #10)) do
+                  Inc(fieldPos);
+              if (fieldPos <= Length(PascalData.SourceText)) and (Copy(PascalData.SourceText, fieldPos, 1) = ':') then
                 begin
+                  ePos := fieldPos + 1;
+                  bPos := GetWordBeginPos(ePos, ';');
+                  ePos := GetWordEndPos(bPos, ';');
+                  typName := GetStr(bPos, ePos);
 
-                  while (ePos <= Length(PascalData.SourceText)) and
-                    (Copy(PascalData.SourceText, ePos, 1) <> ';') do
-                      Inc(ePos);
-                  if ePos <= Length(PascalData.SourceText) then
-                      Inc(ePos);
-                  Continue;
+                  field := TClassMemberField.Create(cd);
+                  field.Name := declText;
+                  field.bPos := declTokenPos;
+                  field.Visibility := CurrentVisibility;
+                  field.IsClassVar := ClassVarSection;
+                  field.TypeDecl := typName;
+                  field.ValueType := PascalData.Engine.FindOverType(typName, True, TypeList.Owner.InImp);
+                  if field.ValueType = nil then
+                    begin
+                      if not PascalData.Tolerant then
+                        begin
+                          PostError('class field type invalidation:' + typName, bPos);
+                          DisposeObject(field);
+                          Break;
+                        end;
+
+                      DisposeObject(field);
+                      while (ePos <= Length(PascalData.SourceText)) and
+                        (Copy(PascalData.SourceText, ePos, 1) <> ';') do
+                          Inc(ePos);
+                      if ePos <= Length(PascalData.SourceText) then
+                        Inc(ePos);
+                      Continue;
+                    end;
+                  field.ePos := ePos;
+                  cd.Add(field);
+                end
+              else
+                begin
+                  if PascalData.Tolerant then
+                    begin
+                      while (ePos <= Length(PascalData.SourceText)) and
+                        (Copy(PascalData.SourceText, ePos, 1) <> ';') do
+                          Inc(ePos);
+                      if ePos <= Length(PascalData.SourceText) then
+                        Inc(ePos);
+                      Continue;
+                    end;
+                  PostError('class member invalidation:' + declText, bPos);
+                  Break;
                 end;
-              PostError('class member invalidation:' + declText, bPos);
-              Break;
             end;
         end;
     end;
@@ -4674,6 +4763,8 @@ var
   baseType: TTypeDecl;
   member: TClassMember;
   meth: TClassMethod;
+  noBody: Boolean;
+  directivePos: Integer;
 begin
   ePos := ParsePos;
   if not MethodList.Owner.InImp then
@@ -4777,6 +4868,18 @@ begin
       Exit;
     end;
 
+  { A class method implementation can also be a forward/external declaration
+    with no Pascal body (common in function libraries that wrap DLL imports). }
+  directivePos := ePos - 1;
+  ConsumeTrailingMethodDirectivesEx(directivePos, noBody);
+  if noBody then
+    begin
+      ePos := directivePos + 1;
+      meth.Implemented := True;
+      ParsePos := ePos;
+      Exit;
+    end;
+
   ParseClassMethodBodyOf(meth, ePos);
   if not Aborted then
     begin
@@ -4811,15 +4914,27 @@ begin
 end;
 
 procedure TPascalParsing.ConsumeTrailingMethodDirectives(var APos: Integer);
+var
+  dummy: Boolean;
+begin
+  ConsumeTrailingMethodDirectivesEx(APos, dummy);
+end;
+
+procedure TPascalParsing.ConsumeTrailingMethodDirectivesEx(var APos: Integer;
+  out ANoBody: Boolean);
 { * Consumes zero or more directive clauses after a routine signature, for
   * example "stdcall;", "overload;", or "external 'user32.dll' name 'Foo';".
   * APos must point at the signature semicolon; on return it points at the last
   * consumed semicolon, or is unchanged when the next word is a real
-  * declaration. }
+  * declaration. ANoBody is True when a directive says the routine has no
+  * Pascal method body in this source (forward / external / abstract), so an
+  * implementation section declaration such as a DLL import in a function
+  * library is not mistaken for a missing "begin". }
 var
   L, look, wb, we, semi: Integer;
-  word: TP_String;
+  wordText: TP_String;
 begin
+  ANoBody := False;
   L := Length(PascalData.SourceText);
   while (APos >= 1) and (APos <= L) and (PascalData.SourceText[APos] = ';') do
     begin
@@ -4828,10 +4943,43 @@ begin
           Break;
       wb := GetWordBeginPos(look, ';');
       we := GetWordEndPos(wb, ';');
-      word := GetStr(wb, we);
-      if not IsMethodDirective(word) then
+      wordText := GetStr(wb, we);
+      if not IsMethodDirective(wordText) then
           Break;
-      if not SniffingNextChar(we, ';', semi) then
+      if SameText(wordText.Text, 'forward') or
+        SameText(wordText.Text, 'external') or
+        SameText(wordText.Text, 'abstract') then
+          ANoBody := True;
+      { A directive clause can carry arguments before its semicolon, e.g.
+        "external 'user32.dll' name 'MessageBoxW';" or
+        "deprecated 'use Foo';". Scan forward to the clause terminator while
+        skipping string literals and comments atomically. }
+      semi := we;
+      while semi <= L do
+        begin
+          if PascalData.SourceText[semi] = ';' then
+              Break;
+          if isComment(semi) then
+            begin
+              look := GetCommentEndPos(semi);
+              if look <= semi then
+                  Inc(semi)
+              else
+                  semi := look;
+              Continue;
+            end;
+          if isTextDecl(semi) then
+            begin
+              look := GetTextDeclEndPos(semi);
+              if look <= semi then
+                  Inc(semi)
+              else
+                  semi := look;
+              Continue;
+            end;
+          Inc(semi);
+        end;
+      if semi > L then
           Break;
       APos := semi;
     end;
@@ -4876,10 +5024,12 @@ var
   bPos, ePos, namePos: Integer;
   fn: TP_String;
   md: TMethodDecl;
+  noBody: Boolean;
 begin
   ePos := ParsePos;
   bPos := ParsePos;
   namePos := -1;
+  noBody := False;
 
   md := TMethodDecl.Create(MethodList);
 
@@ -4926,7 +5076,7 @@ begin
 
       if SniffingNextChar(bPos, ';', ePos) then
         begin
-          ConsumeTrailingMethodDirectives(ePos);
+          ConsumeTrailingMethodDirectivesEx(ePos, noBody);
           Break;
         end
       else
@@ -4941,7 +5091,7 @@ begin
           md.bPos := namePos;
           md.ePos := ePos;
           MethodList.AddMethodDecl(md);
-          if MethodList.Owner.InImp then
+          if MethodList.Owner.InImp and (not noBody) then
               ParseMethodBodyOf(md, ePos);
         end
       else
@@ -4960,10 +5110,12 @@ var
   md: TMethodDecl;
   rt: TVarDecl;
   TypeText: string;
+  noBody: Boolean;
 begin
   ePos := ParsePos;
   bPos := ParsePos;
   namePos := -1;
+  noBody := False;
 
   md := TMethodDecl.Create(MethodList);
 
@@ -5054,7 +5206,7 @@ begin
 
       if SniffingNextChar(bPos, ';', ePos) then
         begin
-          ConsumeTrailingMethodDirectives(ePos);
+          ConsumeTrailingMethodDirectivesEx(ePos, noBody);
           Break;
         end;
     end;
@@ -5066,7 +5218,7 @@ begin
           md.bPos := namePos;
           md.ePos := ePos;
           MethodList.AddMethodDecl(md);
-          if MethodList.Owner.InImp then
+          if MethodList.Owner.InImp and (not noBody) then
               ParseMethodBodyOf(md, ePos);
         end
       else
@@ -5300,8 +5452,10 @@ var
   LastTopPos: Integer;
   nameText: string;
   nameSep: Integer;
+  foundMain: Boolean;
 begin
   Result := False;
+  foundMain := False;
   if PascalData.Engine = nil then
       Exit;
 
@@ -5481,6 +5635,7 @@ begin
           kid := Pascal_Keyword(GetStr(bPos, ePos));
           if kid = kBegin then
             begin
+              foundMain := True;
               ParseMainBlock(
                 PascalData.Engine.CodeStruct.Imp.MethodContainder.MethodList,
                 bPos);
@@ -5513,8 +5668,18 @@ begin
                   Exit;
                 end;
             end
-          else if (kid = kEnd) or (ePos <= bPos) then
+          else
               Break;
+        end;
+      { A program must have its own main begin..end block. Method bodies
+        inside declarations are consumed by ParsingPrimary above, so a bare
+        "begin" inside a helper routine can never satisfy this check. }
+      if (not Aborted) and (not foundMain) then
+        begin
+          if bPos < 1 then
+              bPos := Length(PascalData.SourceText) + 1;
+          PostError('program requires main begin block', bPos);
+          Exit;
         end;
     end
   else if kid = kBegin then

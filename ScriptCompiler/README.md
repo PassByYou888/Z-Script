@@ -292,3 +292,9 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 深色主题 · 状态栏修复后（状态栏文字清晰可读）：
 
 ![深色主题状态栏](docs/images/04-dark-statusbar.png)
+## Standalone library syntax-check fix (2026-12-29)
+
+- **Classify the source form first**: a `unit` library is parsed and checked as a library unit and does not require a `program` entry point or main `begin`; a `program` still requires its main `begin` block and reports `program requires main begin block` at the corresponding line when missing.
+- **Body-less declarations no longer look like a missing `begin`**: `external 'demo.dll' name 'Add';`, `forward;`, `abstract;` and class method implementations carrying these directives are treated as body-less declarations instead of reporting `method body expected`; multi-name class fields such as `X, Y: Integer;` are also supported.
+- **Standalone `uses` resolution for libraries**: `TZPSSyntaxCheck` now exposes `OnGetFile`, and `CreateSyntaxCheck` wires it to `HandleGetFile`, so checking a library unit can read dependent units through the engine search path / `OnReadUnitText` instead of misreporting cross-unit types as invalid.
+- **Verification**: a repro library (`uses UVector` + multi-field class + `forward` + `external`) passes real GUI `F6` with “Syntax check passed · 0 issues”; `--selftest` adds `syntax_library` and `syntax_program_nobegin`; 78 of 84 bundled sample libraries pass, while the 6 GenericLab libraries use `generic`/`specialize` syntax that standalone syntax checking does not yet expand (documented known limit).

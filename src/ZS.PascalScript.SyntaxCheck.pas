@@ -33,6 +33,7 @@ type
   private
     FSource: TP_String;
     FParser: TParsingEngine;
+    FOnGetFile: TGetFileEvent;
     FChecked: Boolean;
     FClean: Boolean;
     function GetIssueCount: Integer;
@@ -50,6 +51,11 @@ type
     property Clean: Boolean read FClean;
     property IssueCount: Integer read GetIssueCount;
     property Issue[AIndex: Integer]: TZPSSyntaxIssue read GetIssue;
+    { Optional unit-source provider. A pure library / unit that uses other
+      units needs their interface declarations to resolve types during a
+      standalone syntax check, so the host (or its engine) can supply the same
+      unit lookup callback used by normal loading. }
+    property OnGetFile: TGetFileEvent read FOnGetFile write FOnGetFile;
   end;
 
 { Convenience wrapper: checks ASource and returns the formatted report. }
@@ -62,6 +68,7 @@ begin
   inherited Create;
   FSource := ASource;
   FParser := nil;
+  FOnGetFile := nil;
   FChecked := False;
   FClean := False;
 end;
@@ -99,6 +106,7 @@ begin
     real syntax errors instead of reporting them. }
   FParser.TolerantParsing := False;
   FParser.SyntaxCheckMode := True;
+  FParser.OnGetFile := FOnGetFile;
   FClean := FParser.Parsing(FSource);
   { Belt and braces: a diagnostic always means "not clean". }
   if FClean and (FParser.SyntaxIssues.Count > 0) then

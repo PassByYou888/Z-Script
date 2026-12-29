@@ -965,6 +965,9 @@ function TZPascalScriptEngine.CreateSyntaxCheck(
   const ASource: string): TZPSSyntaxCheck;
 begin
   Result := TZPSSyntaxCheck.Create(ToU(ASource));
+  { Let a standalone library/unit syntax check resolve its uses clauses with
+    the same search paths and unit readers the engine uses for Load. }
+  Result.OnGetFile := HandleGetFile;
 end;
 
 function TZPascalScriptEngine.CheckSyntax(const ASource: string;

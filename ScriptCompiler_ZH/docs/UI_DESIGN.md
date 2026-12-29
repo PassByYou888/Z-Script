@@ -150,3 +150,8 @@ ZScript Editor Tool 是 Lazarus + FPC 的 **可嵌入脚本编辑器工具**，�
 - **解析器错误恢复**：正式程序出现未完成语句后，旧的 `FindDeclResync` 会跳回含空格的字符串字面量内部并永久循环；现改为单调前向扫描，用 `GetCommentEndPos`/`GetTextDeclEndPos` 整块跳过注释和字符串，仅匹配完整 ASCII 关键字。`GetWordEndPos` 返回字符串/注释完整末尾，`ParseUnitTail` 强制保证前向进展。这消除了正式脚本打点导致的界面冻结。
 - **状态栏清理**：owner-draw 状态栏必须由每次语法检查结果显式刷新，不能只在手动 F6 跳转分支更新。`RunSyntaxCheck(False)` 的通过分支现在始终调用 `SetStatus`，非跳转的错误分支也会刷新文字；自动语法检查恢复通过后，底部诊断摘要与状态栏不会再出现一个显示通过、一个残留旧错误的分裂状态。
 - **真实 GUI 证据**：严格加载 383 行完整正式脚本；F6 跳到第 356 行第 3 列；第 355 行真实输入 `T.` 弹出 17/17 成员；输入前缀 `ins` 过滤为 `Insert`；回车接受显示签名提示；补完 `T.Insert(70);` 后语法通过且状态栏显示通过文案。
+## 纯库语法检查与诊断定位体验（2026-12-29）
+
+- **库/主程序分流不弹假错误**：纯 `unit` 库检查通过时保持原光标位置，不跳文首；主程序缺少主 `begin` 时报告 `program requires main begin block` 并把光标定位到 1 基错误行/列。此前 `external`/`forward` 被误当作“需要 begin 的方法实现”，导致用户看到“没有 begin”的假错误，本轮在解析器层修正，不是用 UI 隐藏诊断。
+- **诊断位置仍遵循 1 基行列**：库语法错误（如 `unit_badbody`、`unit_ext_bad`、`unit_forward_bad`）返回具体行列并在 `F6` 时跳转；错误文本、诊断摘要与状态栏三处保持一致。
+- **独立库的 `uses` 也能检查**：宿主/工具通过 `TZPSSyntaxCheck.OnGetFile` 把引擎单元解析回调传入独立解析器，用户在纯库中 `uses UVector;` 并声明 `TVector` 时不会误报 `var type invalidation`，编辑体验与把库包含在主程序中的检查结果一致。

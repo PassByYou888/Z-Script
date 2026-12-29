@@ -4532,6 +4532,55 @@ begin
     else
         FSelfTestReport.Add('syntax_nooffset issues=0 (unexpected)');
 
+    { 6b2. 纯函数库（unit）语法检查：库中常见的 external 声明、forward
+      声明和同类型多字段 X, Y: Integer 不得被误判成缺少 begin；只有主程序
+      才强制要求主 begin 块。 }
+    SynEdit.Lines.Text :=
+      'unit DemoLib;' + LineEnding +
+      'interface' + LineEnding +
+      'type' + LineEnding +
+      '  TPoint = class' + LineEnding +
+      '  public' + LineEnding +
+      '    X, Y: Integer;' + LineEnding +
+      '    procedure Reset;' + LineEnding +
+      '  end;' + LineEnding +
+      'function Add(A, B: Integer): Integer; stdcall;' + LineEnding +
+      'procedure ResetPoint(P: TPoint); forward;' + LineEnding +
+      'implementation' + LineEnding +
+      'procedure TPoint.Reset;' + LineEnding +
+      'begin' + LineEnding +
+      '  X := 0; Y := 0;' + LineEnding +
+      'end;' + LineEnding +
+      'function Add(A, B: Integer): Integer; stdcall; external ''demo.dll'' name ''Add'';' + LineEnding +
+      'procedure ResetPoint(P: TPoint);' + LineEnding +
+      'begin' + LineEnding +
+      '  P.Reset;' + LineEnding +
+      'end;' + LineEnding +
+      'end.';
+    SynEdit.CaretY := 1;
+    SynEdit.CaretX := 1;
+    ok := RunSyntaxCheck(True);
+    FSelfTestReport.Add(Format('syntax_library clean=%s issues=%d caret_line=%d caret_col=%d',
+      [BoolToStr(ok, True), FDiagEntries.Count, SynEdit.CaretY, SynEdit.CaretX]));
+
+    SynEdit.Lines.Text :=
+      'program NoMain;' + LineEnding +
+      'procedure Helper;' + LineEnding +
+      'begin' + LineEnding +
+      'end;' + LineEnding +
+      'end.';
+    SynEdit.CaretY := 1;
+    SynEdit.CaretX := 1;
+    ok := RunSyntaxCheck(True);
+    if FDiagEntries.Count > 0 then
+    begin
+      diagEntry := TDiagEntry(FDiagEntries[0]);
+      FSelfTestReport.Add(Format('syntax_program_nobegin clean=%s issues=%d first_line=%d caret_line=%d caret_col=%d details=%s',
+        [BoolToStr(ok, True), FDiagEntries.Count, diagEntry.Line,
+        SynEdit.CaretY, SynEdit.CaretX, diagEntry.MessageText]));
+    end
+    else
+        FSelfTestReport.Add('syntax_program_nobegin issues=0 (unexpected)');
     { 6c. 运行前语法门禁：错误脚本不得启动运行，光标直接跳到错误行。 }
     SynEdit.Lines.Text := 'unit Bad;' + LineEnding + 'interface' + LineEnding +
       'implementation' + LineEnding + 'procedure Run;' + LineEnding +

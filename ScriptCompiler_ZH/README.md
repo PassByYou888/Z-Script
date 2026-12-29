@@ -246,7 +246,7 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 
 0. **平台版本**：当前仅提供 Lazarus + FPC（LCL + SynEdit）版本，**没有 Delphi / VCL 版本**；Delphi 项目不能直接嵌入或编译本工具。
 1. **单缓冲区**：跨单元声明跳转只显示“声明位于单元 X 第 N 行”，不会自动打开/切换另一个编辑页；可按需要扩展成多文档。
-2. **语法检查与宿主类型**：`CreateSyntaxCheck` 使用独立解析器，不携带 `HostRegistry` 的宿主类型信息；脚本源码里直接声明宿主类型变量会被报 `var type invalidation`。因此默认示例脚本只使用 record 与本地类，宿主类 `TDemoHost` 仍会在运行时可用并可在全局搜索中查到。
+2. **语法检查与宿主类型**：`CreateSyntaxCheck` 使用独立解析器，不携带 `HostRegistry` 的宿主类型信息；脚本源码里直接声明宿主类型变量会被报 `var type invalidation`。独立检查 `unit` 库时已通过 `OnGetFile` / `OnReadUnitText` 解析 `uses` 依赖单元。因此默认示例脚本只使用 record 与本地类，宿主类 `TDemoHost` 仍会在运行时可用并可在全局搜索中查到。
 3. **空壳脚本/声明区错误**：语法检查对声明区错误采用致命报告；方法体内错误可恢复到多条诊断。诊断行号/列号为 1 基，来自引擎 `TZPSSyntaxIssue`（无偏移诊断现由解析器当前 token 位置兜底）；工具同时防御 0 行 0 列旧诊断。运行时错误已支持映射回原始编辑器行并跳转，但无源码位置的错误（例如无位置信息的脚本异常）只显示消息不伪造行列。
 4. **编辑器高亮器与状态栏**：使用 Lazarus 自带 `TSynFreePascalSyn`；LCL 4.8 下 `TSynGutter` 的字体属性不可用，且 `Gutter.Color` 不触发子部件重绘，工具通过逐部件设置 `MarkupInfo.Background/Foreground` 修复深色主题行号区配色。Windows 原生 `msctls_statusbar32` 不消费 `TStatusBar.Font.Color`，状态栏三面板统一设为 `psOwnerDraw`，由 `StatusBarDrawPanel` 按当前语义色板绘制背景、分隔线和文字，避免深色主题下状态栏文字不可见。
 5. **嵌入窗体的尺寸同步**：LCL 的 `TCustomForm` 作为子窗体时 `Align=alClient` 不会可靠地自动跟随宿主面板，且窗体设计的 `Constraints.MinWidth/MinHeight` 会阻挡缩小。嵌入包装在 `Attach` 时保存并清零最小约束，用 80 ms 定时器显式同步 `SetBounds`；`Detach` 时恢复原独立窗体样式与约束。
@@ -269,3 +269,9 @@ runtime_error issues=1 line=8 col=3 caret_line=8 caret_col=3 details=division by
 深色主题 · 状态栏修复后（状态栏文字清晰可读）：
 
 ![深色主题状态栏](docs/images/04-dark-statusbar.png)
+## 纯库/函数库独立语法检查修复（2026-12-29）
+
+- **先判定源码形态**：`unit` 库按库单元解析与检查，不要求 `program` 主入口或主 `begin`；`program` 主程序仍强制检查主 `begin` 块，缺失时报告 `program requires main begin block` 并定位到对应行。
+- **无方法体声明不再被误报为“没有 begin”**：`external 'demo.dll' name 'Add';`、`forward;`、`abstract;` 等 implementation 区声明及类方法实现按无方法体处理，不再报 `method body expected`；同时支持类字段多名称声明 `X, Y: Integer;`。
+- **纯库 `uses` 依赖可独立解析**：`TZPSSyntaxCheck` 新增 `OnGetFile` 回调，引擎 `CreateSyntaxCheck` 注入 `HandleGetFile`，独立检查库单元时按引擎搜索路径/`OnReadUnitText` 读取被 `uses` 的依赖单元，不再把跨单元类型误报为无效类型。
+- **验证**：复现库（`uses UVector` + 多字段类 + `forward` + `external`）在中文版真实 GUI 按 `F6` 通过并显示“语法检查：通过 · 0 处问题”；`--selftest` 新增 `syntax_library` 与 `syntax_program_nobegin`；84 个示例库中 78 个通过，其余 6 个 GenericLab 库使用 `generic`/`specialize` 泛型语法，独立语法检查暂未做泛型展开，作为已知边界。
